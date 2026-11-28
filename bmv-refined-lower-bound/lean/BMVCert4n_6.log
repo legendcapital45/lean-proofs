@@ -1,0 +1,7 @@
+(true, true, (50, 45), 53, 47)
+(true, true, true, true)
+false
+'BMVCert4n_6.certificate_ok' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ BMVCert4n_6.certificate_ok._native.native_decide.ax_1_1]

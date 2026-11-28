@@ -1,0 +1,6 @@
+n=6 (k=2, e=5, m1=2, e3=6), allocation denominators <= 12; built in 0.0s; degrees: C1:(49, 44), C2:(44, 46), C3:(49, 44), E13:(52, 46)
+  C1: OK  boxes=1  boxes with a zero coeff=1  (0.1s)
+  C2: OK  boxes=3  boxes with a zero coeff=1  (0.2s)
+  C3: OK  boxes=1  boxes with a zero coeff=1  (0.3s)
+  E13: OK  boxes=1  boxes with a zero coeff=1  (0.3s)
+n=6: ALL FOUR RESOURCE INEQUALITIES CERTIFIED  =>  E_{6,4} for 3x3

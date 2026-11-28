@@ -1,0 +1,5 @@
+  C1: OK  boxes=1  accepted-by={'exact G_C1/(1-S)': 1}  boxes with a zero coefficient=1  (0.0s)
+  C2: OK  boxes=1  accepted-by={'exact G_C2/(S(1-S))': 1}  boxes with a zero coefficient=1  (0.0s)
+  C3: OK  boxes=1  accepted-by={'exact G_C3/S': 1}  boxes with a zero coefficient=1  (0.0s)
+  E13: OK  boxes=3  accepted-by={'exact G_E13/(S(1-S))': 2}  boxes with a zero coefficient=1  (0.0s)
+ALL FOUR RESOURCE INEQUALITIES CERTIFIED ON [0,1]^2

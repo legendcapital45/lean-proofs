@@ -1,0 +1,6 @@
+n=8 (k=1, e=3, m1=1, e3=4), allocation denominators <= 12; built in 0.0s; degrees: C1:(33, 28), C2:(32, 30), C3:(33, 28), E13:(36, 30)
+  C1: OK  boxes=1  boxes with a zero coeff=1  (0.0s)
+  C2: OK  boxes=1  boxes with a zero coeff=1  (0.1s)
+  C3: OK  boxes=1  boxes with a zero coeff=1  (0.1s)
+  E13: OK  boxes=1  boxes with a zero coeff=1  (0.1s)
+n=8: ALL FOUR RESOURCE INEQUALITIES CERTIFIED  =>  E_{8,4} for 3x3

@@ -1,0 +1,96 @@
+# Lean proofs: the refined BMV lower bound for 3×3 matrices, and two OEIS conjectures
+
+This repository contains machine-checked Lean 4 proofs for two pieces of work.
+
+1. **New cases of the refined Bessis–Moussa–Villani (BMV) lower bound** (Open Quantum Problem #40) for 3×3
+   matrices: every pair (n,m) with n + m ≤ 10 except (5,5). This includes the three cases (4,4), (5,3) and
+   (3,5) that D. Hägele named as the first open ones (arXiv:2611.00129, Oct 2026).
+   → [`bmv-refined-lower-bound/`](bmv-refined-lower-bound/)
+2. **Two OEIS conjectures on chains in the partition lattice**: Mohapatra's conjecture on
+   [A005121](https://oeis.org/A005121) and Kurkov's conjecture on [A331957](https://oeis.org/A331957).
+   → [`oeis-partition-chains/`](oeis-partition-chains/)
+
+All Lean files use core Lean 4.36.0 only (no Mathlib). Run `./verify_all.sh` to re-check everything.
+
+## 1. The refined BMV lower bound
+
+For positive semidefinite d×d matrices A, B, let A_{n,m}(A,B) be the average of Tr W over all words W with
+n letters A and m letters B. The conjectured lower bound is
+
+  L_{n,m}:  A_{n,m}(e^α, e^β) ≥ Tr e^{nα+mβ}   for all Hermitian α, β.
+
+It contains Stahl's BMV theorem, and its general form is open. Hägele proved it for min(n,m) ≤ 2, for d ≤ 2,
+and for d = 3 with n + m ≤ 7. Each case here goes through his stronger inequality
+
+  E_{n,m}:  A_{n,m}(A,B) ≥ Tr (A^{n/m} B)^m,
+
+which implies L_{n,m} by the Araki–Lieb–Thirring inequality.
+
+**Proved here for 3×3 matrices:**
+
+| Cases | Method | Lean file(s) |
+|---|---|---|
+| (n,3) and (3,n), n ≤ 21 | Hägele's reduction plus exact Bernstein certificates | `lean/BMVCert.lean` (n = 3..8), `lean/BMVCert9to15.lean` (n = 9..15); Python only for n = 16..21 |
+| (4,4) | AM–GM "circuit" allocation plus Bernstein certificates | `lean/BMVCert44.lean` |
+| (n,4) and (4,n), n = 5..8 | Same circuits, with corner-aware allocation | `lean/BMVCert4n_5.lean` … `BMVCert4n_8.lean` |
+
+Together with Hägele's results, L_{n,m} holds for 3×3 matrices for every n + m ≤ 10 except (5,5).
+- **Statements, proofs and status:** [`RESULTS.md`](bmv-refined-lower-bound/RESULTS.md).
+- **The (4,4) and (n,4) arguments:** [`certificates/c44/README.md`](bmv-refined-lower-bound/certificates/c44/README.md)
+  and [`certificates/c4n/README.md`](bmv-refined-lower-bound/certificates/c4n/README.md).
+- **Results for every matrix size** (Trotter limit, small norm, exponential scale, sign-problem-free pairs)
+  and the open problems: [`ASYMPTOTICS.md`](bmv-refined-lower-bound/ASYMPTOTICS.md) and
+  [`RESEARCH_NOTE.md`](bmv-refined-lower-bound/RESEARCH_NOTE.md).
+
+**What Lean checks, exactly.**
+- Each BMV Lean file rebuilds the certificate polynomials from the definition of Hägele's coefficient
+  function, in exact integer arithmetic, and checks:
+  - every exact division;
+  - the identities that make the AM–GM allocation add up;
+  - that every Bernstein coefficient has the required sign.
+- These checks use `native_decide`, which trusts Lean's compiler as well as its kernel.
+- The reduction from matrices to these polynomial inequalities (path expansion, AM–GM pairing, ALT) is a
+  short pen-and-paper argument written out in the READMEs. It is not formalized, because that would need
+  Mathlib.
+- Every certificate is also checked by an independent Python implementation (FLINT/gmpy2), and by exact
+  rational spot checks.
+
+## 2. Two OEIS conjectures
+
+`oeis-partition-chains/PartitionChains.lean` proves that the diagonal (respectively first column) of a
+simple triangle recurrence equals the number of chains in the partition lattice. These are
+`mohapatra_conjecture` (A005121) and `kurkov_conjecture` (A331957). The proof is fully kernel-checked:
+`#print axioms` lists only `propext` and `Quot.sound`. There is no `sorry` and no `native_decide`.
+The human-readable proof is in [`PROOF.md`](oeis-partition-chains/PROOF.md).
+
+## Checking
+
+Install Lean 4.36.0 (for example with [elan](https://github.com/leanprover/elan):
+`elan toolchain install leanprover/lean4:v4.36.0`). Then run:
+
+```
+./verify_all.sh                      # all files; about 9 minutes in total, most of it for n = 9..15
+lean oeis-partition-chains/PartitionChains.lean
+cd bmv-refined-lower-bound/lean && lean BMVCert44.lean
+```
+
+| File | What `certificate_ok` / the theorems state | Time |
+|---|---|---|
+| `oeis-partition-chains/PartitionChains.lean` | `mohapatra_conjecture`, `kurkov_conjecture` (kernel-checked) | 3 s |
+| `bmv-refined-lower-bound/lean/BMVCert.lean` | `certify n = true`, n = 3..8 (E_{n,3}) | 27 s |
+| `bmv-refined-lower-bound/lean/BMVCert9to15.lean` | `certify n = true`, n = 9..15 | 221 s |
+| `bmv-refined-lower-bound/lean/BMVCert44.lean` | `certificate_ok` (E_{4,4}) | 2 s |
+| `bmv-refined-lower-bound/lean/BMVCert4n_5.lean` … `_8.lean` | `certificate_ok` (E_{5,4} … E_{8,4}) | 54 s, 32 s, 172 s, 4 s |
+
+The Python certifiers and numerical checks are under `bmv-refined-lower-bound/certificates/` and
+`bmv-refined-lower-bound/numerics/`. They need `python-flint`, `gmpy2`, `numpy`, `mpmath`, and `cvxpy`
+for re-fitting allocations.
+
+## Status and provenance
+
+This work was done with an AI assistant (Claude, Anthropic). It has **not been peer reviewed**. It builds
+on Hägele's 2026 reduction, which its arXiv comments describe as found with AI assistance. The certificates
+are exact and each is checked twice, but the pen-and-paper reductions deserve independent human review
+before anyone cites them. The general refined BMV lower bound remains open, and so does the case (5,5) for
+3×3 matrices: there the numerically optimal circuit certificate reaches only about 0.90 (it needs ≥ 1),
+while direct minimization indicates that the inequality itself is true.

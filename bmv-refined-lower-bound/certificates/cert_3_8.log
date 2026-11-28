@@ -1,0 +1,36 @@
+n=3: k=1, N=10, deg P=18, deg R=14, terms R=116  (0.0s)
+  orders of corner zeros: w0=1 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=1227249/88 ~ 1.395e+04  (0.0s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=3645/16 ~ 2.278e+02  (0.0s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=1227249/22528 ~ 5.448e+01  (0.0s)
+n=3: CERTIFIED  P_n >= 0 on 0<=x<=y<=1
+n=4: k=3, N=15, deg P=72, deg R=68, terms R=2283  (0.0s)
+  orders of corner zeros: w0=10 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=1351841494423982983785/36028797018963968 ~ 3.752e+04  (0.3s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=480 ~ 4.800e+02  (0.5s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=3097292613911613993/1152921504606846976 ~ 2.686e+00  (0.7s)
+n=4: CERTIFIED  P_n >= 0 on 0<=x<=y<=1
+n=5: k=3, N=21, deg P=90, deg R=86, terms R=3616  (0.0s)
+  orders of corner zeros: w0=13 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=4088711884619123141646105/295147905179352825856 ~ 1.385e+04  (0.6s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=672 ~ 6.720e+02  (1.0s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=9751381173269863131627/18889465931478580854784 ~ 5.162e-01  (1.7s)
+n=5: CERTIFIED  P_n >= 0 on 0<=x<=y<=1
+n=6: k=1, N=28, deg P=36, deg R=32, terms R=534  (0.0s)
+  orders of corner zeros: w0=4 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=2239027363125/262144 ~ 8.541e+06  (0.0s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=896 ~ 8.960e+02  (0.0s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=15776417457/16777216 ~ 9.403e+02  (0.1s)
+n=6: CERTIFIED  P_n >= 0 on 0<=x<=y<=1
+n=7: k=3, N=36, deg P=126, deg R=122, terms R=7195  (0.0s)
+  orders of corner zeros: w0=19 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=19150783075002219045086601675/19342813113834066795298816 ~ 9.901e+02  (2.7s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=1152 ~ 1.152e+03  (4.3s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=293624653572020458312035127/19807040628566084398385987584 ~ 1.482e-02  (6.4s)
+n=7: CERTIFIED  P_n >= 0 on 0<=x<=y<=1
+n=8: k=3, N=45, deg P=144, deg R=140, terms R=9443  (0.0s)
+  orders of corner zeros: w0=22 (at (0,0)), w1=8 (at (1,1))
+  chart I   (s,t) in [0,1/2]x[0,1]  R/s^w1: OK  boxes=1  min Bernstein coeff=19006592034890579545586763586210993975935/85070591730234615865843651857942052864 ~ 2.234e+02  (4.3s)
+  chart II  (r,Y) in [0,1]x[0,1/2]  R(rY,Y)/Y^w0: OK  boxes=1  min Bernstein coeff=1440 ~ 1.440e+03  (7.0s)
+  chart III (X,Y) in [0,1/2]x[1/2,1] R: OK  boxes=1  min Bernstein coeff=49905257797884996148687919046108467/21267647932558653966460912964485513216 ~ 2.347e-03  (10.6s)
+n=8: CERTIFIED  P_n >= 0 on 0<=x<=y<=1

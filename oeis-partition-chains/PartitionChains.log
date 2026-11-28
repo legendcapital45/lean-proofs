@@ -1,0 +1,4 @@
+[0, 1, 1, 4, 32, 436, 9012, 262760]
+'PartitionChains.mohapatra_conjecture' depends on axioms: [propext, Quot.sound]
+'PartitionChains.kurkov_conjecture' depends on axioms: [propext, Quot.sound]
+'PartitionChains.mohapatraTri_diag_lengyel' depends on axioms: [propext, Quot.sound]
