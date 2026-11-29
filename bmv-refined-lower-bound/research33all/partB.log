@@ -1,0 +1,6 @@
+(B0) rho1 >= c0: polynomial 500*(2550*t**5 + 11910*t**4 + 17889*t**3 + 11082*t**2 + 2637*t + 209) | all coefficients >= 0: True
+(B1) 15725 w'-boxes on [0, 100000000], u-boxes of width [0.0200000000000000000 +/- 2.11e-21] on [-40,40]
+(B1) max over w'-boxes of the enclosed integral over [-40,40]: 0.54062 (box w' in [1.18,1.19])  (528s)
+(B2) tails |u|>40: Phi_- <= 1.634e-09, Phi_+ <= 3.941e-28, P <= 4.697e-42  (Dmax^2 <= 1.0000)
+(B3) w' >= 100000000: B(w') <= 3.5305e-03
+RESULT: sup_w' B(w') <= 0.54062 < 1  =>  PART (B) VERIFIED (529s)

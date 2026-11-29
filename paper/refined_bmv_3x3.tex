@@ -21,7 +21,7 @@
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\diag}{\operatorname{diag}}
 
-\title{New cases of the refined Bessis--Moussa--Villani lower bound\\in dimensions three and four, and results in every dimension}
+\title{The refined Bessis--Moussa--Villani lower bound:\\the case $(3,3)$ in every dimension, and new cases for $3\times3$ matrices}
 \author{legendcapital45\thanks{Repository and all certificates: \url{https://github.com/legendcapital45/lean-proofs}. This work was carried out with substantial assistance from an AI system (Claude, Anthropic): the ideas, proofs, computer-assisted certificates and the text were developed with it. It has not been peer reviewed. Every computer-assisted claim is checked in exact arithmetic, and most of them by two independent implementations; nevertheless, independent human review is needed before the results are relied upon.}}
 \date{November 2026}
 
@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.16$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, and we prove its first cases: $E_{3,3}$, hence $L_{3,3}$, holds for all $4\times4$ matrices, and in every dimension whenever one of the two matrices has at most four distinct eigenvalues. It is exact and verified numerically, but conditional on the positive semidefiniteness of one explicit kernel, which we conjecture. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
+For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.16$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, conditionally on the positive semidefiniteness of one explicit kernel, and we prove it for $n=3$: $E_{3,3}$, hence $L_{3,3}$, holds for positive semidefinite matrices of \emph{every} dimension. For $d\le4$ we give a second, elementary and Lean-checked proof. The proof for general $d$ is computer-assisted, in ball arithmetic: it reduces positivity of the kernel to two operator inequalities on $L^2(0,\infty)$, a Fourier positivity statement and a Schur bound. It is exact and verified numerically, but conditional on the positive semidefiniteness of one explicit kernel, which we conjecture. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
 \end{abstract}
 
 \tableofcontents
@@ -96,8 +96,8 @@ with $c_1>0$ iff $[\alpha,\beta]\ne0$; here $\mathrm{AM}$ and $\mathrm{LM}$ are 
 \end{enumerate}
 \end{theorem}
 
-\paragraph{Dimension four and beyond.} Section~\ref{sec:d4} proves (Theorem~\ref{thm:three}) that $E_{3,3}$, hence
-$L_{3,3}$, holds for all $4\times4$ matrices, and in \emph{every} dimension when $A$ or $B$ has at most four distinct eigenvalues. It also reduces
+\paragraph{Dimension four and beyond.} Section~\ref{sec:d4} proves that $E_{3,3}$, hence $L_{3,3}$, holds in \emph{every} dimension
+(Theorem~\ref{thm:alld33}, computer-assisted). For $d\le4$ it also gives an elementary, Lean-checked proof (Theorem~\ref{thm:three}). It also reduces
 $E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}).
 
 \paragraph{Methods and verification.} Every finite-dimensional claim above reduces, through Hägele's path expansion (Lemma~\ref{lem:path}), to polynomial inequalities in the eigenvalue ratios of $A$. We certify them in exact rational arithmetic by Bernstein expansions, and for $(5,5)$ by sum-of-squares Gram matrices that are verified positive semidefinite by exact $LDL^{T}$ factorization. The certificates for Theorem~\ref{thm:main} are re-checked by an independent implementation in core Lean~4 (no Mathlib), using \texttt{native\_decide}. Section~\ref{sec:verify} describes the verification. The pen-and-paper reductions are not formalized.
@@ -451,11 +451,10 @@ $[P_{v_p}(v_q,v_r)]_{q,r>p}$ inflated by all-ones blocks, so it is PSD by Lemma~
 for $p=2$, and trivially for $p\ge3$. Lemma~\ref{lem:schur} then gives $\A_{3,3}(A,B)-\Tr(AB)^3\ge0$. The last
 statement follows from Lemma~\ref{lem:EL}.
 \end{proof}
-Hägele's results cover $(3,3)$ only for $d\le3$. To our knowledge Theorem~\ref{thm:three} is the first case of the refined
-lower bound in dimension four with $\min(n,m)\ge3$. It does not appear to follow from the $3\times3$ case: with eigenspaces
-of dimension larger than one the entries $B_{ij}$ become blocks, and scalar AM--GM pairings no longer apply. Five
-distinct eigenvalues (and so $d=5$) would need the four-point case of Conjecture~\ref{conj:kernel}; the full
-conjecture gives every dimension.
+Hägele's results cover $(3,3)$ only for $d\le3$. To our knowledge Theorems~\ref{thm:three} and~\ref{thm:alld33} are the first
+cases of the refined lower bound in dimension $d\ge4$ with $\min(n,m)\ge3$. It does not appear to follow from the $3\times3$ case: with eigenspaces
+of dimension larger than one the entries $B_{ij}$ become blocks, and scalar AM--GM pairings no longer apply. Theorem~\ref{thm:alld33} below removes the restriction on the number of eigenvalues: it shows that the kernel is
+positive semidefinite on all point sets, and hence proves $E_{3,3}$ in every dimension.
 
 \emph{Numerical evidence.}
 \begin{itemize}
@@ -482,9 +481,72 @@ $[10^{-3},1]$ & 16--24 & $1.9\cdot10^{-3}$--$3.1\cdot10^{-3}$ & $1.9\cdot10^{-3}
 \caption{The general Schur-certificate SDP when the eigenvalues form a whole grid: largest $t$ with $\Theta^{(i)}-t\,\diag(\Theta^{(i)})\succeq0$ for all $i$ (numerical). ``One-sided'': triangles charged only to their smallest and largest vertices.}\label{tab:schur}
 \end{table}
 
+\subsection{The case $(3,3)$ in every dimension}\label{sec:alld33}
+For $n=3$ the kernel of Proposition~\ref{prop:explicit} is positive semidefinite on all point sets, so the
+certificate works in every dimension.
+
+\begin{theorem}[$E_{3,3}$ in every dimension]\label{thm:alld33}
+For positive semidefinite matrices $A,B$ of any size, $\A_{3,3}(A,B)\ge\Tr(AB)^3$. Consequently
+$\A_{3,3}(e^\alpha,e^\beta)\ge\Tr e^{3\alpha+3\beta}$ for all Hermitian $\alpha,\beta$ of every size; this is $L_{3,3}$ in every dimension.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:explicit} it suffices to show that, for every $a\ge0$, the kernel $P_a$ is positive
+semidefinite on $(a,\infty)$. Put $x=b-a$, $y=c-a$ and $w=5a$. A direct expansion (Lemma~\ref{lem:two}) gives
+$P_a(a+x,a+y)=\tilde K(\min(x,y),\max(x,y))$ with
+\[
+10\,\tilde K(m,M)=m^2(w+m+3M)+\tfrac12 M(M-m)\big(\sqrt{w+M+4m}-\sqrt{w+M}\big)^2 .
+\]
+
+\emph{Step 1: two integrations.} We have $\tilde K(0,M)=0$. In the sense of distributions on $(0,\infty)^2$, the
+kernel $K(x,y)=\tilde K(\min,\max)$ satisfies $\partial_x\partial_yK=\rho_0(x)\delta(x-y)+F_1(\min,\max)$, where the
+diagonal density is the jump
+$\rho_0=(\partial_m-\partial_M)\tilde K|_{m=M}=\tfrac15m\sqrt{(m+w)(5m+w)}\ge0$ and $F_1=\partial_m\partial_M\tilde K$.
+Moreover $F_1(0,M)=0$ and $\partial_x\partial_yF_1=\rho_1(x)\delta(x-y)+F_2(\min,\max)$, where
+\[
+\rho_1=\frac{17m^3+33m^2w+21mw^2+3w^3}{5(m+w)^{3/2}(5m+w)^{3/2}}>0,\qquad
+F_2=\frac{4N(m,M,w)}{5(M+w)^{3/2}(M+4m+w)^{7/2}},
+\]
+and $N$ is an explicit polynomial with nonnegative coefficients. For $v\in\mathbb R^k$, points $x_1,\dots,x_k>0$,
+$f=\sum_jv_j\mathbf 1_{(0,x_j)}$ and $G(u)=\int_u^\infty f$, integrating twice gives
+\[
+\textstyle\sum_{j,l}v_jv_lK(x_j,x_l)=\int\rho_0f^2+\int\rho_1G^2+\langle G,F_2G\rangle .
+\]
+It therefore suffices that the operator $\rho_1+F_2$ be positive semidefinite on $L^2(0,\infty)$, that is,
+$I+T\succeq0$ with $T=\rho_1^{-1/2}F_2\rho_1^{-1/2}$. Numerically $\lambda_{\min}(T)\approx-0.0245$; the remaining steps
+prove that $\lambda_{\min}(T)>-1$.
+
+\emph{Step 2: two operators.} $F_2$ is homogeneous of degree $-1$ and $\rho_1$ of degree $0$ in $(m,M,w)$, so every
+$w>0$ is unitarily equivalent to $w=1$, and it suffices to treat $w=0$ and $w=1$. In the logarithmic coordinate
+$x=e^s$ the operator $T$ has kernel $T_w(s,t)=F_2(e^s,e^t)e^{(s+t)/2}/\sqrt{\rho_1(e^s)\rho_1(e^t)}$. For $w=0$ this is
+a convolution: $T_0(s,t)=\kappa(s-t)/c_0$ with $c_0=17\sqrt5/125$, $\kappa(u)=e^{-|u|/2}f(e^{-|u|})$ and
+$f(r)=\frac{24}{5}r^2(7+3r)(1+4r)^{-7/2}$.
+
+\emph{Step 3: Fourier positivity (computer-assisted).} Let $\varepsilon(u)=\frac14e^{-30|u|}$. Then
+$\hat\kappa(\xi)+\hat\varepsilon(\xi)\ge0$ for all real $\xi$. This was verified in ball arithmetic in three parts: a grid of
+spacing $1/200$ on $[0,10]$ with a rigorous Lipschitz bound; for $\xi\ge10$, four integrations by parts using
+$g'(0)=0$ for $g(u)=e^{-u/2}f(e^{-u})$; and a rigorous bound $\int|g''''|\le0.466$. Consequently
+$k=(\kappa+\varepsilon)/c_0$ is a positive-definite function. It follows that $T_0\succeq-\int\varepsilon/c_0=-0.055$, and that
+$P=D(k*\cdot)D$ is positive semidefinite for every real multiplier $D$.
+
+\emph{Step 4: a Schur bound (computer-assisted).} For $w=1$ let $d(s)^2=T_1(s,s)\,c_0/\kappa(0)$ and $R=T_1-D(k*\cdot)D$.
+By homogeneity, $\sup_s\int|R(s,t)|dt=\sup_{w'\ge0}\int|R_{w'}(u)|du$. Here $w'=e^{-s}$, $u=t-s$, and
+$R_{w'}(u)=\Phi(w',u)-d(w')d(w'e^{-u})k(u)$ is an explicit elementary function. We bound this in ball arithmetic:
+by box enclosures for $w'\in[0,10^8]$ ($15\,725$ boxes) and $|u|\le40$ (boxes of width $1/50$); by explicit tail bounds
+for $|u|>40$, which use $\rho_1\ge c_0$; and by an explicit estimate for $w'\ge10^8$. The result is
+$\sup_s\int|R(s,t)|dt\le0.5407$. By the Schur test $\|R\|\le0.5407$, hence $T_1\succeq P-0.5407\succeq-0.5407\cdot I\succ-I$.
+
+Steps 3 and 4 give $\rho_1+F_2\succeq0$ for every $w\ge0$, so every $P_a$ is PSD and Proposition~\ref{prop:explicit}
+applies.
+\end{proof}
+
+The computer-assisted steps are \texttt{research33all/partA.py} (Fourier positivity), \texttt{partB.py} (Schur
+bound, $15\,725$ ball-arithmetic boxes, about nine minutes on seven cores) and \texttt{partC.py} (exact symbolic identities). For $d\le4$ the
+elementary certificates of Lemmas~\ref{lem:two}--\ref{lem:3pt} give an independent, Lean-checked proof.
+
 \begin{conjecture}\label{conj:kernel}
 For every $n\ge1$ and $a\ge0$, the kernel $P_a$ of Proposition~\ref{prop:explicit} is positive semidefinite on
-$(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension.
+$(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension. Theorem~\ref{thm:alld33} is the case $n=3$.
 \end{conjecture}
 For $n=3$ its two- and three-point cases are proved below; they give all $d\le4$.
 

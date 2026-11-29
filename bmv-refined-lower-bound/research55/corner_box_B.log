@@ -1,0 +1,2 @@
+  pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.SCS, max_iters=max_iters, eps_abs=scs_eps, eps_rel=scs_eps)
+corner chart box Y in [0,1/10] (y in [0.0000,0.0100]), t in [0,1]: SCS optimal_inaccurate, margin 2.1242e-07  (7855s)

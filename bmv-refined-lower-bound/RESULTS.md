@@ -197,6 +197,24 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
 
+## 2d. New result: (3,3) in EVERY dimension (2026-11-30)
+
+**Theorem.** For PSD matrices A, B of any size, A_{3,3}(A,B) ≥ Tr(AB)³. Hence L_{3,3} holds in every
+dimension: Tr e^{3α+3β} ≤ A_{3,3}(e^α, e^β).
+
+The proof is computer-assisted; details are in [research33all/README.md](research33all/README.md) and Theorem 15
+of the paper.
+1. The explicit Schur-product kernel P_a of §2c is positive semidefinite on **all** point sets.
+2. Two integrations (a two-level Brownian decomposition) reduce this to the operator inequality ρ₁ + F₂ ⪰ 0 on
+   L²(0,∞). Here ρ₁ and F₂ are explicit, and homogeneity leaves two cases, w = 0 and w = 1.
+3. w = 0 is a Fourier-positivity statement, verified in Arb ball arithmetic (`partA.py`).
+4. w = 1 is a Schur bound sup ∫|R| ≤ 0.5407 < 1 for the residual after an explicit positive-definite part
+   (`partB.py`: 15 725 ball-arithmetic boxes, about nine minutes on seven cores).
+5. Every symbolic identity is checked exactly (`partC.py`).
+
+The four-eigenvalue theorem of §2c remains as an elementary second proof for d ≤ 4, with its Bernstein step
+checked in Lean.
+
 ## 2c. New result: dimension four (2026-11-29)
 
 **Theorem.** Let A, B be PSD matrices of any size d, and suppose A or B has at most four distinct eigenvalues.
