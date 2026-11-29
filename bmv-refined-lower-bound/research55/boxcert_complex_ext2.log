@@ -1,0 +1,4 @@
+OK  S[9/10,31/32] V[0,1]  all 24 Bernstein vectors certified exactly  (269.1s, total 269s)
+[complex] region S[9/10,31/32] V[0,1]: certified 1 boxes (area 0.0688), uncertified 0 minimal boxes; 269s
+OK  S[1/32,1/10] V[0,7/8]  all 24 Bernstein vectors certified exactly  (266.1s, total 266s)
+[complex] region S[1/32,1/10] V[0,7/8]: certified 1 boxes (area 0.0602), uncertified 0 minimal boxes; 266s

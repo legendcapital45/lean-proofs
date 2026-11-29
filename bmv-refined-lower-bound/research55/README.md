@@ -49,7 +49,7 @@ The zero set Z of E (for distinct eigenvalues, Z = {B diagonal}) has three piece
 - the second row of L is zero;
 - the first row of L is zero and rows 2 and 3 are orthogonal.
 
-## Why the edges are tight (analysis, 2026-11-29)
+## Why the edges are tight (analysis, 2026-11-28)
 
 **The edge y = z.** Here A = diag(1, y, y) is scalar on the {2,3} block, so rotating that block (which
 leaves E unchanged) can make B tridiagonal, and then no walk winds around the triangle. Writing
@@ -93,7 +93,7 @@ Pointwise certificates do not give a proof for **all** (y, z). The plan mirrors 
 Pickled numerical/rational Gram data (`*.pkl`) are not committed; every script regenerates its data in
 seconds.
 
-## Progress 2026-11-29 (latest)
+## Progress 2026-11-28: boxes
 
 - **[exact] Interior region, real B.** On the box S, V ∈ [0.1, 0.9], all 24 Bernstein vectors of the Δ-map
   receive exact SOS certificates (`boxcert.py real 1/10 9/10 1/10 9/10`, 48 s). E is linear in Δ and the
@@ -125,7 +125,7 @@ seconds.
   3. complex B on all boxes;
   4. a Lean re-check.
 
-## Progress 2026-11-30: the edge strip is solved
+## Progress 2026-11-28: the edge strip is solved
 
 - **Blow-up confirmed** (`blowup_point.py`). Take the Gram basis {18 exact edge squares} ∪ {S × the rest of
   the face}. At V = ¼ the rescaled Gram keeps margin ≈ 0.072–0.083 for S = 1/8, 1/32, 1/128, 1/512 and
@@ -144,7 +144,7 @@ seconds.
   fix is the substitution y = Y², z = Z² (as with the corner powers Yᵉ in the (n,4) proof), which turns
   y^{3/2} into Y³.
 
-### Update (later on 2026-11-30)
+### Update (later on 2026-11-28)
 
 - **[exact] Both edge strips certified, away from the corners** (`strip_edge.py`, `strip_exact.py`; real B):
   - y = z side: S ∈ [0, 1/32] for V ∈ [0, ¼] and [¼, ½];
@@ -161,7 +161,7 @@ seconds.
     (edge squares, S̃ × the rest, S̃·Y³ × l₁₁-free squares). This is the analogue of the Yᵉ factors in the
     (n,4) corner.
 
-## Coverage map (exact certificates), 2026-11-29
+## Coverage map (exact certificates), updated 2026-11-29
 
 Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact rational SOS certificate
 (identity exact, Gram matrices PSD by exact LDLᵀ) valid for every point of the region.
@@ -170,8 +170,8 @@ Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact 
 |---|---|---|---|
 | edges S = 0 and S = 1, all V | **proved** | **proved** | exact edge formulas (`blowup_test.py`, `edge1.py`) |
 | S ∈ [0.1, 0.9], V ∈ [0, 1] | **certified** | **certified** except S ∈ [0.1, 0.15] × V ∈ [0.95, 1] | Bernstein-vector boxes (`boxcert.py`, `boxcert_*.jsonl`) |
-| S ∈ [0.9, 31/32], V ∈ [0, 1] | **certified** | open | boxes |
-| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | open | boxes |
+| S ∈ [0.9, 31/32], V ∈ [0, 1] | **certified** | **certified** (`boxcert_complex_ext2.log`) | boxes |
+| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | **certified** for V ≤ 7/8 (`boxcert_complex_ext2.log`); V ≥ 7/8 running | boxes |
 | S ∈ [0, 1/32], V ∈ [0, 7/8] | **certified** | open | edge blow-up strip (`strip_exact.py`) |
 | S ∈ [31/32, 1], V ∈ [0, 1] | **certified** | open | edge blow-up strip (`strip_edge.py`) |
 | rank-one corner y ≤ 0.16, 0 ≤ z ≤ y (covers all remaining real gaps) | running | open | three-tier corner chart (`corner.py`) |
@@ -193,3 +193,22 @@ complete real case of (5,5). The complex case then needs:
   instead of 96.
 - Running: the real corner chart (`corner.py`, y ≤ 0.16) and complex boxes on S ∈ [0.9, 31/32] and on
   S ∈ [1/32, 0.1] with V ≤ ⅞ (`boxcert_complex_ext2.log`).
+
+### Complex B, 2026-11-29
+
+- **[exact] Two more complex regions certified** (`boxcert_complex_ext2.log`), 24 Bernstein vectors each:
+  - S ∈ [0.9, 31/32] × V ∈ [0, 1] (269 s);
+  - S ∈ [1/32, 0.1] × V ∈ [0, 7/8] (266 s).
+- **Why S ∈ [0.1, 0.15] × V ∈ [0.95, 1] failed for complex B** (`probe_point_c.py`). The failures were
+  never an accident at one point: the plain complex SOS margin on z = 0 simply decays toward the
+  rank-one corner. It is 5.5·10⁻⁸ at y = 1/10, 8.8·10⁻⁸ at 0.11, 1.7·10⁻⁷ at 1/8 and 4.0·10⁻⁷ at 0.15.
+  `boxcert.py` refused boxes below a margin of 10⁻⁷, although the single point (1/10, 0) does certify
+  exactly. The threshold is now a command-line option. The runs near the corner use 10⁻⁸
+  (`boxcert_complex_ext3.log`, `boxcert_complex_ext4.log`).
+- **The complex corner has the same three-tier structure** (`corner_point_c.py`). The basis is
+  (W0c, St·W1', St·y^{3/2}·W1b), with W1b the l₁₁-free part of the complex face. Its margin at
+  (y, z) = (1/8, 0) is 7.8·10⁻³, the same as for real B (8.0·10⁻³).
+  - Block sizes (W0, W1', W1b): (4,9,10), (4,19,18), (6,18,20), (0,4,6), (12,28,21), (0,5,6), (3,7,9) and
+    (4,10,16), about 3× the real problem.
+- **Complex edge strips** (`strip_edge_c.py`) are the real strip construction run with the complex edge
+  roots W0c / W0pc. They are running for edge 0 (S ∈ [0, 1/32], `strip_edge_c0.log`).

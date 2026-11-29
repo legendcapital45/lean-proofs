@@ -34,12 +34,12 @@ def certify_box(model, W, Dh, box, cache, min_margin=1e-7):
         ok, info = SC.certify(coef, red, G)
         if not ok: return False, f"vector {k}: exact check failed ({info})", worst
     return True, "all 24 Bernstein vectors certified exactly", worst
-def run(kind, region, min_width=Fr(1, 64)):
+def run(kind, region, min_width=Fr(1, 64), min_margin=1e-7):
     model = SC.Model(kind); W = boxes.W_polys(model); Dh = boxes.Dhat_polys(); cache = {}
     queue = [region]; done = []; failed = []; t0 = time.time(); log = open(f"boxcert_{kind}.jsonl", "a")
     while queue:
         box = queue.pop(0); tb = time.time()
-        ok, why, worst = certify_box(model, W, Dh, box, cache)
+        ok, why, worst = certify_box(model, W, Dh, box, cache, min_margin)
         rec = {"kind": kind, "box": [str(x) for x in box], "certified": ok, "detail": why, "worst_margin": worst, "seconds": round(time.time() - tb, 1)}
         log.write(json.dumps(rec) + "\n"); log.flush()
         print(("OK  " if ok else "SPLIT ") + f"S[{box[0]},{box[1]}] V[{box[2]},{box[3]}]  {why}  ({rec['seconds']}s, total {time.time()-t0:.0f}s)", flush=True)
@@ -53,4 +53,4 @@ def run(kind, region, min_width=Fr(1, 64)):
           f"(area {float(area):.4f}), uncertified {len(failed)} minimal boxes; {time.time()-t0:.0f}s", flush=True)
 if __name__ == "__main__":
     kind = sys.argv[1]; region = tuple(Fr(x) for x in sys.argv[2:6])
-    run(kind, region)
+    run(kind, region, min_margin=float(sys.argv[6]) if len(sys.argv) > 6 else 1e-7)

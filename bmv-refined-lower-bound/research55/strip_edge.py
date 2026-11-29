@@ -9,6 +9,7 @@ from math import comb
 import flint
 import strip as ST, sos_cert as SC, blowup_test as BT
 PS, QV = ST.PS, ST.QV
+LABEL = "real"
 def setup(edge):
     model = SC.Model("real")
     if edge == 0: return ST.setup(model)
@@ -118,7 +119,7 @@ def run(edge, h, v0, v1, D=10**6):
     ok = ok_id and ok_psd
     lo, hi = (Fr(0), h) if edge == 0 else (1 - h, Fr(1))
     print(f"edge strip S in [{lo},{hi}], V in [{v0},{v1}]: identity {ok_id}, Bernstein Gram PSD {ok_psd} -> "
-          + ("CERTIFIED for all real PSD B" if ok else "NOT certified") + f"  ({time.time()-t0:.0f}s)", flush=True)
+          + (f"CERTIFIED for all {LABEL} PSD B" if ok else "NOT certified") + f"  ({time.time()-t0:.0f}s)", flush=True)
     return ok
 if __name__ == "__main__":
     run(int(sys.argv[1]), Fr(sys.argv[2]), Fr(sys.argv[3]), Fr(sys.argv[4]))

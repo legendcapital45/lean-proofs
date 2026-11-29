@@ -1,0 +1,3 @@
+corner chart Y in [0,2/5] (y <= 0.1600), t in [0,1]: SCS optimal_inaccurate, margin 3.7410e-09  (60344s)
+
+[exited with code 0]

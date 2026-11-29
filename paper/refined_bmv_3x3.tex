@@ -1,0 +1,450 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title{New cases of the refined Bessis--Moussa--Villani lower bound\\for $3\times 3$ matrices, and results in every dimension}
+\author{legendcapital45\thanks{Repository and all certificates: \url{https://github.com/legendcapital45/lean-proofs}. This work was carried out with substantial assistance from an AI system (Claude, Anthropic): the ideas, proofs, computer-assisted certificates and the text were developed with it. It has not been peer reviewed. Every computer-assisted claim is checked in exact arithmetic, and most of them by two independent implementations; nevertheless, independent human review is needed before the results are relied upon.}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.16$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension. It is exact and verified numerically, but conditional on the positive semidefiniteness of one explicit kernel, which we conjecture. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The refined BMV conjecture}
+For $d\times d$ positive semidefinite (PSD) matrices $A,B$ and integers $n,m\ge 0$ define the word average
+\[
+\A_{n,m}(A,B)=\binom{n+m}{n}^{-1}\sum_{W}\Tr W(A,B),
+\]
+where $W$ ranges over the $\binom{n+m}{n}$ words with $n$ letters $A$ and $m$ letters $B$. Equivalently, $\binom{n+m}{n}\A_{n,m}(A,B)$ is the coefficient of $s^n$ in $\Tr(sA+B)^{n+m}$. The BMV conjecture of Bessis, Moussa and Villani~\cite{BMV}, in the form of Lieb and Seiringer~\cite{LS}, states that $\A_{n,m}(A,B)\ge 0$; Stahl proved it~\cite{Stahl}. Hägele~\cite{Hagele} proposed the refinement
+\begin{equation}\label{eq:chain}
+\Tr e^{n\alpha+m\beta}\;\le\;\A_{n,m}(e^{\alpha},e^{\beta})\;\le\;\Tr\big(e^{n\alpha}e^{m\beta}\big)\qquad(\alpha,\beta \text{ Hermitian}),
+\end{equation}
+listed as Problem 40 of the Open Quantum Problems (IQOQI Vienna). For $n=m=1$ the chain is the Golden--Thompson inequality. The upper bound is false: Cha and Lee~\cite{ChaLee} found $3\times3$ counterexamples with $n=m=5$, confirmed by Dinh~\cite{Dinh}. We write $L_{n,m}$ for the lower bound in~\eqref{eq:chain}. Since $\Tr e^{n\alpha+m\beta}>0$, $L_{n,m}$ implies BMV, so a general proof must contain Stahl's theorem.
+
+\subsection{The stronger inequality $E_{n,m}$}
+All known proofs of $L_{n,m}$ go through
+\[
+E_{n,m}\colon\qquad \A_{n,m}(A,B)\;\ge\;\Tr\big(A^{n/m}B\big)^m\qquad(A,B\succeq 0).
+\]
+\begin{lemma}\label{lem:EL}
+$E_{n,m}$ in dimension $d$ implies $L_{n,m}$ in dimension $d$.
+\end{lemma}
+\begin{proof}
+Put $A=e^{\alpha}$, $B=e^{\beta}$. By the Araki--Lieb--Thirring inequality~\cite{Araki,LT}, $p\mapsto \Tr\big[(e^{p n\alpha/2}e^{p m\beta}e^{p n\alpha/2})^{1/p}\big]$ is nondecreasing on $p>0$, with limit $\Tr e^{n\alpha+m\beta}$ as $p\downarrow 0$ (Lie--Trotter). At $p=1/m$ its value is $\Tr(e^{n\alpha/m}e^{\beta})^m=\Tr(A^{n/m}B)^m$.
+\end{proof}
+
+\subsection{Known results}
+Hägele~\cite{Hagele} proved $E_{n,m}$, hence $L_{n,m}$, when $\min(n,m)\le 2$ (all $d$), when $d\le 2$ (all $n,m$), and when $d=3$ and $n+m\le 7$. He named $(4,4)$, $(5,3)$ and $(3,5)$ as the first open cases for $d=3$. Dinh, Le and Vuong~\cite{DLV} proved Dinh's pinching inequality $\A_{n,m}(A,B)\ge\Tr(A^n\mathcal{E}_A(B)^m)$, and Păunescu, Rădulescu and Thom~\cite{PRT} proved BMV in finite von Neumann algebras with a positive representing measure. Neither implies $L_{n,m}$ (see Section~\ref{sec:routes}).
+
+\subsection{Main results}
+\begin{theorem}[$3\times 3$ matrices]\label{thm:main}
+Let $A,B$ be $3\times 3$ complex PSD matrices.
+\begin{enumerate}[label=(\alph*)]
+\item $E_{n,3}$ holds for $1\le n\le 21$ (Section~\ref{sec:n3}).
+\item $E_{n,4}$ holds for $4\le n\le 8$ (Section~\ref{sec:n4}).
+\end{enumerate}
+Consequently $L_{n,m}$ holds for $3\times3$ Hermitian $\alpha,\beta$ whenever $\min(n,m)\le 2$, or $\min(n,m)=3$ and $\max(n,m)\le 21$, or $\min(n,m)=4$ and $\max(n,m)\le 8$. In particular it holds for every $n+m\le 10$ except possibly $(n,m)=(5,5)$.
+\end{theorem}
+The passage from $E_{n,m}$ to both $L_{n,m}$ and $L_{m,n}$ uses Lemma~\ref{lem:EL} and the symmetry $\A_{n,m}(A,B)=\A_{m,n}(B,A)$.
+
+\begin{theorem}[The case $(5,5)$, partial]\label{thm:55}
+Let $A=\diag(x,y,z)$ with $x\ge y\ge z\ge 0$, $x>0$, and let $B$ be a $3\times3$ PSD matrix.
+\begin{enumerate}[label=(\alph*)]
+\item If $y=z$ or $x=y$, then $E_{5,5}(A,B)\ge 0$ for all complex $B$, by an explicit sum-of-squares formula (Proposition~\ref{prop:edge}).
+\item If $y\ge 0.16\,x$, then $\A_{5,5}(A,B)\ge \Tr(AB)^5$ for every real symmetric PSD $B$.
+\item For complex $B$ the same holds on the explicit region of Table~\ref{tab:55cover}. This region includes every $A$ with $0.15\le \frac{y-z}{x-z}\le \frac{31}{32}$, and every $A$ with $\frac1{32}\le \frac{y-z}{x-z}\le \frac{31}{32}$ and $z\ge x/8$.
+\end{enumerate}
+\end{theorem}
+The remaining real case, the ``rank-one corner'' $y<0.16x$, has a numerically verified certificate structure (Section~\ref{sec:corner}). Its exact certificate was still being computed at the time of writing.
+
+\begin{theorem}[Every dimension]\label{thm:alld}
+Let $\alpha,\beta$ be Hermitian $d\times d$ matrices and $n,m\ge1$.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{(Trotter limit.)} With $X=n\alpha+m\beta$ and $Y=\alpha-\beta$ written in an eigenbasis of $X$ (eigenvalues $x_i$),
+\[\A_{kn,km}(e^{\alpha/k},e^{\beta/k})=\Tr e^{X}+\frac{c_1}{k}+O(k^{-2}),\qquad c_1=\frac{nm}{2(n+m)}\sum_{i,j}|Y_{ij}|^2\big(\mathrm{AM}-\mathrm{LM}\big)(e^{x_i},e^{x_j})\ge 0,\]
+with $c_1>0$ iff $[\alpha,\beta]\ne0$; here $\mathrm{AM}$ and $\mathrm{LM}$ are the arithmetic and logarithmic means.
+\item \emph{(Small norm.)} $\A_{n,m}(e^{t\alpha},e^{t\beta})-\Tr e^{t(n\alpha+m\beta)}=t^4\,\frac{nm(n+m-1)}{24}\,\|[\alpha,\beta]\|_F^2+O(t^5)$.
+\item \emph{(Second order at commuting pairs.)} If $[\alpha_0,\beta_0]=0$, then $D(\varepsilon)=\A_{n,m}(e^{\alpha_0+\varepsilon\alpha_1},e^{\beta_0+\varepsilon\beta_1})-\Tr e^{n(\alpha_0+\varepsilon\alpha_1)+m(\beta_0+\varepsilon\beta_1)}$ satisfies $D(0)=D'(0)=0\le D''(0)$.
+\item \emph{(Exponential scale.)} For $A,B\succ0$, $0\le n\le N$, $m=N-n$ and all $s>0$: $\Tr(sA+B)^N\ge\binom{N}{n}s^n\exp\lambda_{\max}(n\log A+m\log B)$.
+\item \emph{(Sign-problem-free pairs.)} If, in an eigenbasis of $\alpha$, $\beta=UMU^*$ with $U$ diagonal unitary and $M$ having nonnegative off-diagonal entries, then $E_{n,m}$ and $L_{n,m}$ hold for all $n,m$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Methods and verification.} Every finite-dimensional claim above reduces, through Hägele's path expansion (Lemma~\ref{lem:path}), to polynomial inequalities in the eigenvalue ratios of $A$. We certify them in exact rational arithmetic by Bernstein expansions, and for $(5,5)$ by sum-of-squares Gram matrices that are verified positive semidefinite by exact $LDL^{T}$ factorization. The certificates for Theorem~\ref{thm:main} are re-checked by an independent implementation in core Lean~4 (no Mathlib), using \texttt{native\_decide}. Section~\ref{sec:verify} describes the verification. The pen-and-paper reductions are not formalized.
+
+\section{Preliminaries}
+
+\subsection{Hägele's path expansion}
+Write $h_n$ for the complete homogeneous symmetric polynomial of degree $n$, and set
+\[
+\Delta_{n,m}(x_1,\dots,x_m)=\frac{h_n(x_1,\dots,x_m)}{\binom{n+m-1}{m-1}}-\prod_{t=1}^m x_t^{n/m}\qquad(x_t\ge0).
+\]
+By the Hermite--Genocchi formula, $h_n(x)/\binom{n+m-1}{m-1}=\mathbb{E}_w[(w\cdot x)^n]$ with $w$ uniform on the simplex. Jensen's inequality and AM--GM then give $\Delta_{n,m}\ge0$, with equality iff all $x_t$ are equal.
+
+\begin{lemma}[Hägele~\cite{Hagele}]\label{lem:path}
+Let $A=\diag(a_1,\dots,a_d)\succeq0$ and let $B$ be Hermitian. Then
+\[
+\A_{n,m}(A,B)-\Tr\big(A^{n/m}B\big)^m=\sum_{(i_1,\dots,i_m)} B_{i_1i_2}B_{i_2i_3}\cdots B_{i_mi_1}\;\Delta_{n,m}(a_{i_1},\dots,a_{i_m}),
+\]
+where the sum runs over all closed walks of length $m$ on $\{1,\dots,d\}$.
+\end{lemma}
+\begin{proof}
+Up to cyclic rotation, each word is $A^{j_0}BA^{j_1}B\cdots A^{j_{m-1}}B$ with $j_0+\dots+j_{m-1}=n$, and a composition class contains $j_0+1$ words. Averaging over rotations shows that $\A_{n,m}(A,B)=\binom{n+m-1}{m-1}^{-1}\sum_{j}\Tr(A^{j_0}B\cdots A^{j_{m-1}}B)$. Expand each trace over index walks. The sum over compositions of $\prod_t a_{i_t}^{j_t}$ is $h_n(a_{i_1},\dots,a_{i_m})$. Expanding $\Tr(A^{n/m}B)^m$ the same way gives the product term.
+\end{proof}
+
+For $d=3$ the weight of a closed walk equals $\prod_i B_{ii}^{(\#\text{loops at }i)}\prod_{e}|B_e|^{(\#\text{steps on }e)}\,e^{\mathrm{i} w\varphi}$, where $\varphi=\arg(B_{12}B_{23}B_{31})$ and $w$ is the walk's winding number around the triangle. For $m\le5$, $|w|\le1$. Write $\beta_i=B_{ii}$ and $\rho_{ij}=|B_{ij}|$, so that $\rho_{ij}^2\le\beta_i\beta_j$.
+
+\section{Three letters of one kind}\label{sec:n3}
+For $m=3$ and $d=3$, Lemma~\ref{lem:path} gives
+\[E=3\sum_{p\ne q}\beta_p\rho_{pq}^2\,\Delta(a_p,a_p,a_q)+6\,\mathrm{Re}(B_{12}B_{23}B_{31})\,\Delta(a_1,a_2,a_3).\]
+Hägele pairs the two-edge terms by AM--GM and uses $\rho_{pq}^2\le\beta_p\beta_q$. This reduces $E_{n,3}$ to the scalar inequality $G_n(x)=\sum_k\sqrt{\Delta(x_i,x_i,x_k)\Delta(x_j,x_j,x_k)}-\Delta(x_1,x_2,x_3)\ge0$. After normalisation and removal of the square roots, it becomes a polynomial inequality $P_n(x,y)=Q\,T'^2-D^2(\delta_x+\delta_y)^2\ge0$ on $0\le x\le y\le1$.
+
+We certify $P_n\ge0$ for every $n\le 21$ as follows.
+\begin{itemize}
+\item Substitute $x=X^k$, $y=Y^k$ with $k=1$ if $3\mid n$ and $k=3$ otherwise; this makes every $\Delta$ an integer polynomial after scaling by $\binom{n+2}{2}$.
+\item Factor exactly $P_n=(Y-X)^2(1-Y)^2R_n$.
+\item Check positivity of $R_n$ on Hägele's three charts. On every chart, all Bernstein coefficients are strictly positive exact rationals, and no subdivision is needed for any $n\le21$.
+\end{itemize}
+Our implementation reproduces Hägele's published data for $n=3,4$: $(\deg R,\#\text{terms},\omega_0,\omega_1)=(14,116,1,8)$ and $(68,2283,10,8)$. Table~\ref{tab:n3} lists data for small $n$. The Lean~4 re-implementation proves \texttt{certify n = true} for $3\le n\le 15$.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{rrrrrrrr}\toprule
+$n$ & $k$ & $\deg R$ & terms & $\omega_0$ & chart I min & chart II min & chart III min\\\midrule
+1&3&14&114&1&$6.97\cdot10^2$&15&2.72\\
+3&1&14&116&1&$1.39\cdot10^4$&227.8&54.5\\
+4&3&68&2283&10&$3.75\cdot10^4$&480&2.69\\
+5&3&86&3616&13&$1.39\cdot10^4$&672&0.516\\
+7&3&122&7195&19&990&1152&$1.48\cdot10^{-2}$\\
+8&3&140&9443&22&223&1440&$2.35\cdot10^{-3}$\\
+9--21&1,3&50--356&1261--60201& &$>0$&$>0$&$\ge1.8\cdot10^{-13}$\\\bottomrule
+\end{tabular}
+\caption{Certificate data for $E_{n,3}$, $d=3$: minimum Bernstein coefficients per chart, for the polynomial scaled by $\binom{n+2}{2}^6$.}\label{tab:n3}
+\end{table}
+
+\section{Four letters of one kind}\label{sec:n4}
+\subsection{The four-walk expansion}
+For $m=4$ and $d=3$ write $p_{ij}=\Delta(a_i,a_i,a_i,a_j)$, $e_{ij}=\Delta(a_i,a_i,a_j,a_j)$ and $c_i=\Delta(a_i,a_i,a_j,a_k)$, where $\{i,j,k\}=\{1,2,3\}$ and $\Delta=\Delta_{n,4}$. Grouping the closed 4-walks gives
+\[
+E=\sum_{i\ne j}4\beta_i^2\rho_{ij}^2p_{ij}+\sum_{i<j}\big(4\beta_i\beta_j\rho_{ij}^2+2\rho_{ij}^4\big)e_{ij}+\sum_i\big(8\beta_i\,\mathrm{Re}\,T+4\rho_{ij}^2\rho_{ik}^2\big)c_i,\qquad T=B_{12}B_{23}B_{31}.
+\]
+Only the terms $8\beta_ic_i\mathrm{Re}\,T\ge-N_i:=-8c_i\beta_i\rho_{ij}\rho_{ik}\rho_{jk}$ can be negative.
+
+\subsection{AM--GM circuits and resource inequalities}
+Two kinds of AM--GM pairings produce exactly the monomial $\beta_i\rho_{ij}\rho_{ik}\rho_{jk}$:
+\begin{itemize}
+\item a loop-edge term $4p_{ij}\beta_i^2\rho_{ij}^2$ with a share $\tau$ of $C_k=4c_k\rho_{ki}^2\rho_{kj}^2$;
+\item two edge terms $E_{ij}$ and $E_{ik}$, using $\rho_{jk}\le\sqrt{\beta_j\beta_k}$.
+\end{itemize}
+Label the vertices so that $a_1\ge a_2\ge a_3$, and assign capacities $R_{12},R_{13},Q_1$ to vertex 1, $R_{21},R_{23}$ to vertex 2, and $R_{31},R_{32},Q_3$ to vertex 3, with the capacities at each vertex summing to $c_i$. Writing the shares as $R^2/(p\,c)$, the circuits pay for every $N_i$ iff the four \emph{resource inequalities} hold:
+\[
+\tfrac{R_{23}^2}{p_{23}}+\tfrac{R_{32}^2}{p_{32}}\le c_1,\quad
+\tfrac{R_{13}^2}{p_{13}}+\tfrac{R_{31}^2}{p_{31}}\le c_2,\quad
+\tfrac{R_{12}^2}{p_{12}}+\tfrac{R_{21}^2}{p_{21}}\le c_3,\quad
+\tfrac{Q_1^2}{e_{12}}+\tfrac{Q_3^2}{e_{23}}\le e_{13}.
+\]
+Then $E\ge0$, since a circuit with capacity $R$ delivers $|R|\ge R$.
+
+\subsection{Coordinates, tight edges and the certificate}
+Normalise $x=a_1=1$ and put $S=(y-z)/(1-z)$, $V=1-z\in[0,1]$. Every $\Delta$ vanishes to order two at $V=0$, so we work with $\Delta/V^2$. The inequalities are \emph{tight} on the edges $S=0$ ($y=z$) and $S=1$ ($x=y$): there each pairing used is an AM--GM equality case. The allocation is therefore built with these edges in mind:
+\begin{align*}
+R_{12}&=c_1S(1-S)B_1,& R_{13}&=c_1S\big[(2-S)-(1-S)^2\hat J_1-(1-S)B_1\big],& Q_1&=c_1(1-S)^2(1+S\hat J_1),\\
+R_{23}&=c_2SY(1+(1-S)\hat A_2),& R_{21}&=c_2-R_{23},\\
+Q_3&=c_3S^2Y(1+(1-S)\hat A_3),& R_{32}&=c_3S(1-S)YB_3,& R_{31}&=c_3-R_{32}-Q_3,
+\end{align*}
+with $Y=1-V+VS$ and five quadratic polynomials $\hat J_1,B_1,\hat A_2,B_3,\hat A_3$ with denominators $\le4$ (Table~\ref{tab:alloc44}). Each resource inequality becomes $G\ge0$ for a polynomial $G$ on $[0,1]^2$. We divide exactly by the vanishing edge factors $S$, $1-S$ or $S(1-S)$, and all Bernstein coefficients of the quotients are $\ge0$. The minimum $0$ occurs only at the corner $(S,V)=(0,1)$.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+& $1$ & $V$ & $V^2$ & $S$ & $SV$ & $S^2$\\\midrule
+$\hat J_1$&$-5/3$&$8$&$-9/2$&$8/3$&$-15/4$&$9/4$\\
+$B_1$&$3/4$&$-7/4$&$0$&$5/4$&$5/3$&$-3/2$\\
+$\hat A_2$&$-2/3$&$2$&$2/3$&$11/4$&$-3/2$&$-3/2$\\
+$B_3$&$2/3$&$-3/2$&$2$&$-5/3$&$-1/4$&$1$\\
+$\hat A_3$&$17/4$&$1$&$-3/4$&$-43/4$&$3/2$&$23/3$\\\bottomrule
+\end{tabular}
+\caption{The certified allocation for $E_{4,4}$ (coefficients of $S^iV^j$).}\label{tab:alloc44}
+\end{table}
+
+\subsection{Fractional exponents and the rank-one corner}
+For $n=5,\dots,8$ the same circuits apply, with $\Delta_{n,4}$ in place of $\Delta_{4,4}$. We substitute $x_i=X_i^k$, with $k=1$ if $4\mid n$, $k=2$ if $n\equiv2\pmod 4$ and $k=4$ otherwise. As $A$ tends to rank one ($y,z\to0$), the $\Delta$-ratios become nearly multiplicative and the certificate becomes tangent to order about $r^{n/2}$. The capacities therefore carry powers of $Y=X_2$: $Y^{e}$ in $R_{23}$ and $R_{32}$, $Y^{e_3}$ in $Q_3$ and $Y^{m_1}$ in vertex 1's capacities, with $e=kn/2-1$, $m_1=\lceil(e-1)/2\rceil$ and $e_3=e+\lceil(m_1-1)/2\rceil$. Vertex 1's capacities are parametrised so that $Q_1=O((1-S)^2)$ holds identically. The allocations are fitted by a second-order cone program assembled from 80-digit data, then rounded to denominators $\le12$. The certified quotient polynomials have degrees up to $(120,114)$. With these circuits the method stops at $n=8$: a heuristic exponent count predicts this, and the fits for $n=10,12$ are infeasible.
+
+\section{The case $(5,5)$}\label{sec:55}
+\subsection{Circuits are not enough}
+For $m=5$ the AM--GM circuit relaxation (equivalently a SAGE certificate~\cite{CS,MCW}) has optimal value $\lambda^*\approx0.90<1$ at many eigenvalue configurations. This holds even when the full $3\times3$ determinant constraint is included as a convex constraint in logarithmic coordinates. Yet direct minimisation of $E_{5,5}$ over genuine PSD $B$ gives a ratio of positive to negative parts $\ge1.00001$ everywhere tested. The obstruction is structural: the positivity rests on squares of trinomials, such as $v^*Cv$ in Proposition~\ref{prop:edge}, which single-term AM--GM certificates cannot capture.
+
+\subsection{Sum-of-squares certificates}
+Every PSD $B$ is $LL^*$ with $L$ lower triangular. Conjugation by a diagonal unitary leaves $E$ unchanged, so we may take $L_{21}$ and $L_{32}$ real. Thus real $B$ uses 6 variables and complex $B$ uses 7. $E$ is then a polynomial of degree 10 in these variables, and we look for $E=\sum_k f_k^2$. Two facial reductions are essential:
+\begin{itemize}
+\item every $f_k$ must vanish on the zero set of $E$ (where $B$ is diagonal, for distinct eigenvalues);
+\item every monomial of $f_k$ must lie in $\tfrac12\mathrm{Newt}(E)$~\cite{Reznick}.
+\end{itemize}
+With both reductions the Gram semidefinite program becomes strictly feasible, so a rounded rational Gram matrix can be projected exactly onto the coefficient equations~\cite{PP} and checked by exact $LDL^T$. The program splits into blocks by column-sign parity.
+
+Exact pointwise certificates exist at seven eigenvalue points for all complex $B$, the first at $A=\diag(1,\tfrac12,\tfrac14)$. For regions we use linearity in $\Delta$. Write $E=\sum_c\Delta_c(a)\,W_c(B)$ over the 18 walk classes. On a box of $(S,V)$, the tensor Bernstein expansion writes $\Delta/V^2$ as a convex combination of finitely many vectors $d_k$. If every $E_{d_k}=\sum_c(d_k)_cW_c$ has an exact SOS certificate, then $E\ge0$ on the whole box.
+
+\begin{proposition}[Exact edge formulas]\label{prop:edge}
+Let $A=\diag(1,y,y)$ and write $v=(B_{21},B_{31})$, $C=(B_{ij})_{i,j\in\{2,3\}}$, $\Delta_k=\Delta_{5,5}(1^k,y^{5-k})$ and $\beta_1=B_{11}$. Then
+\[
+E_{5,5}=5\Delta_4\beta_1^3|v|^2+5\Delta_3\big(\beta_1^2v^*Cv+\beta_1|v|^4\big)+5\Delta_2\big(\beta_1v^*C^2v+(v^*Cv)|v|^2\big)+5\Delta_1\,v^*C^3v .
+\]
+Every term is a sum of squares of explicit polynomials in $L$. An analogous formula with centre vertex~3 holds when $x=y$.
+\end{proposition}
+\begin{proof}
+Every closed 5-walk visiting vertex 1 is a cyclic sequence of loops at vertex 1 and excursions into $\{2,3\}$. An excursion through $\ell+1$ vertices contributes $v^*C^\ell v$. Because $y=z$, $\Delta$ depends only on the number $k$ of visits to vertex 1. Counting the cyclic patterns gives the formula; walks avoiding vertex 1 have $\Delta(y^5)=0$. The identity was also checked exactly as a polynomial identity.
+\end{proof}
+
+Near an edge the SOS margin decays like $S^2$. We repair this with a blow-up of the Gram basis: we use the explicit edge square roots together with $S$ times a complement. The rescaled Gram matrix then has a margin bounded below uniformly up to the edge. We certify it on strips with polynomial Gram matrices $\tilde G(s,V)$ of degree $(5,3)$, checking all Bernstein coefficient matrices exactly. The exact projection splits into one independent system per monomial $s^PV^Q$.
+
+\subsection{The rank-one corner}\label{sec:corner}
+As $y,z\to0$ the two-vertex classes on $\{2,3\}$ have $\Delta\sim y^3(y-z)^2$, and some square roots are fed only by them; these are the $L_{11}$-free multiples of $B_{23}$. A third tier with scale $(y-z)\,y^{3/2}$ is needed. In the chart $y=Y^2$, $z=(1-t)Y^2$ the three-tier basis (edge squares, $tY^2\times$ rest, $tY^5\times$ $L_{11}$-free part) keeps a numerical margin of $0.008$--$0.013$ down to $y=1/64$, both on $z=0$ and for $z>0$. The exact certificate for this chart, which covers $y\le0.16$, completes the real case of $(5,5)$ once it passes.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lll}\toprule
+Region in $(S,V)$ & real $B$ & complex $B$\\\midrule
+$S\in\{0,1\}$ (edges) & proved & proved\\
+$S\in[0.1,0.9]$, all $V$ & certified & certified, except $[0.1,0.15]\times[0.95,1]$\\
+$S\in[0.9,31/32]$, all $V$ & certified & certified\\
+$S\in[1/32,0.1]$ & certified except near $V\ge 15/16$ & certified for $V\le 7/8$\\
+$S\in[0,1/32]$, $V\le 7/8$ & certified (blow-up strip) & margins verified\\
+$S\in[31/32,1]$, all $V$ & certified (blow-up strip) & margins verified\\
+corner $y\le0.16$ & certificate being computed & open\\\bottomrule
+\end{tabular}
+\caption{Exact-certificate coverage for $E_{5,5}$, $x=1$, $z=1-V$, $y=1-V+VS$. Every real-$B$ gap lies in $\{y\le0.157\}$.}\label{tab:55cover}
+\end{table}
+
+\section{Results in every dimension}\label{sec:alld}
+\subsection{Trotter limit}
+\begin{proof}[Proof of Theorem~\ref{thm:alld}(a), outline]
+\emph{Cauchy formula.} Put $u=1/k$, $N=k(n+m)$, $j=kn$, $P=e^{u\alpha}$, $Q=e^{u\beta}$ and $r=n/m$. Then $\binom{N}{j}\A_{j,N-j}(P,Q)=\frac1{2\pi}\int_{-\pi}^{\pi}\Tr(re^{\mathrm i\theta}P+Q)^N(re^{\mathrm i\theta})^{-j}d\theta$.
+
+\emph{Tail.} For $|\theta|\ge\theta_0$ the integrand is exponentially small relative to $\binom Nj$.
+
+\emph{Local expansion.} With $w=s/(1+s)$, $s=re^{\mathrm i\theta}$ and $M=wP+(1-w)Q$, one has
+\[
+N\log M=(n+m)\big(w\alpha+(1-w)\beta\big)+u(n+m)w(1-w)Y^2/2+O(u^2).
+\]
+Hence $\Tr M^N=g(w)+u\,h(w)+O(u^2)$, where $g(w)=\Tr e^{\Phi(w)}$, $h(w)=\Tr(e^{\Phi(w)}\Psi(w))$, and $\Phi,\Psi$ are the two terms of $N\log M$.
+
+\emph{Moments.} The binomial kernel has exact moments $\int\omega\,w^l=(j)_l/(N)_l$. So $\int\omega\,\delta=0$ and $\int\omega\,\delta^2=-pq/(N-1)$, where $\delta=w-p$, $p=n/(n+m)$ and $q=1-p$.
+
+\emph{Assembly.} Collecting terms, $\A=g(p)+u\,[h(p)-pq\,g''(p)/(2(n+m))]+O(u^2)$. Here $h(p)$ produces the AM terms, and $g''(p)$ produces the LM terms by the Daleckii--Krein formula. Each summand of $c_1$ is $\ge0$ since $\mathrm{AM}\ge\mathrm{LM}$, and $c_1=0$ iff $[Y,X]=0$, i.e.\ iff $[\alpha,\beta]=0$.
+\end{proof}
+
+\subsection{Small norm and second order}
+\begin{proof}[Proof of Theorem~\ref{thm:alld}(b)]
+For scalar letters both sides equal $e^{t(nx+my)}$, so in each bidegree $(p,q)$ the total coefficient weights agree. Through total degree 4, the only bidegree with two cyclic classes is $(2,2)$: $\Tr\alpha^2\beta^2$ and $\Tr\alpha\beta\alpha\beta$. In $\Tr H^4/24$ with $H=n\alpha+m\beta$ their coefficients are $n^2m^2/6$ and $n^2m^2/12$. On the word side, two distinct $A$-letters and two distinct $B$-letters alternate with probability $1/3$, so the coefficient of $\Tr\alpha\beta\alpha\beta$ is $\binom n2\binom m2/3$. The difference is $\frac{nm(n+m-1)}{12}(\Tr\alpha^2\beta^2-\Tr\alpha\beta\alpha\beta)$, which equals $\frac{nm(n+m-1)}{24}\|[\alpha,\beta]\|_F^2$.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:alld}(c)]
+In a joint eigenbasis of $\alpha_0,\beta_0$, second-order terms come from closed walks with two perturbation insertions. Purely diagonal insertions cancel, since they keep the pair commuting, and a closed walk cannot use exactly one off-diagonal step. Hence $D''(0)=\sum_{i<j}Q_{ij}$, where $Q_{ij}$ is the second derivative of the $2\times2$ problem on $\{i,j\}$, which is $\ge0$ by Hägele's $d=2$ theorem.
+\end{proof}
+
+\subsection{Exponential scale and sign-problem-free pairs}
+\begin{proof}[Proof of Theorem~\ref{thm:alld}(d)]
+Let $v$ be a unit top eigenvector of $H=n\log A+m\log B$. Jensen's inequality for the spectral measure gives $\lambda_{\max}(sA+B)\ge se^{x}+e^{y}$, where $x=\langle v,\log A\,v\rangle$ and $y=\langle v,\log B\,v\rangle$. Weighted AM--GM gives $se^x+e^y\ge (se^x/p)^p(e^y/q)^q$ with $p=n/N$, $q=m/N$. Raising to the power $N$ and using $\binom Nn p^nq^m\le1$ finishes the proof.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:alld}(e)]
+The matrix $e^{M}=e^{-c}e^{M+cI}$ is entrywise nonnegative for large $c$. Around a closed walk the diagonal phases of $U$ cancel, so every walk weight of $e^\beta$ in the eigenbasis of $\alpha$ is $\ge0$. Lemma~\ref{lem:path} with $\Delta\ge0$ gives $E_{n,m}$, and Lemma~\ref{lem:EL} gives $L_{n,m}$.
+\end{proof}
+This class contains every $\beta$ whose off-diagonal support, in an eigenbasis of $\alpha$, is a forest, and all stoquastic Hamiltonians.
+
+\subsection{Reductions}
+\begin{proposition}
+Suppose that, for all exponents, either of the following holds.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Refinement monotonicity:} $\A_{n,m}(A,B)\ge\A_{2n,2m}(A^{1/2},B^{1/2})$.
+\item \emph{Radial monotonicity:} for commuting $X_0,Y_0$ and Hermitian $Z$, the map $s\mapsto\A_{n,m}(e^{X_0+msZ},e^{Y_0-nsZ})$ is nondecreasing on $s\ge0$.
+\end{enumerate}
+Then $L_{n,m}$ holds.
+\end{proposition}
+\begin{proof}
+For (i), iterate and apply Theorem~\ref{thm:alld}(a) at zeroth order. For (ii), take $X_0,Y_0$ to be the pinchings of $\alpha,\beta$ onto the eigenspaces of $H=n\alpha+m\beta$; they commute. With $Z=(\alpha-X_0)/m$, the map at $s=1$ equals $\A_{n,m}(e^{\alpha},e^{\beta})$, and at $s=0$ it equals $\Tr e^{H}$.
+\end{proof}
+For $n=m=1$, (ii) follows from monotonicity of $s\mapsto\|e^{(X_0+sZ)/2}e^{(Y_0-sZ)/2}\|$ via antisymmetric tensor powers. Both monotonicity statements survived adversarial numerical search, and both imply BMV.
+
+\subsection{Routes that fail}\label{sec:routes}
+\begin{itemize}
+\item \emph{Gibbs-basis pinching.} The bound $\A_{n,m}(A,B)\ge\sum_i\langle v_i,Av_i\rangle^n\langle v_i,Bv_i\rangle^m$, with $v_i$ the eigenbasis of $n\log A+m\log B$, is false already for $2\times2$ matrices.
+\item \emph{Convexity on the slice} $\{n\alpha+m\beta=H\}$, and joint convexity, are false.
+\item \emph{The pinching theorem of~\cite{DLV}} is too weak. For $A=\diag(1,1.1)$, $B=vv^T+0.01I$ with $v=(1,1)/\sqrt2$ and $(n,m)=(1,2)$, the pinched value is $0.546$, while $\Tr e^{n\alpha+m\beta}=1.070$.
+\end{itemize}
+
+
+\section{Toward dimension four: the case $(3,3)$}\label{sec:d4}
+For $d\ge4$ the smallest case not covered by known results is $(n,m)=(3,3)$. Here we record two exact
+reductions, one exact negative result and a sufficient condition that holds in every dimension, together
+with numerical evidence that this condition can be met.
+
+\begin{proposition}\label{prop:33}
+For PSD $A,B$ of any size, put $F(A,B)=\Tr A^3B^3+2\,\mathrm{Re}\Tr A^2B^2AB-3\Tr(AB)^3$ and $H=[A,B]$. Then
+\[
+\A_{3,3}(A,B)-\Tr(AB)^3=\tfrac{3}{10}F(A,B),\qquad
+\Tr\big(H^*AHB\big)=\Tr A^3B^3+\Tr(AB)^3-2\,\mathrm{Re}\Tr A^2B^2AB .
+\]
+Consequently $E_{3,3}$ is equivalent to the strengthened third-order Lieb--Thirring inequality
+\[
+\Tr A^3B^3-\Tr(AB)^3\;\ge\;\tfrac12\,\Tr\big([A,B]^*A\,[A,B]\,B\big)\qquad\Big(=\tfrac12\big\|A^{1/2}[A,B]B^{1/2}\big\|_F^2\Big).
+\]
+\end{proposition}
+\begin{proof}
+The 20 words fall into the rotation classes of $AAABBB$, $AABABB$, $AABBAB$ (six words each) and $ABABAB$ (two
+words). For Hermitian $A,B$, $\Tr A^2BAB^2=\overline{\Tr A^2B^2AB}$. The second identity follows by
+expanding $(AB-BA)A(AB-BA)B$ and using cyclicity.
+\end{proof}
+At second order the analogue $\Tr A^2B^2-\Tr(AB)^2=\frac12\|[A,B]\|_F^2$ is an identity.
+
+\begin{proposition}[The word-wise inequality fails]\label{prop:wordwise}
+The inequality $\mathrm{Re}\Tr A^2B^2AB\ge\Tr(AB)^3$, which together with $\Tr A^3B^3\ge\Tr(AB)^3$ would
+give $E_{3,3}$, is false already for $3\times3$ matrices. More precisely, let $C\succeq0$, let $X=\diag(x)$ be
+real, and put $A=e^{tX}$ and $B=A^{-1/2}CA^{-1/2}$. Then
+\[
+\mathrm{Re}\Tr A^2B^2AB-\Tr(AB)^3=\sum_{k\ne l}\big(\cosh(t(x_k-x_l))-1\big)\,\mathrm{Re}\big(C_{kl}(C^2)_{lk}\big).
+\]
+For $C=\begin{psmallmatrix}1&1&-0.1\\1&10&1\\-0.1&1&1\end{psmallmatrix}$ and $x=(-1,0,1)$ the right-hand side
+is $+23.2$ at $t=1$ and $-4269$ at $t=6$. Meanwhile $F>2.5\cdot10^{8}$ at $t=6$.
+\end{proposition}
+\begin{proof}
+Since $A^{1/2}BA^{1/2}=C$, one has $\Tr A^2B^2AB=\Tr(C^2ACA^{-1})$ and $\Tr(AB)^3=\Tr C^3$. In the
+eigenbasis of $X$, $\Tr(C^2ACA^{-1})=\sum_{k,l}e^{t(x_k-x_l)}C_{kl}(C^2)_{lk}$. The real parts
+$\mathrm{Re}(C_{kl}(C^2)_{lk})$ are symmetric in $(k,l)$, so the odd parts of the exponentials cancel. The
+numbers were computed in 60-digit arithmetic.
+\end{proof}
+For $d=2$ every coefficient $\mathrm{Re}(C_{kl}(C^2)_{lk})=|C_{kl}|^2(C_{kk}+C_{ll})$ is nonnegative. The
+gap in this family changes sign between $t=4$ and $t=6$, so the violation needs $\mathrm{cond}(A)>e^{8}$. This is why random searches miss it.
+
+\begin{lemma}[A dimension-free Schur-product certificate]\label{lem:schur}
+Let $m=3$ and $A=\diag(a_1,\dots,a_d)$. Suppose there are real symmetric matrices $\Theta^{(i)}\succeq0$,
+indexed by $j,k\ne i$, with $\Theta^{(i)}_{jj}=\Delta_{n,3}(a_j,a_j,a_i)$ and
+\[\Theta^{(i)}_{jk}+\Theta^{(j)}_{ki}+\Theta^{(k)}_{ij}=\Delta_{n,3}(a_i,a_j,a_k)\quad\text{for all distinct }i,j,k .\]
+Then $\A_{n,3}(A,B)-\Tr(A^{n/3}B)^3=3\sum_i b_i^*\big(\Theta^{(i)}\circ B\big)b_i\ge0$ for every PSD $B$,
+where $b_i=Be_i$. For $d=3$ such matrices exist if and only if Hägele's inequality $G_n\ge0$ holds.
+\end{lemma}
+\begin{proof}
+Split the walk sum of Lemma~\ref{lem:path} by the centre vertex of each walk; $\Theta^{(i)}$ vanishes
+on index $i$. Then $\Theta^{(i)}\circ B\succeq0$ by the Schur product theorem. For $d=3$ each $\Theta^{(i)}$ is
+$2\times2$, so the conditions read $|\Theta^{(i)}_{jk}|\le\sqrt{\Delta(a_j,a_j,a_i)\Delta(a_k,a_k,a_i)}$
+with the three off-diagonal entries summing to $\Delta(a_1,a_2,a_3)$.
+\end{proof}
+If the $\Theta^{(i)}_{jk}=\theta(a_i;a_j,a_k)$ come from a single kernel that is PSD in $(a_j,a_k)$ for every
+$a_i$, the certificate works in every dimension and for all multiplicities. For a given configuration,
+finding $\Theta$ is a small semidefinite program. Numerically it is strictly feasible at every tested
+random configuration with $d\le6$ and $n\in\{3,4\}$. It remains so when the eigenvalues fill an entire
+log-spaced grid of $N\le24$ points, which is the kernel problem restricted to the grid, and the margin does
+not collapse under refinement (Table~\ref{tab:schur}). We now give an explicit candidate.
+
+\begin{proposition}[An explicit dimension-free certificate, conditional]\label{prop:explicit}
+Fix $n\ge1$, write $\Delta=\Delta_{n,3}$, and for $0\le a\le c$ put $\sigma_c(a)=\sqrt{\Delta(c,a,a)}$. For $0\le a<b\le c$ let
+\[
+P_a(b,c)=P_a(c,b)=\Delta(a,b,c)-\sigma_c(a)\,\sigma_c(b).
+\]
+Assume that, for every $a\ge0$, $P_a$ is a positive semidefinite kernel on $(a,\infty)$. Then $E_{n,3}$, and
+hence $L_{n,3}$ and $L_{3,n}$, hold for PSD matrices of every dimension. More precisely, in dimension $d$ it
+suffices that $[P_a(b_j,b_k)]_{j,k}$ be PSD for all $a<b_1\le\dots\le b_{d-1}$.
+\end{proposition}
+\begin{proof}
+Order the eigenvalues. Charge each triangle with values $a<b<c$ to its largest vertex through the rank-one
+kernel $\sigma_c(a)\sigma_c(b)$, and to its smallest vertex through $P_a(b,c)$; the middle vertex gets nothing.
+Then $\Theta^{(i)}$ is block-diagonal. On the neighbours below $a_i$ it is $\sigma\sigma^T$; on the neighbours
+above it is $[P_{a_i}(a_j,a_k)]$. Every triangle condition of Lemma~\ref{lem:schur} holds by construction. The
+diagonal conditions hold because $P_a(b,b)=\Delta(a,b,b)$ and $\sigma_c(a)^2=\Delta(c,a,a)$. Ties are harmless,
+because $P_a(a,\cdot)=0$ and $\sigma_c(c)=0$.
+\end{proof}
+For $d=3$ only $2\times2$ matrices occur. The condition then says
+$\sqrt{\Delta(b,b,a)\Delta(c,c,a)}+\sqrt{\Delta(a,a,c)\Delta(b,b,c)}\ge\Delta(a,b,c)$, which is Hägele's inequality
+without the middle-vertex term. For $n=3$ one has $\sigma_c(a)=(c-a)\sqrt{(c+4a)/10}$ and
+$10\,\Delta(a,b,c)=\sum a^3+\sum_{\rm sym}a^2b-9abc$, so the kernel is completely explicit. Near the centre,
+$P_a(a+\beta,a+\gamma)\approx\frac a2\min(\beta,\gamma)^2$, a Schur square of the Brownian kernel. For $a=0$ the kernel is
+homogeneous, and positivity is Bochner's condition for $s\mapsto e^{3|s|/2}P_0(e^{-|s|},1)$.
+
+\emph{Numerical evidence.}
+\begin{itemize}
+\item The identity $\A_{n,3}(A,B)-\Tr(A^{n/3}B)^3=3\sum_ib_i^*(\Theta^{(i)}\circ B)b_i$ with the $\Theta$ of
+Proposition~\ref{prop:explicit} holds to $4\cdot10^{-14}$ (relative) for $300$ random complex pairs with $d=4,\dots,8$
+and $n=3$. It also holds for $n=1,2,4,5,6,9$, to $3\cdot10^{-8}$ in double precision.
+\item All $\Theta^{(i)}$ are PSD up to round-off.
+\item On $200$--$300$-point log-spaced grids the normalised kernel matrices of $P_1$ and $P_0$ have smallest eigenvalue
+$1.0$--$2.4\cdot10^{-2}$ for $n\in\{1,2,3,4,5\}$.
+\item For $n=6,9$, in $50$-digit arithmetic (double precision fails by cancellation), the smallest
+eigenvalue is $0.055$--$0.14$.
+\end{itemize}
+Replacing the rank-one kernel by a Brownian or harmonic-mean kernel with the same diagonal destroys
+positivity. The naive ratio kernel $\Theta^{(i)}_{jk}\propto\sqrt{\Delta(a_j,a_j,a_i)\Delta(a_k,a_k,a_i)}$ is not
+PSD either (eigenvalue $-0.6$).
+
+\begin{table}[h]\centering\small
+\begin{tabular}{lcccc}\toprule
+eigenvalue grid & $N$ & margin, $n=3$ & margin, $n=4$ & one-sided, $n=3$\\\midrule
+$[10^{-2},1]$ & 10 & $6.4\cdot10^{-3}$ & $6.1\cdot10^{-3}$ & $3.4\cdot10^{-3}$\\
+$[10^{-2},1]$ & 16--20 & $4.9\cdot10^{-3}$ & $3.6\cdot10^{-3}$ & $2.8\cdot10^{-3}$\\
+$[10^{-3},1]$ & 16--24 & $1.9\cdot10^{-3}$--$3.1\cdot10^{-3}$ & $1.9\cdot10^{-3}$ & $1.6\cdot10^{-3}$\\\bottomrule
+\end{tabular}
+\caption{The general Schur-certificate SDP when the eigenvalues form a whole grid: largest $t$ with $\Theta^{(i)}-t\,\diag(\Theta^{(i)})\succeq0$ for all $i$ (numerical). ``One-sided'': triangles charged only to their smallest and largest vertices.}\label{tab:schur}
+\end{table}
+
+\begin{conjecture}\label{conj:kernel}
+For every $n\ge1$ and $a\ge0$, the kernel $P_a$ of Proposition~\ref{prop:explicit} is positive semidefinite on
+$(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension.
+\end{conjecture}
+For $d=4$ the conjecture is needed only for three points. That is a finite inequality in three variables
+after scaling, and it is accessible to the certified methods of Sections~\ref{sec:n3}--\ref{sec:n4}.
+
+\section{Verification}\label{sec:verify}
+\begin{itemize}
+\item \emph{Python (FLINT, gmpy2).} Polynomials are built from the definition of $\Delta$, every division is checked to be exact, and Bernstein coefficients are computed in exact rationals. For $(5,5)$, rational Gram matrices are checked by exact $LDL^T$.
+\item \emph{Lean~4 (core, no Mathlib).} The checkers for $E_{n,3}$ ($3\le n\le15$), $E_{4,4}$ and $E_{n,4}$ ($5\le n\le 8$) rebuild every polynomial in integer arithmetic. They check exact divisions, the capacity identities and every Bernstein coefficient, and prove \texttt{certify n = true} or \texttt{certificate\_ok} by \texttt{native\_decide}. They contain no \texttt{sorry}; \texttt{native\_decide} trusts Lean's compiler.
+\item \emph{Independent checks.} Exact spot checks with plain rationals at thousands of points. Agreement of the walk formula with word averages to $10^{-13}$. Numerical confirmation of Theorem~\ref{thm:alld}(a),(b).
+\end{itemize}
+Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs every Lean file.
+
+\section{Open problems}
+\begin{enumerate}
+\item The rank-one corner, and complex $B$ in general, for $(5,5)$ (Table~\ref{tab:55cover}).
+\item $E_{n,3}$ for all $n$ (an asymptotic argument for $n\ge22$), and $E_{n,4}$ for $n\ge9$.
+\item Conjecture~\ref{conj:kernel}: prove that the explicit kernel $P_a$ is positive semidefinite. Its three-point case would give $L_{3,3}$ for $4\times4$ matrices; the full statement gives the whole family $L_{n,3}$ in every dimension.
+\item The general lower bound, or either monotonicity statement of the Proposition above. Each implies Stahl's theorem.
+\end{enumerate}
+
+\begin{thebibliography}{99}
+\bibitem{Araki} H.~Araki, On an inequality of Lieb and Thirring, \emph{Lett.\ Math.\ Phys.} 19 (1990) 167--170.
+\bibitem{BMV} D.~Bessis, P.~Moussa, M.~Villani, Monotonic converging variational approximations to the functional integrals in quantum statistical mechanics, \emph{J.\ Math.\ Phys.} 16 (1975) 2318--2325.
+\bibitem{BW} J.~M.~Borwein, H.~Wolkowicz, Facial reduction for a cone-convex programming problem, \emph{J.\ Austral.\ Math.\ Soc.} 30 (1981) 369--380.
+\bibitem{ChaLee} Cha and Lee, preprint, arXiv:2603.19927 (2026).
+\bibitem{CS} V.~Chandrasekaran, P.~Shah, Relative entropy relaxations for signomial optimization, \emph{SIAM J.\ Optim.} 26 (2016) 1147--1173.
+\bibitem{Dinh} Dinh, preprint, arXiv:2605.17782 (2026).
+\bibitem{DLV} Dinh, Le and Vuong, preprint, arXiv:2610.31851 (2026).
+\bibitem{Hagele} D.~Hägele, preprint, arXiv:2611.00129 (2026).
+\bibitem{Lean} L.~de Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, \emph{CADE-28} (2021).
+\bibitem{LS} E.~H.~Lieb, R.~Seiringer, Equivalent forms of the Bessis--Moussa--Villani conjecture, \emph{J.\ Stat.\ Phys.} 115 (2004) 185--190.
+\bibitem{LT} E.~H.~Lieb, W.~Thirring, Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities, in \emph{Studies in Mathematical Physics}, Princeton (1976).
+\bibitem{MCW} R.~Murray, V.~Chandrasekaran, A.~Wierman, Signomial and polynomial optimization via relative entropy and partial dualization, \emph{Math.\ Program.\ Comput.} 13 (2021) 257--295.
+\bibitem{PRT} Păunescu, Rădulescu and Thom, preprint, arXiv:2611.23122 (2026).
+\bibitem{PP} H.~Peyrl, P.~A.~Parrilo, Computing sum of squares decompositions with rational coefficients, \emph{Theoret.\ Comput.\ Sci.} 409 (2008) 269--281.
+\bibitem{Reznick} B.~Reznick, Extremal PSD forms with few terms, \emph{Duke Math.\ J.} 45 (1978) 363--374.
+\bibitem{Stahl} H.~R.~Stahl, Proof of the BMV conjecture, \emph{Acta Math.} 211 (2013) 255--290.
+\end{thebibliography}
+\end{document}

@@ -55,6 +55,32 @@ Together with Hägele's results, L_{n,m} holds for 3×3 matrices for every n + m
 - Every certificate is also checked by an independent Python implementation (FLINT/gmpy2), and by exact
   rational spot checks.
 
+### Paper
+
+[`paper/refined_bmv_3x3.pdf`](paper/refined_bmv_3x3.pdf) is a write-up of all results. The LaTeX source is
+[`paper/refined_bmv_3x3.tex`](paper/refined_bmv_3x3.tex); build it with `tectonic`. It covers:
+- the theorems above;
+- partial results for (5,5) (sum-of-squares certificates);
+- the results for every matrix size;
+- a new section on dimension d ≥ 4.
+
+It has not been peer reviewed.
+
+### Work in progress (not yet theorems)
+
+- **(5,5), 3×3** ([`research55/`](bmv-refined-lower-bound/research55/)). Exact SOS certificates cover:
+  - real B: every eigenvalue configuration with y ≥ 0.16x (A = diag(x,y,z), x ≥ y ≥ z);
+  - complex B: a large region, including every A with 1/32 ≤ (y−z)/(x−z) ≤ 31/32 and z ≥ x/8;
+  - the edges y = z and y = x, exactly, for all complex B.
+
+  Open: the rank-one corner y < 0.16x (real B), and the complex edge strips and corner.
+- **Dimension d ≥ 4** ([`research33d4/`](bmv-refined-lower-bound/research33d4/)).
+  - E_{3,3} is equivalent to Tr A³B³ − Tr(AB)³ ≥ ½·Tr([A,B]*A[A,B]B), in every dimension.
+  - The word-by-word strengthening Re Tr A²B²AB ≥ Tr(AB)³ is **false**; an explicit 3×3 family is given.
+  - An explicit Schur-product certificate would prove **E_{n,3} for all n in every dimension**. It needs
+    one explicit kernel, P_a(b,c) = Δ(a,b,c) − σ_c(a)σ_c(b), to be positive semidefinite. This is verified
+    numerically in many ways but **not yet proved** (Conjecture 12 in the paper).
+
 ## 2. Two OEIS conjectures
 
 `oeis-partition-chains/PartitionChains.lean` proves that the diagonal (respectively first column) of a
