@@ -74,12 +74,18 @@ It has not been peer reviewed.
   - the edges y = z and y = x, exactly, for all complex B.
 
   Open: the rank-one corner y < 0.16x (real B), and the complex edge strips and corner.
+- **NEW THEOREM, every dimension** (Theorem 12 in the paper;
+  [`research33d4/theorem_three_values.py`](bmv-refined-lower-bound/research33d4/theorem_three_values.py)):
+  - if A or B has at most three distinct eigenvalues, then A_{3,3}(A,B) ≥ Tr(AB)³ for PSD matrices of any size;
+  - hence L_{3,3} holds whenever α or β has at most three distinct eigenvalues.
+
+  The proof is the two-point case of the kernel certificate below, checked exactly.
 - **Dimension d ≥ 4** ([`research33d4/`](bmv-refined-lower-bound/research33d4/)).
   - E_{3,3} is equivalent to Tr A³B³ − Tr(AB)³ ≥ ½·Tr([A,B]*A[A,B]B), in every dimension.
   - The word-by-word strengthening Re Tr A²B²AB ≥ Tr(AB)³ is **false**; an explicit 3×3 family is given.
   - An explicit Schur-product certificate would prove **E_{n,3} for all n in every dimension**. It needs
     one explicit kernel, P_a(b,c) = Δ(a,b,c) − σ_c(a)σ_c(b), to be positive semidefinite. This is verified
-    numerically in many ways but **not yet proved** (Conjecture 12 in the paper).
+    numerically in many ways but **not yet proved** (Conjecture 13 in the paper).
 
 ## 2. Two OEIS conjectures
 

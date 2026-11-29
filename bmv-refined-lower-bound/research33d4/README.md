@@ -148,3 +148,27 @@ to treat a = 1.
 - (ii) a structural proof that P_1 is PSD: a mixture-of-Markov representation, or a Volterra/Cholesky
   factorisation;
 - (iii) the same for n ≥ 4, with σ_c(a) = √Δ_n(c,a,a).
+
+## 5. THEOREM (proved): E_{3,3} in every dimension when A or B has at most three distinct eigenvalues
+
+`theorem_three_values.py` (exact sympy arithmetic; prints ALL CHECKS PASS) verifies the ingredients:
+- **Closed form.** With β = b−a, γ = c−a, w = 5a and β ≤ γ,
+  10·P_a(b,c) = β²·Q, where Q = w + β + 3γ + 4γ(γ−β)/(w+γ+2β+R) > 0 and R = √((w+γ)(w+γ+4β)).
+- **Two-point condition** 0 ≤ P_a(b,c) ≤ √(P_a(b,b)P_a(c,c)). Use R ≥ w+γ. The resulting polynomial is
+  F = g²(1−u)·G, with w = 1−g and β = gu, and all 30 Bernstein coefficients of G on [0,1]² are ≥ 0.
+
+With three eigenvalue values only the two-point condition is needed. Every other block is rank one or
+constant (`check_multiplicities.py` tests the certificate with repeated eigenvalues). Hence
+A_{3,3}(A,B) ≥ Tr(AB)³ in every dimension, and so L_{3,3}(α,β) whenever α or β has ≤ 3 distinct eigenvalues.
+This is Theorem 12 in the paper.
+
+**Toward four values** (all 4×4 matrices). The three-point condition follows from the two-point condition
+together with:
+- (ii) γ ↦ Q/(γ√(w+4γ)) nonincreasing;
+- (iii) β ↦ βQ/√(w+4β) nondecreasing;
+- (v) concavity of θ = arccos ρ in each argument, in log coordinates.
+
+These give the spherical triangle inequalities. All hold numerically: margins ±0.41 for (ii) and (iii);
+(v) ≤ −4·10⁻⁶ on the grid; the triangle inequality holds on 20000 random triples
+(`three_point_conditions.py`, `angle_concavity.py`). The "super-Markov" condition Q13·Q22 ≥ Q12·Q23 FAILS by
+up to 20%, so the weaker angle form is needed. Certification is in progress.
