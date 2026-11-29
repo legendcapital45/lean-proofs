@@ -197,6 +197,33 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
 
+## 2c. New result: dimension four (2026-11-29)
+
+**Theorem.** Let A, B be PSD matrices of any size d, and suppose A or B has at most four distinct eigenvalues.
+Then
+
+  A_{3,3}(A,B) ≥ Tr(AB)³.
+
+In particular E_{3,3}, and therefore L_{3,3}, holds for every pair of 4×4 matrices. As far as we know, this is
+the first case of the refined lower bound in dimension 4 with min(n,m) ≥ 3.
+
+Proof outline. Details are in [research33d4/README.md](research33d4/README.md) and in Section 7 of the paper.
+1. **Schur-product certificate.** For m = 3 the walk sum splits by centre vertex:
+   E = 3·Σ_i b_i*(Θ^{(i)} ∘ B) b_i. So E ≥ 0 whenever every Θ^{(i)} is PSD, in any dimension.
+2. **Explicit choice.** Charge each triangle of eigenvalue values a < b < c to its largest vertex through the
+   rank-one kernel σ_c(a)σ_c(b), with σ_c(a)² = Δ(c,a,a), and to its smallest vertex through
+   P_a(b,c) = Δ(a,b,c) − σ_c(a)σ_c(b).
+3. **Kernel inequalities.** With ≤ 4 eigenvalue values only 2- and 3-point matrices [P_a(b_j,b_k)] occur. Their
+   positive semidefiniteness is certified exactly: closed form, exact elimination of the square roots, and five
+   polynomials with nonnegative Bernstein coefficients. The 3-point case goes through spherical triangle
+   inequalities for the correlation angles. The Bernstein step is re-checked in Lean (`lean/BMVCert33d4.lean`).
+
+Also new:
+- **Reformulation.** E_{3,3} ⟺ Tr A³B³ − Tr(AB)³ ≥ ½·Tr([A,B]*A[A,B]B).
+- **A false strengthening.** The word-wise inequality Re Tr A²B²AB ≥ Tr(AB)³ fails, with an explicit 3×3 family.
+- **Conjecture.** The kernel P_a is PSD on all point sets. That would give E_{n,3}, and hence L_{n,3} and L_{3,n},
+  in every dimension. It is strongly supported numerically for n = 1…9.
+
 ## 5b. Literature update (late November 2026)
 
 - **Dinh's pinching conjecture is claimed proven.** Dinh, Le and Vuong
