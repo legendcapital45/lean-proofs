@@ -30,3 +30,14 @@
 {"kind": "complex", "box": ["53/640", "1/10", "31/32", "1"], "certified": true, "detail": "all 24 Bernstein vectors certified exactly", "worst_margin": 2.2079172134248026e-08, "seconds": 403.9}
 {"kind": "complex", "box": ["1/32", "31/640", "31/32", "63/64"], "certified": false, "detail": "vector (0, 2) margin 8.76e-09", "worst_margin": 8.761630390637959e-09, "seconds": 66.2}
 {"kind": "complex", "box": ["1/32", "31/640", "63/64", "1"], "certified": false, "detail": "vector (0, 0) margin 4.45e-09", "worst_margin": 4.450220811437222e-09, "seconds": 19.9}
+{"kind": "complex", "box": ["31/640", "21/320", "31/32", "63/64"], "certified": true, "detail": "all 24 Bernstein vectors certified exactly", "worst_margin": 1.525506431739857e-08, "seconds": 742.4}
+{"kind": "complex", "box": ["31/640", "21/320", "63/64", "1"], "certified": false, "detail": "vector (0, 1) margin 7.49e-09", "worst_margin": 7.493742999790141e-09, "seconds": 26.3}
+{"kind": "complex", "box": ["21/320", "53/640", "31/32", "63/64"], "certified": true, "detail": "all 24 Bernstein vectors certified exactly", "worst_margin": 4.069528600477324e-08, "seconds": 704.0}
+{"kind": "complex", "box": ["21/320", "53/640", "63/64", "1"], "certified": false, "detail": "vector (0, 3) margin 7.82e-09", "worst_margin": 7.819678586713072e-09, "seconds": 69.7}
+{"kind": "complex", "box": ["1/32", "51/1280", "31/32", "63/64"], "certified": false, "detail": "vector (0, 2) margin 8.76e-09", "worst_margin": 8.761630390637959e-09, "seconds": 44.8}
+{"kind": "complex", "box": ["51/1280", "31/640", "31/32", "63/64"], "certified": false, "detail": "vector (0, 3) margin 9.22e-09", "worst_margin": 9.216249389747693e-09, "seconds": 51.0}
+{"kind": "complex", "box": ["1/32", "51/1280", "63/64", "1"], "certified": false, "detail": "vector (0, 0) margin 4.45e-09", "worst_margin": 4.450220811437222e-09, "seconds": 8.5}
+{"kind": "complex", "box": ["51/1280", "31/640", "63/64", "1"], "certified": false, "detail": "vector (0, 0) margin 9.22e-09", "worst_margin": 9.216249389747693e-09, "seconds": 8.3}
+{"kind": "complex", "box": ["31/640", "73/1280", "63/64", "1"], "certified": false, "detail": "vector (0, 1) margin 7.49e-09", "worst_margin": 7.493742999790141e-09, "seconds": 24.4}
+{"kind": "complex", "box": ["73/1280", "21/320", "63/64", "1"], "certified": false, "detail": "vector (0, 2) margin 6.54e-09", "worst_margin": 6.54351212021025e-09, "seconds": 45.7}
+{"kind": "complex", "box": ["21/320", "19/256", "63/64", "1"], "certified": false, "detail": "vector (0, 3) margin 7.82e-09", "worst_margin": 7.819678586713072e-09, "seconds": 69.8}

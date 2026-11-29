@@ -169,9 +169,9 @@ Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact 
 | Region (S, V) | real B | complex B | method / files |
 |---|---|---|---|
 | edges S = 0 and S = 1, all V | **proved** | **proved** | exact edge formulas (`blowup_test.py`, `edge1.py`) |
-| S ∈ [0.1, 0.9], V ∈ [0, 1] | **certified** | **certified** except S ∈ [0.1, 0.15] × V ∈ [0.95, 1] | Bernstein-vector boxes (`boxcert.py`, `boxcert_*.jsonl`) |
+| S ∈ [0.1, 0.9], V ∈ [0, 1] | **certified** | **certified** (the last piece S ∈ [0.1, 0.15] × V ∈ [0.95, 1] in `boxcert_complex_ext3.log`) | Bernstein-vector boxes (`boxcert.py`, `boxcert_*.jsonl`) |
 | S ∈ [0.9, 31/32], V ∈ [0, 1] | **certified** | **certified** (`boxcert_complex_ext2.log`) | boxes |
-| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | **certified** for V ≤ 7/8 (`boxcert_complex_ext2.log`); V ≥ 7/8 running | boxes |
+| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | **certified** except small boxes at V ≥ 31/32 (all with y ≤ 0.115; `boxcert_complex_ext2/ext4.log`) | boxes |
 | S ∈ [0, 1/32], V ∈ [0, 7/8] | **certified** | open | edge blow-up strip (`strip_exact.py`) |
 | S ∈ [31/32, 1], V ∈ [0, 1] | **certified** | open | edge blow-up strip (`strip_edge.py`) |
 | rank-one corner y ≤ 0.16, 0 ≤ z ≤ y (covers all remaining real gaps) | running | open | three-tier corner chart (`corner.py`) |
@@ -212,3 +212,18 @@ complete real case of (5,5). The complex case then needs:
     (4,10,16), about 3× the real problem.
 - **Complex edge strips** (`strip_edge_c.py`) are the real strip construction run with the complex edge
   roots W0c / W0pc. They are running for edge 0 (S ∈ [0, 1/32], `strip_edge_c0.log`).
+
+### Status at the end of 2026-11-29
+
+- **Complex B, boxes.** Certified on all of S ∈ [1/32, 31/32] except small boxes inside the corner y ≤ 0.115.
+  There, the plain SOS margins fall to about 5·10⁻⁹. Certified pieces:
+  - S ∈ [1/32, 0.1] × V ∈ [7/8, 31/32];
+  - S ∈ [53/640, 0.1] × V ∈ [31/32, 1];
+  - S ∈ [31/640, 53/640] × V ∈ [31/32, 63/64];
+  - S ∈ [0.1, 0.15] × V ∈ [0.95, 1].
+- **Real corner.** The single-chart certificate on Y ∈ [0, 2/5] × t ∈ [0, 1] (`corner_full_chart.log`) gave SCS
+  margin 3.7·10⁻⁹ ("inaccurate"), which is not usable. One polynomial Gram matrix over the whole chart is too
+  rigid, although pointwise margins are about 0.01. `corner.py` now takes sub-boxes; diagnostics on
+  Y ∈ [1/5, 2/5] and Y ∈ [0, 1/10] are running (`corner_box_A.log`, `corner_box_B.log`).
+- **Complex strips** (`strip_edge_c.py`) were paused: the machine swapped heavily (Chrome uses about 5 GB).
+  They are to be rerun sequentially.

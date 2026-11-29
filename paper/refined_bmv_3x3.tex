@@ -78,7 +78,7 @@ Let $A=\diag(x,y,z)$ with $x\ge y\ge z\ge 0$, $x>0$, and let $B$ be a $3\times3$
 \begin{enumerate}[label=(\alph*)]
 \item If $y=z$ or $x=y$, then $E_{5,5}(A,B)\ge 0$ for all complex $B$, by an explicit sum-of-squares formula (Proposition~\ref{prop:edge}).
 \item If $y\ge 0.16\,x$, then $\A_{5,5}(A,B)\ge \Tr(AB)^5$ for every real symmetric PSD $B$.
-\item For complex $B$ the same holds on the explicit region of Table~\ref{tab:55cover}. This region includes every $A$ with $0.15\le \frac{y-z}{x-z}\le \frac{31}{32}$, and every $A$ with $\frac1{32}\le \frac{y-z}{x-z}\le \frac{31}{32}$ and $z\ge x/8$.
+\item For complex $B$ the same holds on the explicit region of Table~\ref{tab:55cover}. This region includes every $A$ with $\frac1{32}\le \frac{y-z}{x-z}\le \frac{31}{32}$ and $y\ge0.12\,x$.
 \end{enumerate}
 \end{theorem}
 The remaining real case, the ``rank-one corner'' $y<0.16x$, has a numerically verified certificate structure (Section~\ref{sec:corner}). Its exact certificate was still being computed at the time of writing.
@@ -232,14 +232,14 @@ As $y,z\to0$ the two-vertex classes on $\{2,3\}$ have $\Delta\sim y^3(y-z)^2$, a
 \begin{tabular}{lll}\toprule
 Region in $(S,V)$ & real $B$ & complex $B$\\\midrule
 $S\in\{0,1\}$ (edges) & proved & proved\\
-$S\in[0.1,0.9]$, all $V$ & certified & certified, except $[0.1,0.15]\times[0.95,1]$\\
+$S\in[0.1,0.9]$, all $V$ & certified & certified\\
 $S\in[0.9,31/32]$, all $V$ & certified & certified\\
-$S\in[1/32,0.1]$ & certified except near $V\ge 15/16$ & certified for $V\le 7/8$\\
+$S\in[1/32,0.1]$ & certified except near $V\ge 15/16$ & certified except near $V\ge 31/32$\\
 $S\in[0,1/32]$, $V\le 7/8$ & certified (blow-up strip) & margins verified\\
 $S\in[31/32,1]$, all $V$ & certified (blow-up strip) & margins verified\\
 corner $y\le0.16$ & certificate being computed & open\\\bottomrule
 \end{tabular}
-\caption{Exact-certificate coverage for $E_{5,5}$, $x=1$, $z=1-V$, $y=1-V+VS$. Every real-$B$ gap lies in $\{y\le0.157\}$.}\label{tab:55cover}
+\caption{Exact-certificate coverage for $E_{5,5}$, $x=1$, $z=1-V$, $y=1-V+VS$. Every real-$B$ gap lies in $\{y\le0.157\}$, every complex gap outside the two edge strips in $\{y\le0.115\}$.}\label{tab:55cover}
 \end{table}
 
 \section{Results in every dimension}\label{sec:alld}
