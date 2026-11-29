@@ -1,3 +1,6 @@
   edge 1, box t in [0,1] (h=1/32), V in [1/4,1/2]: SCS optimal, margin 5.8035e-03 (29s)
 edge strip S in [31/32,1], V in [1/4,1/2]: identity True, Bernstein Gram PSD True -> CERTIFIED for all real PSD B  (40s)
   edge 1, box t in [0,1] (h=1/32), V in [1/2,3/4]: SCS optimal, margin 1.6360e-03 (38s)
+edge strip S in [31/32,1], V in [1/2,3/4]: identity True, Bernstein Gram PSD True -> CERTIFIED for all real PSD B  (48s)
+  edge 1, box t in [0,1] (h=1/32), V in [3/4,7/8]: SCS optimal, margin 7.4523e-04 (52s)
+edge strip S in [31/32,1], V in [3/4,7/8]: identity True, Bernstein Gram PSD True -> CERTIFIED for all real PSD B  (63s)

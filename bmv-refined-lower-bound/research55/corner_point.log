@@ -1,0 +1,8 @@
+tiers per block (W0, W1', W1b): {(0, 0, 1): (4, 6, 7), (0, 1, 0): (4, 15, 12), (1, 0, 0): (11, 18, 12), (1, 1, 1): (0, 4, 4)}
+  (y,z)=(1/8,0): three-tier margin +7.952e-03
+  (y,z)=(1/16,0): three-tier margin +9.452e-03
+  (y,z)=(1/32,0): three-tier margin +1.166e-02
+  (y,z)=(1/64,0): three-tier margin +1.177e-02
+  (y,z)=(1/16,1/32): three-tier margin +1.262e-02
+  (y,z)=(1/32,1/64): three-tier margin +1.229e-02
+  (y,z)=(1/64,1/256): three-tier margin +1.193e-02

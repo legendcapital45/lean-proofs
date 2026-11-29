@@ -5,3 +5,8 @@ strip S in [0,1/32], V in [1/4,1/2]: CERTIFIED  E_{5,5} >= 0 for all real PSD B
   SCS optimal, margin 5.0637e-04  (46s)
   exact identity E(hs,V)/V^2 == z~^T G~(s,V) z~ : True  (53s)
   96 exact Bernstein Gram matrices PSD: True  (56s)
+strip S in [0,1/32], V in [1/2,3/4]: CERTIFIED  E_{5,5} >= 0 for all real PSD B
+  SCS optimal, margin 6.3296e-05  (222s)
+  exact identity E(hs,V)/V^2 == z~^T G~(s,V) z~ : True  (230s)
+  96 exact Bernstein Gram matrices PSD: True  (234s)
+strip S in [0,1/32], V in [3/4,7/8]: CERTIFIED  E_{5,5} >= 0 for all real PSD B

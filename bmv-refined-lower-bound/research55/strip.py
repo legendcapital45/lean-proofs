@@ -20,10 +20,9 @@ def setup(model):
     cls = lambda e: tuple(sum(e[v] for v in grp) % 2 for grp in model.groups)
     bases = {}
     for k, (blk, basis) in gen.items():
-        w0 = [p for p in BT.W0 if cls(next(iter(p))) == k]
+        w0_all = [p for p in BT.W0 if cls(next(iter(p))) == k]
         face = [{e: c for e, c in zip(blk, v) if c != 0} for v in basis]
         # greedy rational complement of span(w0) inside span(face)
-        chosen = list(w0); w1 = []
         def rank(vecs):
             if not vecs: return 0
             mons = sorted(set(e for v in vecs for e in v)); M = flint.fmpq_mat(len(vecs), len(mons))
@@ -31,10 +30,13 @@ def setup(model):
                 for j, e in enumerate(mons):
                     if e in v: M[i, j] = flint.fmpq(v[e].numerator, v[e].denominator)
             return M.rank()
+        w0 = []; r0 = 0
+        for p_ in w0_all:                      # independent subset of the edge squares
+            if rank(w0 + [p_]) > r0: w0.append(p_); r0 += 1
+        chosen = list(w0); w1 = []
         r = rank(chosen)
         for f in face:
             if rank(chosen + [f]) > r: chosen.append(f); w1.append(f); r += 1
-        assert r == len(face), "W0 not inside the face"
         bases[k] = (w0, w1)
     # E coefficients by (p,q): E/V^2 = sum_c Dh_c(S,V) W_c
     Eco = {}

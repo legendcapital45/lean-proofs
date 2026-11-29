@@ -160,3 +160,36 @@ seconds.
   - Plan: a corner chart with y = Y², z = Z², S̃ = Y² − Z², and a three-tier basis
     (edge squares, S̃ × the rest, S̃·Y³ × l₁₁-free squares). This is the analogue of the Yᵉ factors in the
     (n,4) corner.
+
+## Coverage map (exact certificates), 2026-11-29
+
+Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact rational SOS certificate
+(identity exact, Gram matrices PSD by exact LDLᵀ) valid for every point of the region.
+
+| Region (S, V) | real B | complex B | method / files |
+|---|---|---|---|
+| edges S = 0 and S = 1, all V | **proved** | **proved** | exact edge formulas (`blowup_test.py`, `edge1.py`) |
+| S ∈ [0.1, 0.9], V ∈ [0, 1] | **certified** | **certified** except S ∈ [0.1, 0.15] × V ∈ [0.95, 1] | Bernstein-vector boxes (`boxcert.py`, `boxcert_*.jsonl`) |
+| S ∈ [0.9, 31/32], V ∈ [0, 1] | **certified** | open | boxes |
+| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | open | boxes |
+| S ∈ [0, 1/32], V ∈ [0, 7/8] | **certified** | open | edge blow-up strip (`strip_exact.py`) |
+| S ∈ [31/32, 1], V ∈ [0, 1] | **certified** | open | edge blow-up strip (`strip_edge.py`) |
+| rank-one corner y ≤ 0.16, 0 ≤ z ≤ y (covers all remaining real gaps) | running | open | three-tier corner chart (`corner.py`) |
+
+If the corner chart certifies, **E_{5,5} ≥ 0 holds for all real 3×3 PSD B and all A**. That would be the
+complete real case of (5,5). The complex case then needs:
+- the strips and the corner chart redone with the 7-variable model;
+- the remaining complex boxes, which are cheap away from the corner.
+
+### Complex B near the edges (2026-11-29)
+
+- `complex_edges.py`: both edge formulas hold **exactly** in the 7-variable complex model. Each complex
+  square root f gives the real square roots Re f and Im f.
+- `complex_blowup_point.py`: the blown-up margins are uniform near both edges for complex B too:
+  - y = z: 0.020 / 0.020 / 0.045 at V = ¼ for S = 1/32, 1/256, 0;
+  - y = x: 0.035–0.042 at V = ¼.
+
+  So the complex strips can be certified by the same method. The Gram size per point is 236 squares
+  instead of 96.
+- Running: the real corner chart (`corner.py`, y ≤ 0.16) and complex boxes on S ∈ [0.9, 31/32] and on
+  S ∈ [1/32, 0.1] with V ≤ ⅞ (`boxcert_complex_ext2.log`).
