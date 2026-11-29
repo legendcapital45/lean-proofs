@@ -172,3 +172,29 @@ These give the spherical triangle inequalities. All hold numerically: margins ±
 (v) ≤ −4·10⁻⁶ on the grid; the triangle inequality holds on 20000 random triples
 (`three_point_conditions.py`, `angle_concavity.py`). The "super-Markov" condition Q13·Q22 ≥ Q12·Q23 FAILS by
 up to 20%, so the weaker angle form is needed. Certification is in progress.
+
+## 6. THEOREM (proved): E_{3,3} for all 4×4 matrices, and in every dimension when A or B has ≤ 4 distinct eigenvalues
+
+`theorem_four_values.py` (exact; prints ALL CHECKS PASS; polynomials in `cert_four_values.json`) certifies the
+three-point lemma. The three-point inequality follows from the two-point inequality together with four
+conditions:
+- (ii) ∂_γ log ρ ≤ 0, i.e. ρ13 ≤ ρ12;
+- (iii) ∂_β log ρ ≥ 0, i.e. ρ13 ≤ ρ23;
+- (v) concavity of arccos ρ in log γ and in log β (H = ρ_tt(1−ρ²) + ρρ_t² ≥ 0).
+
+These give the spherical triangle inequalities θ13 ≥ max(θ12, θ23) and θ13 ≤ θ12 + θ23. Then
+det = 4 sin s·∏ sin(s − θ) ≥ 0.
+
+How each condition is certified:
+- R and S are eliminated exactly.
+- The rational parametrisation is w+γ = 1, R = q, β = (q²−1)/4, γ = β + (1−β)Y, q = 1 + 1.237X.
+- One Bernstein box suffices for each polynomial; the degrees are (10,4), (9,3), (34,11) and (33,10).
+- `crosscheck_ratio.py` confirms that the certified expressions equal the intended quantities to 10⁻³⁰.
+
+With ≤ 4 eigenvalue values only kernel matrices on ≤ 3 points occur. Hence A_{3,3}(A,B) ≥ Tr(AB)³ and
+L_{3,3} hold:
+- for all d ≤ 4;
+- in every dimension when A or B has ≤ 4 distinct eigenvalues.
+
+This is Theorem 14 in the paper (Lemmas 12 and 13). d = 5 would need the four-point case of the kernel
+conjecture (Conjecture 15).

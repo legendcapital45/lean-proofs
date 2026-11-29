@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.16$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, and we prove its first case: $E_{3,3}$, hence $L_{3,3}$, holds in every dimension whenever one of the two matrices has at most three distinct eigenvalues. It is exact and verified numerically, but conditional on the positive semidefiniteness of one explicit kernel, which we conjecture. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
+For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.16$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, and we prove its first cases: $E_{3,3}$, hence $L_{3,3}$, holds for all $4\times4$ matrices, and in every dimension whenever one of the two matrices has at most four distinct eigenvalues. It is exact and verified numerically, but conditional on the positive semidefiniteness of one explicit kernel, which we conjecture. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
 \end{abstract}
 
 \tableofcontents
@@ -97,7 +97,7 @@ with $c_1>0$ iff $[\alpha,\beta]\ne0$; here $\mathrm{AM}$ and $\mathrm{LM}$ are 
 \end{theorem}
 
 \paragraph{Dimension four and beyond.} Section~\ref{sec:d4} proves (Theorem~\ref{thm:three}) that $E_{3,3}$, hence
-$L_{3,3}$, holds in \emph{every} dimension when $A$ or $B$ has at most three distinct eigenvalues. It also reduces
+$L_{3,3}$, holds for all $4\times4$ matrices, and in \emph{every} dimension when $A$ or $B$ has at most four distinct eigenvalues. It also reduces
 $E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}).
 
 \paragraph{Methods and verification.} Every finite-dimensional claim above reduces, through Hägele's path expansion (Lemma~\ref{lem:path}), to polynomial inequalities in the eigenvalue ratios of $A$. We certify them in exact rational arithmetic by Bernstein expansions, and for $(5,5)$ by sum-of-squares Gram matrices that are verified positive semidefinite by exact $LDL^{T}$ factorization. The certificates for Theorem~\ref{thm:main} are re-checked by an independent implementation in core Lean~4 (no Mathlib), using \texttt{native\_decide}. Section~\ref{sec:verify} describes the verification. The pen-and-paper reductions are not formalized.
@@ -387,46 +387,75 @@ homogeneous, and positivity is Bochner's condition for $s\mapsto e^{3|s|/2}P_0(e
 
 For $n=3$ the two-point case can be proved exactly, and it already gives a theorem valid in every dimension.
 
-\begin{theorem}[$E_{3,3}$ in every dimension, three eigenvalue values]\label{thm:three}
-Let $A,B$ be PSD matrices of any size $d$, and suppose that $A$ has at most three distinct eigenvalues. Then
-$\A_{3,3}(A,B)\ge\Tr(AB)^3$. The same holds if $B$ has at most three distinct eigenvalues. Consequently
-$\A_{3,3}(e^\alpha,e^\beta)\ge\Tr e^{3\alpha+3\beta}$ whenever $\alpha$ or $\beta$ has at most three distinct eigenvalues.
-\end{theorem}
+\begin{lemma}[Two-point inequality]\label{lem:two}
+For $n=3$ and $0\le a<b<c$: $\;0\le P_a(b,c)\le\sqrt{P_a(b,b)\,P_a(c,c)}$.
+\end{lemma}
 \begin{proof}
-Both sides are symmetric in $A$ and $B$, so assume $A=\diag(a)$ takes the values $v_1<v_2<v_3$ (with any multiplicities;
-fewer values are easier). Use the $\Theta^{(i)}$ of Proposition~\ref{prop:explicit}. For a centre with value $v_2$ or
-$v_3$ every block is either rank one or a constant multiple of the all-ones matrix. For a centre with value $v_1$
-the block on the neighbours above is $[P_{v_1}(v_p,v_q)]$ inflated by all-ones blocks, so it is PSD as soon as the
-$2\times2$ matrix $[P_{v_1}(v_p,v_q)]_{p,q\in\{2,3\}}$ is PSD. It remains to prove, for $0\le a<b<c$,
-\[
-0\le P_a(b,c)\le\sqrt{P_a(b,b)\,P_a(c,c)} .
-\]
 Put $\beta=b-a$, $\gamma=c-a$ and $w=5a$. Expanding gives the polynomial identity
 $10\,\Delta(a,b,c)=\beta^2(w+\beta+3\gamma)+\gamma(\gamma-\beta)(w+\gamma+2\beta)$, while
 $10\,\sigma_c(a)\sigma_c(b)=\gamma(\gamma-\beta)R$ with $R=\sqrt{(w+\gamma)(w+\gamma+4\beta)}$. Since
-$(w+\gamma+2\beta)^2-R^2=4\beta^2$, this yields
+$(w+\gamma+2\beta)^2-R^2=4\beta^2$,
 \[
 10\,P_a(b,c)=\beta^2 Q,\qquad Q=w+\beta+3\gamma+\frac{4\gamma(\gamma-\beta)}{w+\gamma+2\beta+R}>0,
 \]
 and $10P_a(b,b)=\beta^2(w+4\beta)$. So $P_a(b,c)\ge0$, and the upper bound is equivalent to
-$\beta Q\le\gamma\sqrt{(w+4\beta)(w+4\gamma)}$. Because $R\ge w+\gamma$, we have $Q\le Q^+=w+\beta+3\gamma+2\gamma(\gamma-\beta)/(w+\gamma+\beta)$,
-so it suffices that
+$\beta Q\le\gamma\sqrt{(w+4\beta)(w+4\gamma)}$. Because $R\ge w+\gamma$, we have $Q\le w+\beta+3\gamma+2\gamma(\gamma-\beta)/(w+\gamma+\beta)$, so it
+suffices that
 \[
 F=\gamma^2(w+4\beta)(w+4\gamma)(w+\gamma+\beta)^2-\beta^2\big[(w+\beta+3\gamma)(w+\gamma+\beta)+2\gamma(\gamma-\beta)\big]^2\ge0 .
 \]
 $F$ is homogeneous of degree $6$. Put $w=1-g$ and $\beta=gu$ with $(g,u)\in[0,1]^2$. Then $F=g^2(1-u)\,G(g,u)$, where $G$ has
 degree $(4,5)$ and all $30$ of its Bernstein coefficients on $[0,1]^2$ are nonnegative; this was checked in exact
-rational arithmetic. Hence $F\ge0$. Lemma~\ref{lem:schur} now gives the first statement. The last statement follows
-from Lemma~\ref{lem:EL}.
+rational arithmetic. For $\beta>0$ the inequality $R>w+\gamma$ is strict, so the upper bound is strict when $b<c$.
 \end{proof}
-Theorem~\ref{thm:three} does not appear to follow from the $3\times3$ case. With eigenspaces of dimension larger than one,
-the entries $B_{ij}$ become blocks, and scalar AM--GM pairings no longer apply. Its proof uses only the two-point case
-of Conjecture~\ref{conj:kernel}. Four distinct eigenvalues, which include all $4\times4$ matrices, need the three-point
-case. We have reduced the three-point case to two-variable inequalities. They are: the bound above; monotonicity of
-$\gamma\mapsto Q/(\gamma\sqrt{w+4\gamma})$ and of $\beta\mapsto\beta Q/\sqrt{w+4\beta}$; and concavity, in logarithmic
-coordinates, of the angle $\arccos\rho$ of the kernel's correlation in each argument. Together these give the spherical
-triangle inequalities for the three correlation angles. All of them hold numerically with margin (the monotonicity
-margins are $\pm0.41$), and their certification is in progress.
+
+\begin{lemma}[Three-point inequality]\label{lem:3pt}
+For $n=3$ and $0\le a<b_1<b_2<b_3$, the matrix $[P_a(b_j,b_k)]_{j,k=1}^3$ is positive semidefinite.
+\end{lemma}
+\begin{proof}
+With $\beta_j=b_j-a$ and $\beta\le\gamma$, the correlations are
+$\rho(\beta,\gamma)=\frac{\beta}{\gamma}Q(\beta,\gamma)\big/\sqrt{(w+4\beta)(w+4\gamma)}\in[0,1)$ (Lemma~\ref{lem:two}).
+Put $\theta_{jk}=\arccos\rho(\beta_j,\beta_k)\in(0,\pi/2]$. We use four inequalities, valid for $w\ge0$ and $0<\beta<\gamma$:
+\begin{itemize}
+\item[(ii)] $Q\,(w+6\gamma)-\gamma(w+4\gamma)\,\partial_\gamma Q\ge0$, i.e.\ $\partial_\gamma\log\rho\le0$;
+\item[(iii)] $Q\,(w+2\beta)+\beta(w+4\beta)\,\partial_\beta Q\ge0$, i.e.\ $\partial_\beta\log\rho\ge0$;
+\item[(v)] with $t=\log\gamma$, respectively $t=\log\beta$, $H=\rho_{tt}(1-\rho^2)+\rho\rho_t^2\ge0$, i.e.\ $\partial_t^2\arccos\rho\le0$.
+\end{itemize}
+Each is a rational expression in $(w,\beta,\gamma,R)$ and $S=\sqrt{(w+4\beta)(w+4\gamma)}$; for (v) we multiply by $S^3$. We
+eliminate $S$ and $R$ exactly using $S^2=(w+4\beta)(w+4\gamma)$ and $R^2=(w+\gamma)(w+\gamma+4\beta)$. We then substitute the
+rational parametrisation $w+\gamma=1$, $R=q$, $\beta=(q^2-1)/4$, $\gamma=\beta+(1-\beta)Y$, $q=1+\frac{1237}{1000}X$, with
+$(X,Y)\in[0,1]^2$. This covers all $w\ge0$, $0<\beta\le\gamma$, together with a thin sliver where $w<0$. In each case
+the result is $N/D$, where the sign of $D$ is fixed on the square and $\pm N$ is a polynomial of degree $(10,4)$,
+$(9,3)$, $(34,11)$ or $(33,10)$ whose Bernstein coefficients on $[0,1]^2$ are all nonnegative. This was checked in exact
+rational arithmetic, with no subdivision. (Numerically, the certified expressions agree with finite-difference
+values of the intended quantities to $10^{-30}$.)
+
+By (ii) and (iii), $\rho_{13}\le\rho_{12}$ and $\rho_{13}\le\rho_{23}$, so $\theta_{13}\ge\max(\theta_{12},\theta_{23})$. By (v),
+$g(t)=\theta(\tau_1,t)+\theta(t,\tau_3)-\theta(\tau_1,\tau_3)$ is concave on $[\tau_1,\tau_3]$ (where $\tau_j=\log\beta_j$) and
+vanishes at both ends, so $\theta_{13}\le\theta_{12}+\theta_{23}$. Thus the three angles satisfy all triangle
+inequalities, and their sum is at most $3\pi/2$. Hence
+$\det[\rho_{jk}]=4\sin s\,\sin(s-\theta_{12})\sin(s-\theta_{13})\sin(s-\theta_{23})\ge0$, where $s=\frac12\sum\theta_{jk}\le\frac{3\pi}4$.
+Together with the $2\times2$ minors this shows that $[\rho_{jk}]$, and hence $[P_a(b_j,b_k)]$, is PSD.
+\end{proof}
+
+\begin{theorem}[$E_{3,3}$ in every dimension, four eigenvalue values]\label{thm:three}
+Let $A,B$ be PSD matrices of any size $d$, and suppose that $A$ or $B$ has at most four distinct eigenvalues. Then
+$\A_{3,3}(A,B)\ge\Tr(AB)^3$. In particular $E_{3,3}$ and $L_{3,3}$ hold for all $d\le4$. Moreover
+$\A_{3,3}(e^\alpha,e^\beta)\ge\Tr e^{3\alpha+3\beta}$ whenever $\alpha$ or $\beta$ has at most four distinct eigenvalues.
+\end{theorem}
+\begin{proof}
+Both sides are symmetric in $A$ and $B$. So let $A=\diag(a)$ take the values $v_1<\dots<v_4$, with any
+multiplicities; fewer values are easier. Use the $\Theta^{(i)}$ of Proposition~\ref{prop:explicit}. For a centre
+with value $v_p$, the block on the neighbours below is rank one. The block on the neighbours above is
+$[P_{v_p}(v_q,v_r)]_{q,r>p}$ inflated by all-ones blocks, so it is PSD by Lemma~\ref{lem:3pt} for $p=1$, by Lemma~\ref{lem:two}
+for $p=2$, and trivially for $p\ge3$. Lemma~\ref{lem:schur} then gives $\A_{3,3}(A,B)-\Tr(AB)^3\ge0$. The last
+statement follows from Lemma~\ref{lem:EL}.
+\end{proof}
+Hägele's results cover $(3,3)$ only for $d\le3$. To our knowledge Theorem~\ref{thm:three} is the first case of the refined
+lower bound in dimension four with $\min(n,m)\ge3$. It does not appear to follow from the $3\times3$ case: with eigenspaces
+of dimension larger than one the entries $B_{ij}$ become blocks, and scalar AM--GM pairings no longer apply. Five
+distinct eigenvalues (and so $d=5$) would need the four-point case of Conjecture~\ref{conj:kernel}; the full
+conjecture gives every dimension.
 
 \emph{Numerical evidence.}
 \begin{itemize}
@@ -457,8 +486,7 @@ $[10^{-3},1]$ & 16--24 & $1.9\cdot10^{-3}$--$3.1\cdot10^{-3}$ & $1.9\cdot10^{-3}
 For every $n\ge1$ and $a\ge0$, the kernel $P_a$ of Proposition~\ref{prop:explicit} is positive semidefinite on
 $(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension.
 \end{conjecture}
-For $d=4$ the conjecture is needed only for three points. That is a finite inequality in three variables
-after scaling, and it is accessible to the certified methods of Sections~\ref{sec:n3}--\ref{sec:n4}.
+For $n=3$ its two- and three-point cases are proved below; they give all $d\le4$.
 
 \section{Verification}\label{sec:verify}
 \begin{itemize}
@@ -472,7 +500,7 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 \begin{enumerate}
 \item The rank-one corner, and complex $B$ in general, for $(5,5)$ (Table~\ref{tab:55cover}).
 \item $E_{n,3}$ for all $n$ (an asymptotic argument for $n\ge22$), and $E_{n,4}$ for $n\ge9$.
-\item Conjecture~\ref{conj:kernel}: prove that the explicit kernel $P_a$ is positive semidefinite. Its three-point case would give $L_{3,3}$ for $4\times4$ matrices; the full statement gives the whole family $L_{n,3}$ in every dimension.
+\item Conjecture~\ref{conj:kernel}: prove that the explicit kernel $P_a$ is positive semidefinite. The three-point case is proved here (Lemma~\ref{lem:3pt}), giving $L_{3,3}$ for $4\times4$ matrices. The four-point case would give $d=5$, and the full statement the whole family $L_{n,3}$ in every dimension.
 \item The general lower bound, or either monotonicity statement of the Proposition above. Each implies Stahl's theorem.
 \end{enumerate}
 
