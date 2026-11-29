@@ -1,16 +1,11 @@
 [real] (y,z)=(1/2,1/2) face edge0: start dims [10, 19, 28, 4]
 Traceback (most recent call last):
-  File "/Users/kavan_naman/Desktop/GEX Scanner/bmv-refined-lower-bound/research55/facial_reduce.py", line 60, in <module>
     st, m_ = primal_margin(coef, keys, deg, mats, newQ)
              ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/kavan_naman/Desktop/GEX Scanner/bmv-refined-lower-bound/research55/facial_reduce.py", line 49, in primal_margin
                                              ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-kavan-naman-Desktop-GEX-Scanner/6581d1d6-670d-4355-a871-38a5aa724921/scratchpad/venv/lib/python3.13/site-packages/cvxpy/problems/problem.py", line 687, in solve
     return solve_func(self, *args, **kwargs)
-  File "/private/tmp/claude-501/-Users-kavan-naman-Desktop-GEX-Scanner/6581d1d6-670d-4355-a871-38a5aa724921/scratchpad/venv/lib/python3.13/site-packages/cvxpy/problems/problem.py", line 1148, in _solve
     self.unpack_results(solution, solving_chain, inverse_data)
     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-kavan-naman-Desktop-GEX-Scanner/6581d1d6-670d-4355-a871-38a5aa724921/scratchpad/venv/lib/python3.13/site-packages/cvxpy/problems/problem.py", line 1453, in unpack_results
     raise error.SolverError(
     ...<2 lines>...
             "information.")
