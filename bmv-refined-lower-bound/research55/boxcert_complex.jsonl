@@ -1,0 +1,1 @@
+{"kind": "complex", "box": ["1/10", "9/10", "1/10", "9/10"], "certified": true, "detail": "all 24 Bernstein vectors certified exactly", "worst_margin": 5.115050398609181e-06, "seconds": 207.2}

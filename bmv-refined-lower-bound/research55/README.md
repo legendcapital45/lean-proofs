@@ -49,6 +49,31 @@ The zero set Z of E (for distinct eigenvalues, Z = {B diagonal}) has three piece
 - the second row of L is zero;
 - the first row of L is zero and rows 2 and 3 are orthogonal.
 
+## Why the edges are tight (analysis, 2026-11-29)
+
+**The edge y = z.** Here A = diag(1, y, y) is scalar on the {2,3} block, so rotating that block (which
+leaves E unchanged) can make B tridiagonal, and then no walk winds around the triangle. Writing
+v = (B₂₁, B₃₁) and C = B restricted to {2,3}, every walk decomposes into loops at vertex 1 and
+"excursions" into {2,3}. An excursion of inner length ℓ contributes v*·Cˡ·v, which is
+- ‖C^{ℓ/2} v‖² for even ℓ;
+- a square through C = MM* for odd ℓ.
+
+So **at the edge, E is a positive combination of products of explicit squares**: manifestly SOS, but of
+low rank. The triangle terms, which defeat AM–GM circuits, are exactly the cross terms 2 Re(v̄₂ C₂₃ v₃) in
+v*Cv. `split_test.py` and `edge_kernel.py` confirm numerically that E sits on the boundary of the SOS cone
+at the edge, with forced Gram kernel even after the edge's own facial reduction.
+
+**Why it stays tight nearby.** Off the edge (y ≠ z) the excursion sums become Δ-weighted path sums
+v*(C ⊛ ⋯ ⊛ K)v, where K is a matrix of Δ-values. Making them squares would need K to be PSD (a TP2
+property), and that fails (finding 2). The failure is O((y−z)²) and must be paid for by the two-vertex
+part E₂₃, which is also O((y−z)²) and manifestly SOS. So the near-edge strip needs an order-by-order
+analysis, like the exact edge factoring in the (4,4) proof.
+
+**Edge-side Bernstein vectors are free.** On a box touching S = 0, the Bernstein vectors with S-index 0
+have the edge structure: Δ is constant within count classes and the {2,3}-only classes are 0. So they are
+manifestly SOS by the excursion decomposition, with no SDP needed. The difficulty is concentrated in the
+vectors with S-index ≥ 1.
+
 ## What a full proof still needs
 
 Pointwise certificates do not give a proof for **all** (y, z). The plan mirrors the (4,4)/(n,4) proofs.
@@ -67,3 +92,27 @@ Pointwise certificates do not give a proof for **all** (y, z). The plan mirrors 
 
 Pickled numerical/rational Gram data (`*.pkl`) are not committed; every script regenerates its data in
 seconds.
+
+## Progress 2026-11-29 (latest)
+
+- **[exact] Interior region, real B.** On the box S, V ∈ [0.1, 0.9], all 24 Bernstein vectors of the Δ-map
+  receive exact SOS certificates (`boxcert.py real 1/10 9/10 1/10 9/10`, 48 s). E is linear in Δ and the
+  Bernstein basis is nonnegative, so **E_{5,5}(A,B) ≥ 0 for every real PSD B whenever (S,V) ∈ [0.1,0.9]²**.
+  That is 64% of eigenvalue space.
+- *In progress when work paused:* the same box for complex B, and boxes pushing toward the edges. Logs
+  are in `boxcert_*.jsonl` and `boxcert_runs.log`, which may be incomplete.
+- **[exact] The edges y = z and y = x.** At y = z, the edge formula
+  E = 5Δ₄β₁³|v|² + 5Δ₃(β₁²v*Cv + β₁|v|⁴) + 5Δ₂(β₁v*C²v + (v*Cv)|v|²) + 5Δ₁v*C³v
+  holds identically: v = (B₂₁, B₃₁), C is the {2,3} block, Δ_k = Δ(1ᵏ, y⁵⁻ᵏ). So E is manifestly SOS
+  there; this is the sign-problem-free mechanism. By symmetry the same holds at y = x.
+- **Near the edges** the margin scales like S² (`edge_scaling.py`). At S = 0, E is **strictly** SOS
+  (margin 0.063) over just the 18 explicit edge squares l₁₁·{l₁₁³wᵢ, l₁₁²(Mᵀw)ᵢ, l₁₁²wᵢw_j, l₁₁(Cw)ᵢ,
+  l₁₁(Mᵀw)ᵢw_j, (MᵀCw)ᵢ}. This supports the blow-up plan: Gram basis {edge squares} ∪ {S × the rest},
+  which should give a uniform margin across the edge strip.
+  - `blowup_test.py`'s combined-basis SDP currently fails to solve. That is a formulation bug still to
+    fix: the edge-only SDP itself is feasible.
+- **Remaining for a full (5,5) proof:**
+  1. fix and run the blow-up certificate on the strips near S = 0 and S = 1;
+  2. the strips near V = 0 and V = 1, and the rank-one corner;
+  3. complex B on all boxes;
+  4. a Lean re-check.

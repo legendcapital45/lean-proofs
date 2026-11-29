@@ -1,0 +1,11 @@
+[real] (y,z)=(1/2,1/2)  certify E - E_23 on face edge0 (61 squares): SDP margin -4.670e-10
+[real] (y,z)=(0,0)  certify E - E_23 on face edge0 (61 squares): SDP margin -1.444e-10
+[real] (y,z)=(453/5000,181/2000)  certify E - E_23 on face edge0 (61 squares): SDP margin -3.968e-10
+[real] (y,z)=(27/10000,1/2000)  certify E - E_23 on face edge0 (61 squares): SDP margin -1.499e-10
+[real] (y,z)=(1/2,99/200)  certify E - E_23 on face edge0 (61 squares): SDP margin -3.959e-06
+[real] (y,z)=(1/2,1/4)  certify E - E_23 on face edge0 (61 squares): SDP margin -7.307e-03
+/Users/kavan_naman/Desktop/GEX Scanner/bmv-refined-lower-bound/research55/sos_cert.py:119: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.CLARABEL)
+[real] (y,z)=(1,1/2)  certify E - E_12 on face edge1 (86 squares): SDP margin -4.723e-10
+[real] (y,z)=(99/100,1/2)  certify E - E_12 on face edge1 (86 squares): SDP margin -1.165e-05
+[real] (y,z)=(1,0)  certify E - E_12 on face edge1 (86 squares): SDP margin -9.575e-10

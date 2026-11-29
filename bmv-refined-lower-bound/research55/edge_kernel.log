@@ -1,0 +1,5 @@
+  block (0, 0, 1): size 10, forced-kernel estimate 1; eigenvalues around the gap: [-9.01e-10  5.87e-09  2.33e-07]
+  block (0, 1, 0): size 19, forced-kernel estimate 3; eigenvalues around the gap: [-8.36e-10 -5.99e-10  3.05e-09  2.92e-05]
+  block (1, 0, 0): size 28, forced-kernel estimate 7; eigenvalues around the gap: [3.77e-05 4.29e-05 3.88e-02 4.72e-02]
+  block (1, 1, 1): size 4, forced-kernel estimate 3; eigenvalues around the gap: [6.55e-05 5.35e-04 2.78e-01]
+[real] (y,z)=(1/2,1/2) face edge0: total extra kernel ~ 14
