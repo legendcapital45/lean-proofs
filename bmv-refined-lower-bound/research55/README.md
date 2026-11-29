@@ -99,8 +99,16 @@ seconds.
   receive exact SOS certificates (`boxcert.py real 1/10 9/10 1/10 9/10`, 48 s). E is linear in Δ and the
   Bernstein basis is nonnegative, so **E_{5,5}(A,B) ≥ 0 for every real PSD B whenever (S,V) ∈ [0.1,0.9]²**.
   That is 64% of eigenvalue space.
-- *In progress when work paused:* the same box for complex B, and boxes pushing toward the edges. Logs
-  are in `boxcert_*.jsonl` and `boxcert_runs.log`, which may be incomplete.
+- **[exact] Box runs finished (`boxcert_runs.log`):**
+  - **complex B on S, V ∈ [0.1, 0.9]: certified** (207 s). So E_{5,5}(A,B) ≥ 0 for **every** 3×3 PSD B on
+    64% of eigenvalue space.
+  - Real B is also certified on:
+    - S ∈ [0.1, 0.9] with V ∈ [0, 0.1] and with V ∈ [0.9, 1] (that is, all of V ∈ [0, 1] for
+      S ∈ [0.1, 0.9]);
+    - S ∈ [0.9, 31/32] with V ∈ [0, 1];
+    - most of S ∈ [1/32, 0.1], in 9 boxes, except 15 tiny boxes at the rank-one corner (S → 0, V → 1).
+  - Still open for real B: the edge strips S < 1/32 and S > 31/32 (the edges themselves are proved
+    exactly), and the corner. For complex B, everything outside [0.1, 0.9]² remains.
 - **[exact] The edges y = z and y = x.** At y = z, the edge formula
   E = 5Δ₄β₁³|v|² + 5Δ₃(β₁²v*Cv + β₁|v|⁴) + 5Δ₂(β₁v*C²v + (v*Cv)|v|²) + 5Δ₁v*C³v
   holds identically: v = (B₂₁, B₃₁), C is the {2,3} block, Δ_k = Δ(1ᵏ, y⁵⁻ᵏ). So E is manifestly SOS
