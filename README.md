@@ -81,6 +81,7 @@ It has not been peer reviewed.
   - In particular E_{3,3} and L_{3,3} hold for every d ≤ 4.
   - Proof: a dimension-free Schur-product certificate, whose two- and three-point kernel inequalities are
     certified in exact arithmetic.
+  - The final Bernstein step is re-checked in Lean: `bmv-refined-lower-bound/lean/BMVCert33d4.lean`.
 - **Dimension d ≥ 4** ([`research33d4/`](bmv-refined-lower-bound/research33d4/)).
   - E_{3,3} is equivalent to Tr A³B³ − Tr(AB)³ ≥ ½·Tr([A,B]*A[A,B]B), in every dimension.
   - The word-by-word strengthening Re Tr A²B²AB ≥ Tr(AB)³ is **false**; an explicit 3×3 family is given.

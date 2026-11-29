@@ -12,7 +12,8 @@ for f in oeis-partition-chains/PartitionChains.lean \
          bmv-refined-lower-bound/lean/BMVCert4n_5.lean \
          bmv-refined-lower-bound/lean/BMVCert4n_6.lean \
          bmv-refined-lower-bound/lean/BMVCert4n_7.lean \
-         bmv-refined-lower-bound/lean/BMVCert4n_8.lean; do
+         bmv-refined-lower-bound/lean/BMVCert4n_8.lean \
+         bmv-refined-lower-bound/lean/BMVCert33d4.lean; do
   log="${f%.lean}.log"
   start=$(date +%s)
   if (cd "$(dirname "$f")" && "$LEAN" "$(basename "$f")") > "$log" 2>&1 && ! grep -q "sorryAx\|error" "$log"; then

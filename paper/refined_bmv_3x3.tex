@@ -493,6 +493,14 @@ For $n=3$ its two- and three-point cases are proved below; they give all $d\le4$
 \item \emph{Python (FLINT, gmpy2).} Polynomials are built from the definition of $\Delta$, every division is checked to be exact, and Bernstein coefficients are computed in exact rationals. For $(5,5)$, rational Gram matrices are checked by exact $LDL^T$.
 \item \emph{Lean~4 (core, no Mathlib).} The checkers for $E_{n,3}$ ($3\le n\le15$), $E_{4,4}$ and $E_{n,4}$ ($5\le n\le 8$) rebuild every polynomial in integer arithmetic. They check exact divisions, the capacity identities and every Bernstein coefficient, and prove \texttt{certify n = true} or \texttt{certificate\_ok} by \texttt{native\_decide}. They contain no \texttt{sorry}; \texttt{native\_decide} trusts Lean's compiler.
 \item \emph{Independent checks.} Exact spot checks with plain rationals at thousands of points. Agreement of the walk formula with word averages to $10^{-13}$. Numerical confirmation of Theorem~\ref{thm:alld}(a),(b).
+\item \emph{Dimension four (Section~\ref{sec:d4}).} The script \texttt{research33d4/theorem\_four\_values.py} checks
+Lemmas~\ref{lem:two} and~\ref{lem:3pt} in exact rational arithmetic (SymPy): the closed form of the kernel, the
+exact elimination of the square roots, and the Bernstein coefficients of the five certificate polynomials, which are
+stored in \texttt{cert\_four\_values.json}. The certified expressions were compared with high-precision finite
+differences of the intended quantities, with agreement to $10^{-30}$. The Schur-product identity of
+Lemma~\ref{lem:schur} was checked on random matrices of sizes $4$--$9$, including repeated eigenvalues. The Bernstein
+step for all five polynomials is re-checked in core Lean~4 by \texttt{native\_decide} (\texttt{lean/BMVCert33d4.lean}, 15\,s). The
+symbolic derivation of the polynomials is not.
 \end{itemize}
 Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs every Lean file.
 
