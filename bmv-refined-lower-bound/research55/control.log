@@ -1,0 +1,4 @@
+delta=0: optimal, max eps = -7.355e-11  (34s)
+delta=1e-06: optimal, max eps = -9.999e-07  (29s)
+delta=0.0001: optimal, max eps = -1.000e-04  (24s)
+delta=0.01: optimal, max eps = -1.000e-02  (20s)

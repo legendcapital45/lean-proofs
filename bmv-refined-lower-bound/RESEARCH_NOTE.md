@@ -39,6 +39,18 @@ Two findings (numerical, not proofs) explain where the method stops:
   (it needs ≥ 1), even with the 3×3 determinant constraint. Yet E_{5,5} appears true: minimizing pos/neg
   over PSD B gives ≥ 1.00001. So m = 5 needs a stronger certificate class.
 
+**(5,5) by sums of squares: a positive numerical sign (in progress, `research55/`).**
+- *Test.* Write a real PSD B as B = LLᵀ with L lower triangular. Then E_{5,5}(A, LLᵀ) is a degree-10 form in
+  the six entries of L. It is invariant under flipping the sign of any column of L, so its Gram matrix
+  splits into blocks of size 48, 78, 88 and 38.
+- *Result.* At all six eigenvalue points tested, including the near-corner and near-edge points where the
+  circuit method fails, the SDP is feasible. The margin is 0 to within 10⁻¹⁰, which is forced because
+  E = 0 whenever B is diagonal.
+- *Control.* Subtracting δ·(l₁₁¹⁰ + l₂₂¹⁰ + l₃₃¹⁰), which makes the form negative, gives margin exactly −δ
+  (`research55/control.log`).
+- *Still needed for a proof:* complex B (9 real variables); facial reduction for the forced zeros; and an
+  exact certificate that is parametric in the two eigenvalue ratios.
+
 ### A2. Theorem (Trotter limit, every d)
 A_{kn,km}(e^{a/k}, e^{b/k}) = Tr e^{X} + c₁/k + O(k⁻²), where X = na+mb and
 

@@ -93,4 +93,10 @@ on Hägele's 2026 reduction, which its arXiv comments describe as found with AI 
 are exact and each is checked twice, but the pen-and-paper reductions deserve independent human review
 before anyone cites them. The general refined BMV lower bound remains open, and so does the case (5,5) for
 3×3 matrices: there the numerically optimal circuit certificate reaches only about 0.90 (it needs ≥ 1),
-while direct minimization indicates that the inequality itself is true.
+while direct minimization indicates that the inequality itself is true. A sum-of-squares test looks more
+promising (real matrices, six eigenvalue points; see
+[`bmv-refined-lower-bound/research55/`](bmv-refined-lower-bound/research55/) and `RESEARCH_NOTE.md`).
+
+## License
+
+MIT; see [LICENSE](LICENSE).
