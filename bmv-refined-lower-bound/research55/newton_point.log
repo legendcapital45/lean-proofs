@@ -1,0 +1,6 @@
+monomials with 2m in Newt(E): 126/252;  block sizes full -> Newton -> Newton+zero-set: {(0, 0, 1): '48->23->17', (0, 1, 0): '78->41->31', (1, 0, 0): '88->50->40', (1, 1, 1): '38->12->8'}
+a=('1', '1/2', '1/4'): SDP optimal, max eps = +1.3978e-03  (1s)
+    (0, 0, 1) size 17 smallest eigenvalues [0. 0. 0. 0.]
+    (0, 1, 0) size 31 smallest eigenvalues [0. 0. 0. 0.]
+    (1, 0, 0) size 40 smallest eigenvalues [0. 0. 0. 0.]
+    (1, 1, 1) size 8 smallest eigenvalues [0.01 0.01 0.01 0.02]

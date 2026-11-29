@@ -1,0 +1,6 @@
+block sizes  full -> ideal I_5: {(0, 0, 1): '48->25', (0, 1, 0): '78->44', (1, 0, 0): '88->51', (1, 1, 1): '38->16'}
+a=('1', '1/2', '1/4'): SDP optimal, max eps = -1.6329e-11  (3s)
+    (0, 0, 1) size 25 smallest eigenvalues [-3.43e-10 -5.89e-11  1.79e-08  6.17e-08]
+    (0, 1, 0) size 44 smallest eigenvalues [-1.31e-10 -1.35e-11  4.33e-10  2.02e-08]
+    (1, 0, 0) size 51 smallest eigenvalues [-6.55e-10  3.02e-09  4.01e-08  6.80e-08]
+    (1, 1, 1) size 16 smallest eigenvalues [1.66e-07 2.24e-07 1.66e-05 1.86e-05]

@@ -48,8 +48,14 @@ Two findings (numerical, not proofs) explain where the method stops:
   E = 0 whenever B is diagonal.
 - *Control.* Subtracting δ·(l₁₁¹⁰ + l₂₂¹⁰ + l₃₃¹⁰), which makes the form negative, gives margin exactly −δ
   (`research55/control.log`).
-- *Still needed for a proof:* complex B (9 real variables); facial reduction for the forced zeros; and an
-  exact certificate that is parametric in the two eigenvalue ratios.
+- *Exact pointwise certificates (2026-11-29).* With facial reduction (the zero set of E plus the Newton
+  polytope), the SDP becomes strictly feasible, and rounding gives exact rational SOS certificates.
+  - Complex B is reduced to 7 real variables by diagonal unitary gauge.
+  - **At 7 eigenvalue points, E_{5,5}(A,B) ≥ 0 is certified exactly for every complex 3×3 PSD B.**
+  - Near the rank-one corner the margin is invisible in double precision.
+- *Still needed for a proof:* certificates covering **all** eigenvalues. This needs a blow-up at the tight
+  edges y = z and y = x, a scaling at the corner, and box-wise matrix-Bernstein PSD checks. See
+  `research55/README.md`.
 
 ### A2. Theorem (Trotter limit, every d)
 A_{kn,km}(e^{a/k}, e^{b/k}) = Tr e^{X} + c₁/k + O(k⁻²), where X = na+mb and

@@ -1,0 +1,9 @@
+walk formula vs word average: max rel. diff 1.4e-13
+a=(1.0, 0.5, 0.25): min ratio real 1.422174 | complex 1.422174 (cos phi at complex optimum -1.0000)
+a=(1.0, 0.3, 0.1): min ratio real 1.221819 | complex 1.221819 (cos phi at complex optimum -1.0000)
+a=(1.0, 0.9, 0.2): min ratio real 1.155755 | complex 1.155755 (cos phi at complex optimum -1.0000)
+a=(1.0, 0.5, 0.495): min ratio real 1.013731 | complex 1.013731 (cos phi at complex optimum -1.0000)
+a=(1.0, 0.0906, 0.0905): min ratio real 1.000019 | complex 1.000046 (cos phi at complex optimum -1.0000)
+a=(1.0, 0.0027, 0.0005): min ratio real 1.000001 | complex 1.000010 (cos phi at complex optimum -1.0000)
+
+[exited with code 0]

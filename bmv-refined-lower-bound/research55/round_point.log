@@ -1,0 +1,8 @@
+rounded: 1505 Gram unknowns, 543 coefficient equations, max residual 5.31e-09
+normal equations: rank 406 of 543; exact solve 0s
+identity  sum_b z^T G_b z == E  holds exactly: True
+   block (0, 0, 1): 17x17 Gram matrix PSD (exact LDL^T): True
+   block (0, 1, 0): 31x31 Gram matrix PSD (exact LDL^T): True
+   block (1, 0, 0): 40x40 Gram matrix PSD (exact LDL^T): True
+   block (1, 1, 1): 8x8 Gram matrix PSD (exact LDL^T): True
+A = diag('1', '1/2', '1/4'): CERTIFIED: E_{5,5}(A,B) >= 0 for all real PSD B  (1s)

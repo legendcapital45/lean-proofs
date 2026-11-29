@@ -1,0 +1,3 @@
+E: 182 monomials (0.0s)
+block sizes  full -> reduced: {(0, 0, 1): '48->25', (0, 1, 0): '78->44', (1, 0, 0): '88->51', (1, 1, 1): '38->16'}
+a=('1', '1/2', '1/4'): SDP optimal, max eps = -8.6664e-12, monomials outside basis = 0  (3s)
