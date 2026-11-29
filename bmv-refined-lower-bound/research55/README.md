@@ -124,3 +124,39 @@ seconds.
   2. the strips near V = 0 and V = 1, and the rank-one corner;
   3. complex B on all boxes;
   4. a Lean re-check.
+
+## Progress 2026-11-30: the edge strip is solved
+
+- **Blow-up confirmed** (`blowup_point.py`). Take the Gram basis {18 exact edge squares} ∪ {S × the rest of
+  the face}. At V = ¼ the rescaled Gram keeps margin ≈ 0.072–0.083 for S = 1/8, 1/32, 1/128, 1/512 and
+  S = 0. The margin no longer collapses at the edge.
+- **[exact] Edge strip certified** (`strip2.py` + `strip_exact.py`):
+  - Write S = h·s and use a polynomial Gram matrix G̃(s,V) of degree (5,3).
+  - SCS solves it (CLARABEL cannot); the minimum eigenvalue over all Bernstein Gram matrices is 0.0137.
+  - Rational rounding, then an exact projection split into 32 independent S^P·V^Q groups.
+  - Then 96 exact LDLᵀ checks.
+  - Result: **E_{5,5}(A,B) ≥ 0 for every real PSD B on S ∈ [0, 1/32], V ∈ [0, ¼]**, including the edge
+    y = z and the all-equal limit.
+  - The boxes V ∈ [¼,½], [½,¾] and [¾,⅞] are running (`strip_exact_more.log`).
+- **The rank-one corner (S → 0, V → 1) needs a second blow-up.** At S = 1/32 the blown-up margin falls from
+  0.0084 (V = ¾) to 0.0015 (⅞), 0.0002 (15/16) and ≈ 0 beyond; at S = 0 it stays ≈ 0.012
+  (`blowup_corner.log`). The decay (~(1−V)³) suggests some squares must scale like S·y^{3/2}. The planned
+  fix is the substitution y = Y², z = Z² (as with the corner powers Yᵉ in the (n,4) proof), which turns
+  y^{3/2} into Y³.
+
+### Update (later on 2026-11-30)
+
+- **[exact] Both edge strips certified, away from the corners** (`strip_edge.py`, `strip_exact.py`; real B):
+  - y = z side: S ∈ [0, 1/32] for V ∈ [0, ¼] and [¼, ½];
+  - y = x side: S ∈ [31/32, 1] for V ∈ [0, ¼];
+  - further V-boxes are running.
+  - The y = x edge has its own exact edge formula (centre vertex 3) and its own explicit squares. The
+    blown-up margin is uniform as S → 1 (0.036 / 0.021 / 0.0095 at V = ¼ / ½ / ¾).
+- **[exact] Complex B** is now also certified on S ∈ [0.1, 0.9] × V ∈ [0, 0.1].
+- **The remaining obstacle is the corner region: small y with z → 0 (V → 1)** (`corner_z0.log`). On z = 0
+  the plain SOS margin decays like y⁵, and even the edge-blown-up margin decays like y³. That is the
+  scale of the {2,3}-only walk classes (Δ ~ y³(y−z)²). Some squares are fed only by those classes: the
+  l₁₁-free squares, which must be multiples of B₂₃. They need an extra factor y^{3/2}.
+  - Plan: a corner chart with y = Y², z = Z², S̃ = Y² − Z², and a three-tier basis
+    (edge squares, S̃ × the rest, S̃·Y³ × l₁₁-free squares). This is the analogue of the Yᵉ factors in the
+    (n,4) corner.

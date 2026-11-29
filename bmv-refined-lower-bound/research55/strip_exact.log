@@ -1,0 +1,4 @@
+  SCS optimal, margin 1.3672e-02  (20s)
+  exact identity E(hs,V)/V^2 == z~^T G~(s,V) z~ : True  (26s)
+  96 exact Bernstein Gram matrices PSD: True  (432s)
+strip S in [0,1/32], V in [0,1/4]: CERTIFIED  E_{5,5} >= 0 for all real PSD B

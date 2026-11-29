@@ -1,0 +1,6 @@
+on the boundary z = 0 (V = 1): y = S
+  y=0.2500: plain margin +9.58e-06   blown-up (edge-0) margin +1.53e-04
+  y=0.1250: plain margin +3.31e-07   blown-up (edge-0) margin +2.12e-05
+  y=0.0625: plain margin +1.09e-08   blown-up (edge-0) margin +2.78e-06
+  y=0.0312: plain margin -5.62e-08   blown-up (edge-0) margin +3.56e-07
+  y=0.0156: plain margin -4.38e-09   blown-up (edge-0) margin +4.73e-08

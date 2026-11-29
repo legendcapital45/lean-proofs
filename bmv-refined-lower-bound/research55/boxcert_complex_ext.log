@@ -1,0 +1,8 @@
+OK  S[1/10,9/10] V[0,1/10]  all 24 Bernstein vectors certified exactly  (201.9s, total 202s)
+[complex] region S[1/10,9/10] V[0,1/10]: certified 1 boxes (area 0.0800), uncertified 0 minimal boxes; 202s
+SPLIT S[1/10,9/10] V[9/10,1]  vector (0, 3) margin 5.53e-08  (33.5s, total 33s)
+SPLIT S[1/10,1/2] V[9/10,1]  vector (0, 3) margin 5.53e-08  (37.2s, total 71s)
+OK  S[1/2,9/10] V[9/10,1]  all 24 Bernstein vectors certified exactly  (258.5s, total 329s)
+SPLIT S[1/10,3/10] V[9/10,1]  vector (0, 3) margin 5.53e-08  (38.1s, total 367s)
+OK  S[3/10,1/2] V[9/10,1]  all 24 Bernstein vectors certified exactly  (230.7s, total 598s)
+SPLIT S[1/10,1/5] V[9/10,1]  vector (0, 3) margin 5.53e-08  (55.4s, total 653s)
