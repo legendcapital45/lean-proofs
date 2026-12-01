@@ -1,0 +1,4 @@
+  pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.SCS, max_iters=max_iters, eps_abs=scs_eps, eps_rel=scs_eps)
+corner chart box Y in [1/10,1/5] (y in [0.0100,0.0400]), t in [0,1]: SCS optimal_inaccurate, margin 2.8805e-05  (4010s)
+  exact identity: True  (4014s)
+corner chart box Y in [1/10,1/5], t in [0,1] (y = Y^2, z = (1-t)Y^2): identity True, Bernstein Gram PSD True -> CERTIFIED for all real PSD B  (4020s)

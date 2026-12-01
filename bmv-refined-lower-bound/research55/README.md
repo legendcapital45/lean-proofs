@@ -227,3 +227,21 @@ complete real case of (5,5). The complex case then needs:
   Y ∈ [1/5, 2/5] and Y ∈ [0, 1/10] are running (`corner_box_A.log`, `corner_box_B.log`).
 - **Complex strips** (`strip_edge_c.py`) were paused: the machine swapped heavily (Chrome uses about 5 GB).
   They are to be rerun sequentially.
+
+### Corner bands and complex strips (2026-11-30)
+
+- **[exact] Real corner chart, sub-boxes** (`corner.py Ya Yb ta tb`, polynomial Gram of degree (10,5)):
+  - Y ∈ [1/5, 2/5], i.e. y ∈ [0.04, 0.16]: **CERTIFIED** for all real B (SCS margin 1.1·10⁻⁴; `corner_box_A.log`);
+  - Y ∈ [1/10, 1/5], i.e. y ∈ [0.01, 0.04]: **CERTIFIED** for all real B (margin 2.9·10⁻⁵; `corner_box_C.log`);
+  - Y ∈ [0, 1/10]: margin 2·10⁻⁷, not certified (`corner_box_B.log`);
+  - Y ∈ [1/20, 1/10]: running (`corner_box_D.log`).
+
+  ⇒ **Real E_{5,5} ≥ 0 now holds for every A = diag(x,y,z) with y ≥ 0.01·x.**
+- **Margin trend.** Margins on these bands fall by about 4× per halving of Y (about Y²). In this chart the
+  limit y → 0 needs a new idea; more shells alone will not reach it.
+- **Weighted blow-up chart tried and rejected** (`corner_weighted.py`). Substituting l₂₁ = s m₂₁, l₃₁ = s m₃₁
+  with s = Y⁵t makes the zero set of E depend on s, through B₂₃ = s²m₂₁m₃₁ + l₂₂l₃₂. No single facial
+  reduction then fits a box, and the margins are about 0 everywhere, even at y = 0.04.
+- **[exact] Complex edge strip y = z** (`strip_edge_c.py 0`): S ∈ [0, 1/32] with V in [0,¼], [¼,½], [½,¾],
+  [¾,⅞] is **CERTIFIED for all complex B** (margins 6.3·10⁻³, 1.9·10⁻³, 2.4·10⁻⁴, 3.0·10⁻⁵). The y = x strip
+  (`strip_edge_c.py 1`) is running. The complex corner chart (`corner_c.py`) is queued after it.
