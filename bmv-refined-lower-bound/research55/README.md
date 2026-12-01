@@ -234,9 +234,14 @@ complete real case of (5,5). The complex case then needs:
   - Y ∈ [1/5, 2/5], i.e. y ∈ [0.04, 0.16]: **CERTIFIED** for all real B (SCS margin 1.1·10⁻⁴; `corner_box_A.log`);
   - Y ∈ [1/10, 1/5], i.e. y ∈ [0.01, 0.04]: **CERTIFIED** for all real B (margin 2.9·10⁻⁵; `corner_box_C.log`);
   - Y ∈ [0, 1/10]: margin 2·10⁻⁷, not certified (`corner_box_B.log`);
-  - Y ∈ [1/20, 1/10]: running (`corner_box_D.log`).
+  - Y ∈ [1/20, 1/10], i.e. y ∈ [0.0025, 0.01]: **CERTIFIED** for all real B (margin 4.8·10⁻⁶; `corner_box_D.log`);
+  - Y ∈ [0, 1/40]: margin 8.4·10⁻⁸, below the 10⁻⁶ threshold, so no exact certificate was attempted
+    (`corner_box_E.log`);
+  - Y ∈ [1/40, 1/20], i.e. y ∈ [0.000625, 0.0025]: SCS margin 2.7·10⁻⁶ and the exact identity holds, but after
+    rounding to denominator 10⁶ the Bernstein Gram matrices are **not** PSD (`corner_box_F.log`). Rounding at this
+    scale is too coarse for such a small margin; a retry with finer rounding is planned.
 
-  ⇒ **Real E_{5,5} ≥ 0 now holds for every A = diag(x,y,z) with y ≥ 0.01·x.**
+  ⇒ **Real E_{5,5} ≥ 0 now holds for every A = diag(x,y,z) with y ≥ 0.0025·x.**
 - **Margin trend.** Margins on these bands fall by about 4× per halving of Y (about Y²). In this chart the
   limit y → 0 needs a new idea; more shells alone will not reach it.
 - **Weighted blow-up chart tried and rejected** (`corner_weighted.py`). Substituting l₂₁ = s m₂₁, l₃₁ = s m₃₁
@@ -244,4 +249,6 @@ complete real case of (5,5). The complex case then needs:
   reduction then fits a box, and the margins are about 0 everywhere, even at y = 0.04.
 - **[exact] Complex edge strip y = z** (`strip_edge_c.py 0`): S ∈ [0, 1/32] with V in [0,¼], [¼,½], [½,¾],
   [¾,⅞] is **CERTIFIED for all complex B** (margins 6.3·10⁻³, 1.9·10⁻³, 2.4·10⁻⁴, 3.0·10⁻⁵). The y = x strip
-  (`strip_edge_c.py 1`) is running. The complex corner chart (`corner_c.py`) is queued after it.
+  (`strip_edge_c.py 1`) is running. Its first box, S ∈ [31/32, 1] with V ∈ [0, ¼], is **CERTIFIED for all complex
+  B** (margin 1.2·10⁻², 19 h; `strip_edge_c1.log`). The second box, V ∈ [¼, ½], is also **CERTIFIED** (margin
+  4.6·10⁻³). The remaining V-boxes are running. The complex corner chart (`corner_c.py`) is queued after it.

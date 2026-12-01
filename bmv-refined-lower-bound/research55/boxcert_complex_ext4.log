@@ -11,6 +11,7 @@ SPLIT S[1/32,31/640] V[31/32,1]  vector (0, 1) margin 4.47e-09  (27.7s, total 10
 SPLIT S[31/640,21/320] V[31/32,1]  vector (0, 2) margin 4.91e-09  (43.7s, total 10855s)
 SPLIT S[21/320,53/640] V[31/32,1]  vector (0, 3) margin 7.82e-09  (41.7s, total 10897s)
 OK  S[53/640,1/10] V[31/32,1]  all 24 Bernstein vectors certified exactly  (403.9s, total 11301s)
+bmv-refined-lower-bound/research55/sos_cert.py:119: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.CLARABEL)
 SPLIT S[1/32,31/640] V[31/32,63/64]  vector (0, 2) margin 8.76e-09  (66.2s, total 11367s)
 SPLIT S[1/32,31/640] V[63/64,1]  vector (0, 0) margin 4.45e-09  (19.9s, total 11387s)

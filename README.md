@@ -69,11 +69,17 @@ It has not been peer reviewed.
 ### Work in progress (not yet theorems)
 
 - **(5,5), 3×3** ([`research55/`](bmv-refined-lower-bound/research55/)). Exact SOS certificates cover:
-  - real B: every eigenvalue configuration with y ≥ 0.16x (A = diag(x,y,z), x ≥ y ≥ z);
-  - complex B: a large region, including every A with 1/32 ≤ (y−z)/(x−z) ≤ 31/32 and z ≥ x/8;
+  - real B: every eigenvalue configuration with y ≥ 0.0025x (A = diag(x,y,z), x ≥ y ≥ z);
+  - complex B: a large region, including every A with 1/32 ≤ (y−z)/(x−z) ≤ 31/32 and y ≥ 0.12x;
   - the edges y = z and y = x, exactly, for all complex B.
 
-  Open: the rank-one corner y < 0.16x (real B), and the complex edge strips and corner.
+  Open: the rank-one corner y < 0.0025x (real B), and the rest of the complex edge strips and corner.
+- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for n = 4, 5, 6, 7** (Theorem 17 in the paper)
+  ([`research_n3/`](bmv-refined-lower-bound/research_n3/), computer-assisted; RESULTS.md §2e).
+  - The kernel of Conjecture 16 is positive semidefinite for n = 4, 5, 6, 7.
+  - The proof uses an exact boundary power series, a rank-one PSD term in the comparison operator, and a
+    weighted Schur test with bounds 0.517, 0.463, 0.641, 0.884 < 1.
+  - n = 8 is in progress.
 - **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper;
   [`research33all/`](bmv-refined-lower-bound/research33all/), computer-assisted in Arb ball arithmetic).
   - For PSD matrices of any size, A_{3,3}(A,B) ≥ Tr(AB)³, hence Tr e^{3α+3β} ≤ A_{3,3}(e^α,e^β).

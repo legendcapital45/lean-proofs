@@ -1,0 +1,6 @@
+bmv-refined-lower-bound/research55/strip_edge.py:63: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.SCS, max_iters=40000, eps_abs=1e-9, eps_rel=1e-9)
+  edge 1, box t in [0,1] (h=1/32), V in [0,1/4]: SCS optimal_inaccurate, margin 1.1665e-02 (67203s)
+edge strip S in [31/32,1], V in [0,1/4]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (69406s)
+  edge 1, box t in [0,1] (h=1/32), V in [1/4,1/2]: SCS optimal_inaccurate, margin 4.5891e-03 (5893s)
+edge strip S in [31/32,1], V in [1/4,1/2]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (6040s)

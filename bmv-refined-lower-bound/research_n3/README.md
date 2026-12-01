@@ -69,3 +69,185 @@ The steps are the same as for n = 3, using the symbolic expressions evaluated in
 - **(B_n)** Schur bound at a = 1 over w′ = a/x ∈ [0, W₀] and u ∈ [−U, U]. Extreme regimes need explicit
   asymptotic bounds.
 - **(C_n)** Exact identities: the cube-root factorisation, the boundary values and positivity of the jumps.
+
+## The separable form: how to make n ≥ 4 rigorous (2026-11-30)
+
+`separable.py` (exact; agreement with F₂ to 10⁻³⁹ for n = 3, 4) uses the Leibniz rule. Since ∂_b only touches
+s(c,b),
+
+  F₂(a,b,c) = ∂_b²∂_c²Δ_n(a,b,c) − Σ_{k=0}^{2} C(2,k)·[∂_c^k s(c,a)]·[∂_c^{2−k}∂_b² s(c,b)],
+  with s(c,x) = √Δ_n(c,x,x).
+
+By homogeneity set c = 1, with α = (a/c)^{1/3} and β = (b/c)^{1/3} ∈ [0,1], α ≤ β. Then
+
+  F̂₂(α,β) = Pol(α,β) − Σ_k C(2,k)·U_k(α)·V_k(β).
+
+Everything in the Schur bound reduces to F̂₂ and the 1-D function ρ̂₁(τ), times explicit powers:
+- **Kernel.** Φ(w′,u) = F₂(w′, w′+1, w′+e^u)·e^{u/2}/√(ρ₁(w′;w′+1)·ρ₁(w′;w′+e^u)), with
+  F₂(a,b,c) = c^{n−4}F̂₂(α,β) and ρ₁(a;x) = x^{n−3}ρ̂₁((a/x)^{1/3}).
+- **Weight.** d(v)² = Φ(v,0)·c_n/κ_n(0), with Φ(v,0) = F̂₂(α_v,1)/((v+1)·ρ̂₁(α_v)) and α_v = (v/(v+1))^{1/3}.
+- **Convolution kernel.** κ_n(u) = e^{(n−4)|u|/2}·F̂₂(0, e^{−|u|/3}) and c_n = ρ̂₁(0).
+
+The one-variable functions U_k, V_k and ρ̂₁ can be tabulated rigorously in Arb on fine cells, using a
+mean-value form: the value at the midpoint plus a derivative enclosure on the cell times h/2. Products of
+independent one-variable enclosures barely overestimate. This avoids the dependency blow-up of evaluating
+the full 2-D expression on boxes.
+
+Behaviour as β → 0 for n = 4 (`separable.py` probe):
+- Pol(α,β) → 4/15 and U₂V₂ → 4/15; they cancel, leaving F̂₂ ≈ 0.99·β².
+- U₀V₀ and U₁V₁ are O(β²).
+- No piece blows up.
+- For n > 4 the prefactor e^{(n−4)u/2} = β^{−3(n−4)/2} amplifies absolute errors near β = 0. There one needs
+  an analytic bound |F̂₂| ≤ Mβ^{3k_n}, obtainable by the maximum modulus principle on a complex circle in β.
+
+Rigorous plan for n = 4:
+- `tables_n.py`: rigorous cell enclosures of U_k, V_k, ρ̂₁ and of the derivatives needed for the mean-value
+  form.
+- `partA_n.py`: Fourier positivity of κ_n + ε, by Riemann sums from the tables. For large ξ, two
+  integrations by parts with ε chosen so that ηλ > ∫|κ″|.
+- `partB_n.py`: the Schur bound sup_{w′} ∫|R| < 1, using the tables, as in `../research33all/partB.py`.
+
+## Theorem: E_{4,3} in every dimension (computer-assisted, 2026-11-30)
+
+**Claim.** For PSD matrices A, B of any size, A_{4,3}(A,B) ≥ Tr(A^{4/3}B)³. Hence L_{4,3} and L_{3,4} hold in every
+dimension.
+
+**Structure.** The structure is that of the n = 3 proof (`../research33all/`), extended to general n.
+
+1. **Reduction to the kernel.** By Proposition 11 of the paper, it is enough that P_a(b,c) = Δ_n(a,b,c) − σ_c(a)σ_c(b)
+   is PSD on (a, ∞) for every a ≥ 0.
+2. **Two-level decomposition, for all n.** In offset variables x = b − a, with K(x,y) = P(min, max):
+   - P(a; a, c) = 0, because Δ_n(a,a,c) = Δ_n(c,a,a) = σ_c(a)².
+   - ∂ₓ∂ᵧK = ρ₀δ + F₁. The jump is ρ₀ = σ_b(a)·(2/(3B²))·√Q₁(B,B) ≥ 0, since σ_c(b) = (C−B)√Q₁(C,B) has
+     (∂_c − ∂_b)σ = (2/(3B²))√Q₁ at c = b.
+   - F₁(a; a, c) = 0. Indeed, at b = a we have σ_c(a)∂_bσ_c(b) = ∂₂Δ_n(c,a,a) and ∂_b∂_cΔ_n(a,b,c) = ∂₁∂₂Δ_n(c,a,a),
+     using the symmetry of Δ_n.
+   - ∂ₓ∂ᵧF₁ = ρ₁δ + F₂.
+
+   Hence, for f = Σv_j 1_{(0,x_j)} and G = ∫_·^∞ f,
+
+     Σ v_j v_k K(x_j,x_k) = ∫ρ₀f² + ∫ρ₁G² + ⟨G,F₂G⟩.
+
+   Steps 3–6 show ρ₁ + F₂ ⪰ 0.
+3. **Homogeneity.** F₂ has degree n−4 and ρ₁ has degree n−3, so T = ρ₁^{−1/2}F₂ρ₁^{−1/2} has degree −1.
+   - Every a > 0 is unitarily equivalent to a = 1.
+   - The case a = 0 is the convolution T₀ = κ∗/c_n, with κ(u) = e^{(n−4)|u|/2}F̂₂(0, e^{−|u|/3}) and c_n = ρ̂₁(0).
+4. **(A) Fourier positivity** (`partA_n.py`). κ̂ + ε̂ ≥ 0, with ε = ½e^{−30|u|}. Hence:
+   - T₀ ⪰ −2η/(λc_n) = −0.0547;
+   - k = (κ+ε)/c_n is positive definite.
+
+   For ξ ≥ XI the proof integrates by parts three times, using κ′(0) < 0 and ∫|κ‴|. A grid with a second-order
+   bound handles [0, XI].
+5. **(B) Weighted Schur bound** (`partB_n.py`). Write T₁ = D(k∗)D + R. With the piecewise-linear weight h of
+   `weight_n4.json` (nodes approximate the Perron vector of |R|; floor 0.2), we prove
+   sup_s (1/h(s))∫|R(s,u)|h(s−u)du < 1 by three pieces:
+   - interval mean-value enclosures (first-order automatic differentiation over rigorous intervals, `dualiv.py`)
+     on 4641 s-boxes × 6144 u-boxes;
+   - analytic tails for |u| > 40;
+   - an analytic far field for w′ > e^40.
+
+   Hence T₁ ⪰ −‖R‖ ≻ −I.
+6. **(C) Constants** (`partC_n.py`).
+   - Q₁(1,T) has positive coefficients.
+   - c_min ≤ ρ̂₁ on [0,1].
+   - |F̂₂(α,β)| ≤ M β^{2(n−3)} on 0 ≤ α ≤ β ≤ 1. For β ≤ ¼ this comes from Cauchy estimates on the polydisc of
+     radius ½, after the exact cancellation of every monomial of degree < 2n in P(A,B,1). The proof of that
+     cancellation: ((1+x+⋯+xⁿ)² agrees with Σ_{k≤n}(k+1)x^k up to xⁿ, and X^{2n} is the first correction). For
+     β ∈ [¼,1] the bound comes from interval boxes.
+
+**Results** (n = 4; logs `partA_n4.log`, `partB_n4_final.log`, `partB_n4_B1run.log`, `partC_n4.log`):
+
+| part | statement | certified value |
+|---|---|---|
+| C | c_min ≤ ρ̂₁ | 0.60992 |
+| C | M | 830 (M_small 829.1, M_box 1.475) |
+| A | κ′(0) | −0.042869 |
+| A | ∫\|κ‴\| | ≤ 2.3102 |
+| A | XI | 5.5 |
+| A | min over the ξ-grid of f − \|f′\|h − M₂h²/2 | 1.13·10⁻² > 0 |
+| A | T₀ ⪰ | −0.0547 |
+| B | max over 4641 s-boxes | 0.51776 |
+| B | tails | ≤ 4.9·10⁻⁵ |
+| B | far field | ≤ 3.8·10⁻⁵ |
+| B | **sup B_h** | **≤ 0.51781 < 1** |
+
+**Trust model.**
+- **Numerical primitives.**
+  - Interval arithmetic in float64 rounds every operation to nearest, then widens by one ulp (`ivec.py`).
+  - Cube roots are self-validated.
+  - Every exponential is computed in Arb (python-flint), never in libm.
+  - The Fourier values are Arb integrals (`acb.integral`) of the analytic continuation, with `sqrt(analytic=True)`
+    guarding the branch cut.
+  - Every grid point and cell endpoint is a dyadic rational, hence exact in binary.
+- **What is pen-and-paper.** The identities in step 2, the homogeneity reductions, the integrations by parts, and the
+  Cauchy-estimate tail bounds.
+- **Lean.** Not formalized.
+- **Run times.** Part B runs 12 min on 4 cores; Parts A and C take under a minute each.
+
+**Design tools (non-rigorous).** `schur_clean.py` gives the float Schur estimate (unweighted 0.79 for n = 4).
+`weight_design.py` computes the Perron vector of |R| (eigenvalue 0.496) and writes the weight.
+
+## Extension to n = 5, 6, 7, 8 (2026-11-30)
+
+The same three parts, with three additions that the larger n require:
+
+1. **Exact power series for small β** (`series_n.py`). The factor e^{(n−4)|u|/2} in Φ and κ amplifies float64
+   cancellation in F̂₂(α,β) at small β, which breaks the interval enclosures for n ≥ 5 (a first n = 5 run of
+   Part B gave a meaningless bound of 3938). From step C3,
+
+     F̂₂(α,β) = Σ_{N≥2n} β^{N−6} P_N(α/β),   P_N(r) = Σ_{i+j=N} p_ij c(i,j) r^i.
+
+   - The p_ij are exact rationals: p_ij = h_ij − [i=j=n] − σ_iσ_j/C, with σ_k the Taylor coefficients of
+     √(Σ_{k≤n}(k+1)X^{3k} − C X^{2n}).
+   - The sum is truncated at N₁ = 2n+26. The remainder and its α-, β- (and u-) derivatives are bounded through the
+     Cauchy estimate |p_ij| ≤ M_r 2^{i+j}.
+   - It is used wherever β ≤ 1/8. It is cancellation-free (relative error ~10⁻¹⁶ against 60-digit evaluation).
+2. **Rank-one comparison term** (`weight_design.py --rank1`). For n ≥ 6 the residual R = T₁ − D(k∗)D has one
+   dominant positive eigenvalue (1.07 at n = 6, 1.41 at n = 7). It comes from the near-separable structure of the
+   kernel when b → a (w′ → ∞). Since v⊗v is PSD for every v, we use
+   - P = D(k∗)D + v⊗v, with v a piecewise-linear interpolation (dyadic nodes on [−20,20], zero at both ends) of
+     √μ·(top eigenfunction);
+   - only part (B1) changes, because v vanishes wherever the tail and far-field bounds are used.
+
+   Perron eigenvalue of |R′|, float design:
+
+   | n | Perron of \|R′\| |
+   |---|---|
+   | 5 | 0.40 |
+   | 6 | 0.55 |
+   | 7 | 0.70 |
+   | 8 | 0.87 |
+3. **Well-conditioned variables** (`partB_n.py`, `Rfun2`). Work with P = e^{−s} and T = e^{u−s}:
+   - α³ = 1/(1+T) or 1/(1+P);
+   - ρ₁-arguments 1/(1+P), 1/(1+T);
+   - d(we^{−u}) through α_v³ = 1/(1+T), v+1 = 1+1/T.
+
+   Each quantity then has a single occurrence of the box variables, which removes the interval dependency that
+   produced spurious negative enclosures. β³ is computed from P for s ≥ 0 and from w = e^s for s ≤ 0, so that no
+   derivative is a difference of huge terms.
+
+**Status** (2026-11-30, night).
+
+| n | Part C (M) | Part A (min margin) | Part B: sup B_h | verdict |
+|---|---|---|---|---|
+| 4 | ✓ (830) | ✓ (1.24·10⁻²) | ✓ **0.5172** | **E_{4,3} proved in every dimension** |
+| 5 | ✓ (6156) | ✓ (6.29·10⁻³) | ✓ **0.4627** (with v⊗v) | **E_{5,3} proved in every dimension** |
+| 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6411** (with v⊗v) | **E_{6,3} proved in every dimension** |
+| 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
+| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | running on the fine grid; float design 0.899 | in progress |
+
+Provenance of the logs:
+- All Part A and Part C logs, and the Part B logs for n = 4 and n = 7, come from the final scripts in this folder.
+- The Part B certificates for n = 5 and n = 6 (`earlier_runs/partB_n5.log`, `earlier_runs/partB_n6.log`) were
+  produced by the previous version of `rig.F2hat_auto`. That version used the short series only. The final
+  version also uses the long series for 1/8 < β ≤ 7/20, which only tightens the enclosures. Reruns with the final
+  scripts are queued after n = 8.
+- The first n = 7 run of Part B failed with bound 1.94 (`earlier_runs/partB_n7_failed_shortseries.log`). In the
+  band 1/8 < β ≤ 0.35 the clean forms lose too much to cancellation, amplified by e^{3u/2}/w′². The long series
+  (radius 3/5, 2n+64 degrees) fixes this.
+- n = 8 uses `BMV_GRID=fine`: u-boxes of width 1/1024 for |u| ≤ 4, and s-boxes of width 1/512 for |s| ≤ 6. At
+  n = 7 the first-order box terms added 0.115 to the float value; the fine grid cuts this by about 4×.
+- Part A uses adaptive ξ-steps (|f′|h + M₂h²/2 ≤ f/2). Its cells use both series.
+
+The negative part of R′ grows with n (λ_min(R′) = −0.43, −0.54, −0.66 for n = 6, 7, 8). So for n ≥ 9 the
+D(k∗)D + v⊗v comparison has to be improved, for instance by optimizing d and v jointly.

@@ -186,6 +186,9 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   - The AM–GM circuit (SAGE-type) certificate fails here (λ* ≈ 0.90), even with the full 3×3 determinant
     constraint. The same happens for E_{4,5}.
   - So m = 5 walks need a stronger certificate class, e.g. sums of squares with positivity multipliers.
+  - Partial results with exact SOS certificates ([research55/](research55/)):
+    - all real B whenever y ≥ 0.0025x (A = diag(x,y,z));
+    - all complex B on a large region, including the edges y = z and y = x.
 - **(n,4) for n ≥ 9.** Fits fail at the rank-one corner. Extra circuits are needed there.
 - **(n,3) for n ≥ 22.** No certificate yet; an asymptotic argument would settle the rest of the family.
 - **All n for m = 3.** The margin of P_n, relative to its scale, grows with n numerically (0.003 at n = 3,
@@ -193,9 +196,54 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   family.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
+  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 7.
+  - n = 8 is in progress.
+  - n ≥ 9 needs a better comparison operator (or an argument uniform in n).
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
+
+## 2e. New result: (n,3) in EVERY dimension for n = 4, 5, 6, 7 (2026-11-30)
+
+**Theorem.** Let n ∈ {4, 5, 6, 7}. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
+and L_{3,n} hold in every dimension.
+- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 7.
+- In dimension d ≥ 4 none of these cases was known before this work.
+- n = 8 is in progress: Parts A and C pass, and Part B is running.
+
+The proof is computer-assisted. Details are in [research_n3/README.md](research_n3/README.md). It extends the method
+of §2d:
+1. **Cube-root variables.** Δ_n(C³,X³,X³) = (C−X)²Q₁(C,X), and Q₁(1,T) has positive coefficients. The two-level
+   decomposition holds for every n:
+   - P(a;a,c) = 0 and F₁(a;a,c) = 0 follow from the symmetry of Δ_n;
+   - ρ₀ = σ_b(a)·(2/(3B²))√Q₁(B,B) ≥ 0.
+2. **Exact boundary series.** The power series of P(A,B,1) has no monomial of degree < 2n, because
+   (1+x+…+xⁿ)² ≡ Σ_{k≤n}(k+1)x^k mod x^{n+1}. This gives two things:
+   - |F̂₂(α,β)| ≤ M_n β^{2n−6}, by Cauchy estimates;
+   - a cancellation-free evaluation for β ≤ 7/20 (Cauchy radii 1/2 and 3/5). It is needed because a factor
+     e^{(n−4)|u|/2} amplifies float rounding.
+3. **Fourier positivity** of κ_n + ½e^{−30|u|} (`partA_n.py`): Arb integrals on an adaptive grid, plus three
+   integrations by parts.
+4. **Weighted Schur bound** for the residual after the PSD comparison operator D(k∗)D + v⊗v (`partB_n.py`). The
+   rank-one term absorbs one dominant positive eigenvalue, from the near-separable behaviour as b → a. The bound
+   uses first-order interval automatic differentiation on 4641 × 6144 boxes, analytic tails, and an analytic far
+   field.
+
+| n | M_n | κ_n′(0) | Fourier margin | weighted Schur bound (must be < 1) |
+|---|---|---|---|---|
+| 4 | 830 | −0.04287 | 1.24·10⁻² | 0.5172 |
+| 5 | 6 156 | −0.27929 | 6.3·10⁻³ | 0.4627 |
+| 6 | 56 419 | −0.94296 | 1.15·10⁻² | 0.6411 |
+| 7 | 468 038 | −2.35569 | 1.27·10⁻² | 0.8843 |
+
+Every floating-point step is rigorous:
+- outward-rounded intervals;
+- cube roots validated by cubing;
+- every exponential computed in Arb;
+- Arb integrals with branch-cut checks;
+- dyadic grids.
+
+Not formalized in Lean.
 
 ## 2d. New result: (3,3) in EVERY dimension (2026-11-30)
 

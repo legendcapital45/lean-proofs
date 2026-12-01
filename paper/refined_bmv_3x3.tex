@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.01$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, conditionally on the positive semidefiniteness of one explicit kernel, and we prove it for $n=3$: $E_{3,3}$, hence $L_{3,3}$, holds for positive semidefinite matrices of \emph{every} dimension. For $d\le4$ we give a second, elementary and Lean-checked proof. The proof for general $d$ is computer-assisted, in ball arithmetic: it reduces positivity of the kernel to two operator inequalities on $L^2(0,\infty)$, a Fourier positivity statement and a Schur bound. For $n\ne3$ the certificate remains conditional on the positive semidefiniteness of one explicit kernel, which we conjecture and verify numerically. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
+For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.0025$ times the largest, and for all complex $B$ on a large explicit region. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, conditionally on the positive semidefiniteness of one explicit kernel, and we prove it for $3\le n\le 7$: $E_{n,3}$, hence $L_{n,3}$ and $L_{3,n}$, hold for positive semidefinite matrices of \emph{every} dimension. For $n=3$ and $d\le4$ we give a second, elementary and Lean-checked proof. The proofs for general $d$ are computer-assisted, in rigorous interval and ball arithmetic. They reduce positivity of the kernel to two operator inequalities on $L^2(0,\infty)$: a Fourier positivity statement and a weighted Schur bound. For $n\ge4$ they also need an exact power series near the boundary and a rank-one term in the comparison operator. For larger $n$ the certificate remains conditional on the positive semidefiniteness of the kernel, which we conjecture and verify numerically for $n\le9$. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
 \end{abstract}
 
 \tableofcontents
@@ -77,11 +77,11 @@ The passage from $E_{n,m}$ to both $L_{n,m}$ and $L_{m,n}$ uses Lemma~\ref{lem:E
 Let $A=\diag(x,y,z)$ with $x\ge y\ge z\ge 0$, $x>0$, and let $B$ be a $3\times3$ PSD matrix.
 \begin{enumerate}[label=(\alph*)]
 \item If $y=z$ or $x=y$, then $E_{5,5}(A,B)\ge 0$ for all complex $B$, by an explicit sum-of-squares formula (Proposition~\ref{prop:edge}).
-\item If $y\ge 0.01\,x$, then $\A_{5,5}(A,B)\ge \Tr(AB)^5$ for every real symmetric PSD $B$.
+\item If $y\ge 0.0025\,x$, then $\A_{5,5}(A,B)\ge \Tr(AB)^5$ for every real symmetric PSD $B$.
 \item For complex $B$ the same holds on the explicit region of Table~\ref{tab:55cover}. This region includes every $A$ with $\frac1{32}\le \frac{y-z}{x-z}\le \frac{31}{32}$ and $y\ge0.12\,x$.
 \end{enumerate}
 \end{theorem}
-The remaining real case is the thin ``rank-one corner'' $y<0.01x$. There the corner chart of Section~\ref{sec:corner} has pointwise margins about $0.012$, but the polynomial-Gram margins decay like $y$, so the limit $y\to0$ needs a further idea.
+The remaining real case is the thin ``rank-one corner'' $y<0.0025x$. There the corner chart of Section~\ref{sec:corner} has pointwise margins about $0.012$, but the polynomial-Gram margins decay roughly like $y$ ($4.8\cdot10^{-6}$ on $[0.0025,0.01]$, $8\cdot10^{-8}$ on $[0,0.000625]$), so the limit $y\to0$ needs a further idea.
 
 \begin{theorem}[Every dimension]\label{thm:alld}
 Let $\alpha,\beta$ be Hermitian $d\times d$ matrices and $n,m\ge1$.
@@ -98,7 +98,8 @@ with $c_1>0$ iff $[\alpha,\beta]\ne0$; here $\mathrm{AM}$ and $\mathrm{LM}$ are 
 
 \paragraph{Dimension four and beyond.} Section~\ref{sec:d4} proves that $E_{3,3}$, hence $L_{3,3}$, holds in \emph{every} dimension
 (Theorem~\ref{thm:alld33}, computer-assisted). For $d\le4$ it also gives an elementary, Lean-checked proof (Theorem~\ref{thm:three}). It also reduces
-$E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}).
+$E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}). It proves this for $4\le n\le 7$
+(Theorem~\ref{thm:alldn3}). Hence $L_{n,3}$ and $L_{3,n}$ hold in every dimension for $3\le n\le 7$.
 
 \paragraph{Methods and verification.} Every finite-dimensional claim above reduces, through Hägele's path expansion (Lemma~\ref{lem:path}), to polynomial inequalities in the eigenvalue ratios of $A$. We certify them in exact rational arithmetic by Bernstein expansions, and for $(5,5)$ by sum-of-squares Gram matrices that are verified positive semidefinite by exact $LDL^{T}$ factorization. The certificates for Theorem~\ref{thm:main} are re-checked by an independent implementation in core Lean~4 (no Mathlib), using \texttt{native\_decide}. Section~\ref{sec:verify} describes the verification. The pen-and-paper reductions are not formalized.
 
@@ -226,7 +227,7 @@ Every closed 5-walk visiting vertex 1 is a cyclic sequence of loops at vertex 1 
 Near an edge the SOS margin decays like $S^2$. We repair this with a blow-up of the Gram basis: we use the explicit edge square roots together with $S$ times a complement. The rescaled Gram matrix then has a margin bounded below uniformly up to the edge. We certify it on strips with polynomial Gram matrices $\tilde G(s,V)$ of degree $(5,3)$, checking all Bernstein coefficient matrices exactly. The exact projection splits into one independent system per monomial $s^PV^Q$.
 
 \subsection{The rank-one corner}\label{sec:corner}
-As $y,z\to0$ the two-vertex classes on $\{2,3\}$ have $\Delta\sim y^3(y-z)^2$, and some square roots are fed only by them; these are the $L_{11}$-free multiples of $B_{23}$. A third tier with scale $(y-z)\,y^{3/2}$ is needed. In the chart $y=Y^2$, $z=(1-t)Y^2$ the three-tier basis (edge squares, $tY^2\times$ rest, $tY^5\times$ $L_{11}$-free part) keeps a numerical margin of $0.008$--$0.013$ down to $y=1/64$, both on $z=0$ and for $z>0$. A single polynomial Gram matrix on the whole chart $y\le0.16$ has no usable margin. On the bands $y\in[0.04,0.16]$ and $y\in[0.01,0.04]$, however, exact certificates exist (margins $1.1\cdot10^{-4}$ and $2.9\cdot10^{-5}$). This leaves only $y<0.01x$ open for real $B$.
+As $y,z\to0$ the two-vertex classes on $\{2,3\}$ have $\Delta\sim y^3(y-z)^2$, and some square roots are fed only by them; these are the $L_{11}$-free multiples of $B_{23}$. A third tier with scale $(y-z)\,y^{3/2}$ is needed. In the chart $y=Y^2$, $z=(1-t)Y^2$ the three-tier basis (edge squares, $tY^2\times$ rest, $tY^5\times$ $L_{11}$-free part) keeps a numerical margin of $0.008$--$0.013$ down to $y=1/64$, both on $z=0$ and for $z>0$. A single polynomial Gram matrix on the whole chart $y\le0.16$ has no usable margin. On the bands $y\in[0.04,0.16]$, $y\in[0.01,0.04]$ and $y\in[0.0025,0.01]$, however, exact certificates exist (margins $1.1\cdot10^{-4}$, $2.9\cdot10^{-5}$ and $4.8\cdot10^{-6}$). This leaves only $y<0.0025x$ open for real $B$.
 
 \begin{table}[h]\centering\small
 \begin{tabular}{lll}\toprule
@@ -237,10 +238,10 @@ $S\in[0.9,31/32]$, all $V$ & certified & certified\\
 $S\in[1/32,0.1]$ & certified except near $V\ge 15/16$ & certified except near $V\ge 31/32$\\
 $S\in[0,1/32]$, $V\le 7/8$ & certified (blow-up strip) & certified (blow-up strip)\\
 $S\in[31/32,1]$, all $V$ & certified (blow-up strip) & margins verified\\
-corner $0.01\le y\le0.16$ & certified (three-tier chart, two bands) & in progress\\
-corner $y<0.01$ & open & open\\\bottomrule
+corner $0.0025\le y\le0.16$ & certified (three-tier chart, three bands) & in progress\\
+corner $y<0.0025$ & open & open\\\bottomrule
 \end{tabular}
-\caption{Exact-certificate coverage for $E_{5,5}$, $x=1$, $z=1-V$, $y=1-V+VS$. The only real-$B$ gap is $\{y<0.01\}$. Every complex gap lies in $\{y\le0.157\}$ or in the strip $S>31/32$.}\label{tab:55cover}
+\caption{Exact-certificate coverage for $E_{5,5}$, $x=1$, $z=1-V$, $y=1-V+VS$. The only real-$B$ gap is $\{y<0.0025\}$. Every complex gap lies in $\{y\le0.157\}$ or in the strip $S>31/32$.}\label{tab:55cover}
 \end{table}
 
 \section{Results in every dimension}\label{sec:alld}
@@ -549,7 +550,93 @@ elementary certificates of Lemmas~\ref{lem:two}--\ref{lem:3pt} give an independe
 For every $n\ge1$ and $a\ge0$, the kernel $P_a$ of Proposition~\ref{prop:explicit} is positive semidefinite on
 $(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension. Theorem~\ref{thm:alld33} is the case $n=3$.
 \end{conjecture}
-For $n=3$ its two- and three-point cases are proved below; they give all $d\le4$.
+For $n=3$ its two- and three-point cases are Lemmas~\ref{lem:two} and~\ref{lem:3pt}; they give all $d\le4$. Theorem~\ref{thm:alld33} is the case $n=3$, and Theorem~\ref{thm:alldn3} below proves the cases $4\le n\le 7$.
+
+\subsection{The cases $(n,3)$ with $4\le n\le 7$ in every dimension}\label{sec:alldn3}
+The proof of Theorem~\ref{thm:alld33} extends to $n\ne3$. The closed form of Lemma~\ref{lem:two} is no longer available, and three new ingredients replace it: cube-root variables, an exact power series near the boundary, and a rank-one term in the comparison operator.
+
+\begin{theorem}[$E_{n,3}$ in every dimension for $4\le n\le 7$]\label{thm:alldn3}
+Let $4\le n\le 7$. For positive semidefinite matrices $A,B$ of any size, $\A_{n,3}(A,B)\ge\Tr\big(A^{n/3}B\big)^3$.
+Consequently $L_{n,3}$ and $L_{3,n}$ hold for Hermitian matrices of every dimension.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:explicit} it suffices to show that each $P_a$ is positive semidefinite on $(a,\infty)$.
+
+\emph{Cube-root variables.} Write $a=A^3$, $b=B^3$, $c=C^3$. Then $\Delta_n$ is a polynomial in $(A,B,C)$, and
+$\Delta_n(C^3,X^3,X^3)=(C-X)^2Q_1(C,X)$ by exact division. The polynomial $Q_1(1,T)$ has positive coefficients, so
+$\sigma_c(x)=(C-X)\sqrt{Q_1(C,X)}$ is smooth across $x=c$.
+
+\emph{Step 1: two integrations (every $n$).} Put $K(x,y)=P_a(a+\min,a+\max)$.
+\begin{itemize}
+\item $K(0,y)=0$, because $\Delta_n(a,a,c)=\Delta_n(c,a,a)=\sigma_c(a)^2$.
+\item The jump on the diagonal is $\rho_0=\sigma_b(a)\cdot\frac{2}{3B^2}\sqrt{Q_1(B,B)}\ge0$.
+\item $F_1=\partial_b\partial_cP_a$ vanishes at $b=a$. Indeed, at $b=a$ we have $\sigma_c(a)\,\partial_b\sigma_c(b)=\partial_2\Delta_n(c,a,a)$, while $\partial_b\partial_c\Delta_n(a,b,c)=\partial_1\partial_2\Delta_n(c,a,a)$ by symmetry.
+\end{itemize}
+Hence, as in Theorem~\ref{thm:alld33},
+$\sum v_jv_lK(x_j,x_l)=\int\rho_0f^2+\int\rho_1G^2+\langle G,F_2G\rangle$, with $\rho_1=(\partial_b-\partial_c)F_1|_{c=b}$ and
+$F_2=\partial_b^2\partial_c^2P_a$. It suffices that $T=\rho_1^{-1/2}F_2\rho_1^{-1/2}\succeq -I$. The operator $T$ is homogeneous of degree
+$-1$, so only $a=0$ and $a=1$ need to be treated. For $a=0$, $T$ is the convolution by $\kappa_n/c_n$, where
+$\kappa_n(u)=e^{(n-4)|u|/2}\hat F_2(0,e^{-|u|/3})$, $\hat F_2(\alpha,\beta)=F_2(\alpha^3,\beta^3,1)$ and $c_n=\rho_1(0;1)$.
+
+\emph{Step 2: the boundary series.} Because $\big(\sum_{k\le n}x^k\big)^2\equiv\sum_{k\le n}(k+1)x^k$ modulo $x^{n+1}$, the power series of
+$P(A,B,1)=\Delta_n(A^3,B^3,1)-s(A)s(B)$, with $s(X)=\sqrt{\Delta_n(1,X^3,X^3)}$, has no monomial of total degree $<2n$.
+Its coefficients $p_{ij}$ are explicit rationals. Differentiating termwise,
+\[
+\hat F_2(\alpha,\beta)=\sum_{i+j\ge 2n}p_{ij}\,\tfrac{(3n-i-j)(3n-i-j-3)}{9}\,\tfrac{j(j-3)}{9}\,\alpha^i\beta^{j-6}.
+\]
+Cauchy estimates on the polydisc of radius $\frac12$ give $|\hat F_2(\alpha,\beta)|\le M_n\beta^{2n-6}$ for
+$0\le\alpha\le\beta\le\frac14$; interval boxes give the same bound on the rest of the triangle. The truncated series, evaluated
+exactly with a rigorous remainder, replaces the closed formula wherever $\beta\le\frac7{20}$. Two truncations are used: radius $\frac12$ with $2n+26$ degrees for $\beta\le\frac18$, and radius $\frac35$ with $2n+64$ degrees for $\frac18<\beta\le\frac7{20}$. There the factor
+$e^{(n-4)|u|/2}$ would otherwise amplify rounding errors without bound.
+
+\emph{Step 3: Fourier positivity (computer-assisted).} With $\varepsilon(u)=\frac12e^{-30|u|}$ we have $\hat\kappa_n+\hat\varepsilon\ge0$.
+The proof has three parts:
+\begin{itemize}
+\item an adaptive grid on $[0,\Xi_n]$ (dyadic steps of at most $\frac1{50}$, each chosen so that $|f'|h+M_2h^2/2\le f/2$), using Arb integrals and a second-order Taylor bound;
+\item for $\xi\ge\Xi_n$, three integrations by parts with $\kappa_n'(0)<0$ and a rigorous bound for $\int|\kappa_n'''|$;
+\item tails from Step 2.
+\end{itemize}
+So $T_0\succeq-2\eta/(\lambda c_n)\succ -I$, and $k=(\kappa_n+\varepsilon)/c_n$ is positive definite.
+
+\emph{Step 4: a weighted Schur bound (computer-assisted).} For $a=1$ we compare $T_1$ with
+$P=D(k*\cdot)D+v\otimes v$, which is positive semidefinite for every real $d$ and $v$. Here
+$d(w')^2=T_1(s,s)\,c_n/\kappa_n(0)$. For $n\ge5$, $v$ is a piecewise-linear approximation of the top eigenfunction of
+$T_1-D(k*\cdot)D$. That operator has one dominant positive eigenvalue, coming from the nearly separable behaviour of
+the kernel as $b\to a$. Let $R=T_1-P$ and let $h$ be a piecewise-linear weight close to the Perron vector of $|R|$. We
+prove $\sup_s h(s)^{-1}\int|R(s,t)|h(t)\,dt<1$ by three bounds:
+\begin{itemize}
+\item first-order interval enclosures (interval automatic differentiation) on $4641\times6144$ boxes in
+$(\log w',u)\in[-60,40]\times[-40,40]$, plus the box $w'\in[0,e^{-60}]$;
+\item analytic tails for $|u|>40$;
+\item an analytic far field for $w'>e^{40}$.
+\end{itemize}
+By the weighted Schur test $\|R\|<1$, so $T_1\succeq P-\|R\|\succ-I$.
+\end{proof}
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrrrr}
+$n$ & $M_n$ & $\kappa_n'(0)$ & Fourier margin & $\Xi_n$ & weighted Schur bound \\\hline
+4 & $830$ & $-0.04287$ & $1.24\cdot10^{-2}$ & $5.5$ & $0.5172$\\
+5 & $6\,156$ & $-0.27929$ & $6.29\cdot10^{-3}$ & $9.5$ & $0.4627$\\
+6 & $56\,419$ & $-0.94296$ & $1.15\cdot10^{-2}$ & $12$ & $0.6411$\\
+7 & $468\,038$ & $-2.35569$ & $1.27\cdot10^{-2}$ & $31.5$ & $0.8843$\\
+\end{tabular}
+\caption{Certified constants for Theorem~\ref{thm:alldn3}. ``Fourier margin'' is the smallest value of
+$f-|f'|h-M_2h^2/2$ over the steps of the $\xi$-grid, where $f=\hat\kappa_n+\hat\varepsilon$. The last column is
+$\sup_s h^{-1}\!\int|R|h$, including the tail and far-field bounds.}\label{tab:alldn3}
+\end{table}
+
+The scripts are \texttt{research\_n3/partA\_n.py}, \texttt{partB\_n.py} and \texttt{partC\_n.py}. All floating-point steps are
+rigorous:
+\begin{itemize}
+\item interval arithmetic with outward rounding, and self-validated cube roots;
+\item every exponential in Arb;
+\item dyadic grids;
+\item Arb integrals of the analytic continuation for the Fourier values.
+\end{itemize}
+Part~B takes between half an hour and an hour on four cores for each $n$. In the float design the Perron eigenvalue of $|R|$ grows with $n$ (0.50, 0.40, 0.55, 0.70, 0.87
+for $n=4,\dots,8$, the last four with the rank-one term). For larger $n$ the comparison operator has to be improved.
 
 \section{Verification}\label{sec:verify}
 \begin{itemize}
@@ -564,6 +651,18 @@ differences of the intended quantities, with agreement to $10^{-30}$. The Schur-
 Lemma~\ref{lem:schur} was checked on random matrices of sizes $4$--$9$, including repeated eigenvalues. The Bernstein
 step for all five polynomials is re-checked in core Lean~4 by \texttt{native\_decide} (\texttt{lean/BMVCert33d4.lean}, 15\,s). The
 symbolic derivation of the polynomials is not.
+\item \emph{Every dimension, $(n,3)$ (Sections~\ref{sec:alld33} and~\ref{sec:alldn3}).} The scripts are in
+\texttt{research33all/} ($n=3$, Arb ball arithmetic) and \texttt{research\_n3/} ($4\le n\le7$).
+\begin{itemize}
+\item Part~A (Fourier positivity) and Part~B (weighted Schur bound) are rigorous: outward-rounded float64 intervals with
+automatic differentiation, Arb exponentials and Arb integrals.
+\item Part~C checks the exact facts: the positive coefficients of $Q_1$, and the vanishing of every coefficient of
+degree $<2n$ in the boundary series, in exact rationals. It also checks the constants $M_n$ and $c_{\min}$.
+\item The exact power series used for small $\beta$ was compared with $60$-digit evaluations of $\hat F_2$, with
+relative agreement $10^{-16}$.
+\item The pen-and-paper steps (the two integrations, the homogeneity reduction, the integrations by parts and the
+Cauchy estimates) are not formalized.
+\end{itemize}
 \end{itemize}
 Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs every Lean file.
 
@@ -571,7 +670,7 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 \begin{enumerate}
 \item The rank-one corner, and complex $B$ in general, for $(5,5)$ (Table~\ref{tab:55cover}).
 \item $E_{n,3}$ for all $n$ (an asymptotic argument for $n\ge22$), and $E_{n,4}$ for $n\ge9$.
-\item Conjecture~\ref{conj:kernel} for $n\ne3$: prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The case $n=3$ is Theorem~\ref{thm:alld33}; the same two-level decomposition should apply, with the square roots handled in cube-root variables. Also: a dimension-free certificate for walks of length $m\ge4$.
+\item Conjecture~\ref{conj:kernel} for $n>7$ (and for $n\le2$, where $E_{n,3}$ itself is known): prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The cases $3\le n\le 7$ are Theorems~\ref{thm:alld33} and~\ref{thm:alldn3}. In the float design the Perron eigenvalue of $|R|$ for the comparison operator $D(k*\cdot)D+v\otimes v$ grows with $n$ (0.87 at $n=8$), so larger $n$ need a better comparison operator, or an argument uniform in $n$. Also: a dimension-free certificate for walks of length $m\ge4$.
 \item The general lower bound, or either monotonicity statement of the Proposition above. Each implies Stahl's theorem.
 \end{enumerate}
 

@@ -1,10 +1,14 @@
 blocks (dim W0, dim W1): {(0, 0, 1): (4, 13), (0, 1, 0): (4, 27), (1, 0, 0): (11, 30), (1, 1, 1): (0, 8)} (1s)
 SDP built (1s); solving...
 Traceback (most recent call last):
+  File "bmv-refined-lower-bound/research55/strip.py", line 107, in <module>
     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "<venv>", line 687, in solve
     return solve_func(self, *args, **kwargs)
+  File "<venv>", line 1148, in _solve
     self.unpack_results(solution, solving_chain, inverse_data)
     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<venv>", line 1453, in unpack_results
     raise error.SolverError(
     ...<2 lines>...
             "information.")

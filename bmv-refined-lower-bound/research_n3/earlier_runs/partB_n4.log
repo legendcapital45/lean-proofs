@@ -1,0 +1,17 @@
+PART (B_4): ETA = 1/2, LAM = 30, weight floor 0.2, nodes -20.0:0.5:15.0
+(B1) 4641 s-boxes on [-inf, 40], 6144 u-boxes on [-40,40]
+(B1) max weighted row bound over s-boxes: 0.51776 (s-box [-1.2265625,-1.21875])   (715s)
+     s ~ -20: 0.0623
+     s ~ -5: 0.5120
+     s ~ -2: 0.5123
+     s ~ -1: 0.5152
+     s ~ +0: 0.5153
+     s ~ +1: 0.5119
+     s ~ +2: 0.5082
+     s ~ +5: 0.5051
+     s ~ +20: 0.0103
+Traceback (most recent call last):
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 192, in <module>
+    cn_lo = arb(float(M.cn.lo)); kap0_lo = arb(float(M.kap0.lo)); cn_hi = arb(float(M.cn.hi))
+                ~~~~~^^^^^^^^^
+TypeError: only 0-dimensional arrays can be converted to Python scalars

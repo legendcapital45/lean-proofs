@@ -1,3 +1,4 @@
+bmv-refined-lower-bound/research55/corner.py:71: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
   pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.SCS, max_iters=max_iters, eps_abs=scs_eps, eps_rel=scs_eps)
 corner chart box Y in [1/5,2/5] (y in [0.0400,0.1600]), t in [0,1]: SCS optimal_inaccurate, margin 1.1451e-04  (8304s)
   exact identity: True  (8309s)
