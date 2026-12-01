@@ -131,4 +131,5 @@ def run(Y0, D=10**6, box=None, scs_eps=1e-9, max_iters=60000):
 if __name__ == "__main__":
     # usage: corner.py Ya Yb ta tb [scs_eps]
     Ya, Yb, ta, tb = (Fr(x) for x in sys.argv[1:5]); e = float(sys.argv[5]) if len(sys.argv) > 5 else 1e-7
-    run(Yb, box=(Ya, Yb, ta, tb), scs_eps=e)
+    Dr = int(float(sys.argv[6])) if len(sys.argv) > 6 else 10**6          # rounding denominator for the Gram entries
+    run(Yb, D=Dr, box=(Ya, Yb, ta, tb), scs_eps=e)

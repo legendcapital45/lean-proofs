@@ -7,16 +7,42 @@ import sys, json, numpy as np
 from scipy.sparse.linalg import eigsh
 import schur_clean as SC
 
-def residual_matrix(n, eta, lam, h=0.02, smin=-45.0, smax=25.0):
+def matrices(n, eta, lam, h=0.02, smin=-45.0, smax=25.0):
+    """PHI (kernel of T_1), KV (k(s_i - s_j)) and d0 on the grid s (log w'), symmetrized"""
     S = SC.setup(n); s = np.arange(smin, smax + h / 2, h); N = len(s)
-    R = np.empty((N, N))
+    PHI = np.empty((N, N)); KV = np.empty((N, N))
     for i in range(N):
         u = s[i] - s; w = np.exp(s[i])
         with np.errstate(all="ignore"):
-            kv = (S["kappa"](u) + eta * np.exp(-lam * np.abs(u))) / S["cn"]
-            R[i] = S["Phi"](w, u) - S["d"](np.array([w]))[0] * S["d"](np.exp(s)) * kv
-    R = np.nan_to_num(R)
-    return s, (R + R.T) / 2
+            KV[i] = (S["kappa"](u) + eta * np.exp(-lam * np.abs(u))) / S["cn"]
+            PHI[i] = S["Phi"](w, u)
+    PHI = np.nan_to_num((PHI + PHI.T) / 2); KV = np.nan_to_num((KV + KV.T) / 2)
+    return s, PHI, KV, S["d"](np.exp(s))
+
+
+def residual_matrix(n, eta, lam, h=0.02, smin=-45.0, smax=25.0, mfun=None):
+    s, PHI, KV, d0 = matrices(n, eta, lam, h, smin, smax)
+    d = d0 * (mfun(s) if mfun is not None else 1.0)
+    return s, PHI - np.outer(d, d) * KV
+
+
+MC = np.arange(-4, 8.01, 1.5)           # centres of the Gaussian bumps of log m (optimisation only; m = 1 far left)
+
+
+def optimize_m(n, eta, lam):
+    """minimise the Perron eigenvalue of |R - top eigencomponent| over d = d0 exp(sum c_k G_k) (coarse grid)"""
+    from scipy.optimize import minimize
+    h = 0.05; s, PHI, KV, d0 = matrices(n, eta, lam, h=h, smin=-30.0, smax=20.0)
+    PHI = PHI * h; KV = KV * h
+    def g(c, x): return sum(ci * np.exp(-0.5 * ((x - sk) / 1.2) ** 2) for ci, sk in zip(c, MC))
+    def perron(c):
+        d = d0 * np.exp(g(c, s)); R = PHI - np.outer(d, d) * KV
+        ev, V = eigsh(R, k=1, which="LA"); Rp = R - ev[0] * np.outer(V[:, 0], V[:, 0])
+        return eigsh(np.abs(Rp), k=1, which="LA")[0][0]
+    c0 = np.zeros(len(MC)); p0 = perron(c0)
+    res = minimize(perron, c0, method="Nelder-Mead", options=dict(maxfev=600, xatol=1e-4, fatol=1e-5))
+    print(f"  multiplier optimisation (coarse grid): Perron {p0:.4f} -> {res.fun:.4f}", flush=True)
+    return lambda x: np.exp(g(res.x, x))
 
 def hfun(nodes, vals, floor, s):
     return np.maximum(floor, np.interp(s, nodes, vals, left=floor, right=floor))
@@ -30,8 +56,17 @@ if __name__ == "__main__":
         if a.startswith("--out="): OUT = a[6:]
     OUT = next((a[6:] for a in sys.argv[4:] if a.startswith("--out=")), f"weight_n{n}.json")
     h = 0.02
-    s, R = residual_matrix(n, eta, lam, h=h)
     out = dict(n=n, eta=eta, lam=lam, S0=S0, S1=S1, DS=DS, FLOOR=FLOOR)
+    mfun = None
+    if "--optd" in sys.argv:
+        mraw = optimize_m(n, eta, lam)
+        X0, DX = -15.0, 0.25
+        xn = X0 + DX * np.arange(int(30 / DX) + 1)
+        ym = np.round(mraw(xn) - 1.0, 6); ym[0] = 0.0; ym[-1] = 0.0
+        out["m"] = dict(x0=X0, dx=DX, ys=[float(y) for y in ym])
+        mfun = lambda x: 1.0 + np.interp(x, xn, ym, left=0.0, right=0.0)
+        print(f"  multiplier m = 1 + PLin on [{X0},{-X0}], range [{1 + ym.min():.4f}, {1 + ym.max():.4f}]", flush=True)
+    s, R = residual_matrix(n, eta, lam, h=h, mfun=mfun)
     print(f"n={n} eta={eta} lam={lam}: unweighted Schur sup of R = {np.abs(R).sum(1).max() * h:.4f}", flush=True)
     if rank1:
         ev, vec = eigsh(R * h, k=1, which="LA"); mu, e = ev[0], vec[:, 0]

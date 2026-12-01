@@ -26,7 +26,9 @@ from dualiv import Dual
 import rig
 
 N = int(sys.argv[1]) if __name__ == "__main__" else None
-SMIN, SMAX, U = -60, 40, 40
+SMIN, SMAX = -60, 40
+import os as _os
+U = int(_os.environ.get("BMV_U", 40))
 
 
 import os
@@ -38,6 +40,9 @@ GRID = os.environ.get("BMV_GRID", "standard")
 
 
 def u_nodes():
+    if GRID == "fine2":       # 1/1024 on [0,4], 1/256 on [4,20], 1/32 on [20,U]
+        return np.concatenate([np.arange(0, 4 * 1024 + 1) / 1024.0, 4 + np.arange(1, 16 * 256 + 1) / 256.0,
+                               20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
     if GRID == "fine":        # 1/1024 on [0,4], 1/256 on [4,8], 1/32 on [8,U]
         return np.concatenate([np.arange(0, 4 * 1024 + 1) / 1024.0, 4 + np.arange(1, 4 * 256 + 1) / 256.0,
                                8 + np.arange(1, (U - 8) * 32 + 1) / 32.0])
@@ -47,6 +52,10 @@ def u_nodes():
 
 
 def s_nodes():
+    if GRID == "fine2":       # 1/8 on [SMIN,-16], 1/128 on [-16,-6], 1/512 on [-6,10], 1/128 on [10,16], 1/8 on [16,SMAX]
+        return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
+                               -6 + np.arange(0, 16 * 512) / 512.0, 10 + np.arange(0, 6 * 128) / 128.0,
+                               16 + np.arange(0, (SMAX - 16) * 8 + 1) / 8.0])
     if GRID == "fine":        # 1/8 on [SMIN,-16], 1/128 on [-16,-6], 1/512 on [-6,6], 1/128 on [6,16], 1/8 on [16,SMAX]
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 12 * 512) / 512.0, 6 + np.arange(0, 10 * 128) / 128.0,
@@ -126,7 +135,7 @@ def dfun2(M, P, Wv):
     return (M.F2hat_b1(al) / ((Wv + 1) * M.rho1hat(al)) * (M.cn / M.kap0)).sqrt()
 
 
-def Rfun2(M, n, P, Wv, E, Eh, dw, k, sign, regime="P"):
+def Rfun2(M, n, P, Wv, E, Eh, dw, k, sign, regime="P", mt=None):
     """R on regular boxes in the monotone variables P = e^{-s}, T = e^{u-s} = E P (no interval dependency in alpha,
     beta):  u >= 0: alpha^3 = 1/(1+T), beta^3 = (1+P)/(1+T);  u <= 0: alpha^3 = 1/(1+P), beta^3 = (1+T)/(1+P);
     rho1 arguments (w/x)^{1/3} with w/(w+1) = 1/(1+P), w/(w+e^u) = 1/(1+T);  d(w e^{-u}): alpha_v^3 = 1/(1+T),
@@ -150,6 +159,8 @@ def Rfun2(M, n, P, Wv, E, Eh, dw, k, sign, regime="P"):
     Phi = F2 * Eh / (r1 * r2).sqrt()
     alv = cbrt(iT)
     dv = (M.F2hat_b1(alv) / ((1 + 1 / T) * M.rho1hat(alv)) * (M.cn / M.kap0)).sqrt()
+    if mt is not None:
+        dv = dv * mt                       # optional multiplier: d = d0 * m
     return Phi - dw * dv * k
 
 
@@ -175,7 +186,8 @@ _G = {}
 def _init(n):
     cfg = load_cfg(n); M = rig.rmodel(n)
     _G.update(n=n, M=M, cfg=cfg, sides=[Side(n, +1, cfg["ETA"], cfg["LAM"], M), Side(n, -1, cfg["ETA"], cfg["LAM"], M)],
-              W=Weight(cfg), V=(rig.PLin(cfg["v"]["x0"], cfg["v"]["dx"], cfg["v"]["ys"]) if "v" in cfg else None))
+              W=Weight(cfg), V=(rig.PLin(cfg["v"]["x0"], cfg["v"]["dx"], cfg["v"]["ys"]) if "v" in cfg else None),
+              MU=(rig.PLin(cfg["m"]["x0"], cfg["m"]["dx"], cfg["m"]["ys"]) if "m" in cfg else None))
 
 
 def sbox(args):
@@ -203,6 +215,10 @@ def sbox(args):
         Pd, Wd = Dual(Pb, (-Pb, z1)), Dual(wb, (wb, z1))
         Pm = rig.exp_iv([-sm])
         dwb = dfun2(M, Pd, Wd); dwm = dfun2(M, Pm, wm)
+        MU = _G["MU"]
+        if MU is not None:                 # d(w) = d0(w) m(s)
+            mv, msl = MU.box(np.array([s0]), np.array([s1]))
+            dwb = dwb * Dual(mv + 1, (msl, z1)); dwm = dwm * (MU.point(np.array([sm])) + 1)
     total = 0.0; worst_u = None
     for sd in _G["sides"]:
         if s0 is None:
@@ -210,8 +226,12 @@ def sbox(args):
             Rm = Rfun(M, n, sd, wm, w3m, dwm, sd.Em, sd.Eim, sd.Ehm, sd.E3im, sd.km, sd.sign)
         else:
             reg = "P" if s0 >= 0 else "w"
-            Rb = Rfun2(M, n, Pd, Wd, sd.E, sd.Eh, dwb, sd.k, sd.sign, reg)
-            Rm = Rfun2(M, n, Pm, wm, sd.Em, sd.Ehm, dwm, sd.km, sd.sign, reg)
+            mtb = mtm = None
+            if _G["MU"] is not None:       # d(w e^{-u}) = d0 m(s - u)
+                tv, tsl = _G["MU"].box(s0 - sd.u1, s1 - sd.u0)
+                mtb = Dual(tv + 1, (tsl, -tsl)); mtm = _G["MU"].point(sm - sd.um) + 1
+            Rb = Rfun2(M, n, Pd, Wd, sd.E, sd.Eh, dwb, sd.k, sd.sign, reg, mtb)
+            Rm = Rfun2(M, n, Pm, wm, sd.Em, sd.Ehm, dwm, sd.km, sd.sign, reg, mtm)
         V = _G["V"]
         if V is not None and s0 is not None:        # rank-one comparison term v(s) v(s-u)  (v = 0 for s <= -20)
             vv, vsl = V.box(np.array([s0]), np.array([s1]))
@@ -220,6 +240,9 @@ def sbox(args):
             Rm = Rm - V.point(np.array([sm])) * V.point(sm - sd.um)
         enc = Rm + Rb.g[0] * IV(-ds / 2 * np.ones(sd.K), ds / 2 * np.ones(sd.K)) + Rb.g[1] * IV(-sd.du / 2, sd.du / 2)
         sup = enc.absmax()
+        if _G.get("diag"):
+            _G.setdefault("diag_out", []).append(dict(sign=sd.sign, um=sd.um.copy(), du=sd.du.copy(), mid=Rm.absmax(),
+                                                      gs=Rb.g[0].absmax() * ds / 2, gu=Rb.g[1].absmax() * sd.du / 2))
         if not np.all(np.isfinite(sup)):
             return (s0, s1, float("inf"), float(dwb.v.hi[0]))
         lo = np.where(np.isfinite(sa), sa - sd.u1, -np.inf) if s0 is not None else np.full(sd.K, -1e9)
@@ -234,7 +257,7 @@ if __name__ == "__main__":
     t0 = time.time(); n = N; procs = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     cfg = load_cfg(n)
     print(f"PART (B_{n}): ETA = {cfg['ETA']}, LAM = {cfg['LAM']}, weight floor {cfg['FLOOR']}, nodes {cfg['S0']}:{cfg['DS']}:{cfg['S1']}, "
-          f"rank-one term: {'yes' if 'v' in cfg else 'no'}, grid {GRID}" + ("" if GRID == "fine" else f" (u-box 1/{UF}, s-box 1/{SF})"), flush=True)
+          f"rank-one term: {'yes' if 'v' in cfg else 'no'}, multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})"), flush=True)
     sn = s_nodes(); boxes = [(None, None)] + list(zip(sn[:-1], sn[1:]))
     print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}], {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]", flush=True)
     if len(sys.argv) > 3 and sys.argv[3] == "final":

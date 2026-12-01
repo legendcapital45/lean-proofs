@@ -12,9 +12,22 @@ def ucut(n):
     return 40.0 if n <= 4 else min(40.0, 2 * 18.0 / (n - 4))
 
 
-def setup(n):
+def setup(n, use_series=True):
     m = CE.model(n); UC = ucut(n)
-    F2h = lambda al, be: CE.F2hat_fl(m, al, be)
+    if use_series and n >= 5:
+        import series_n
+        SS = series_n.Series(n, N1=2 * n + 64, beta0=series_n.Fr(7, 20), r0=series_n.Fr(3, 5))
+        UC = 40.0
+        def F2h(al, be):
+            al = np.asarray(al, float); be = np.asarray(be, float)
+            out = np.asarray(CE.F2hat_fl(m, al, be), float) * np.ones(np.broadcast(al, be).shape)
+            small = be <= 0.35
+            if np.any(small):
+                ab = np.broadcast_to(al, out.shape)[small]; bb = np.broadcast_to(be, out.shape)[small]
+                out[small] = SS.poly_float(ab, bb)
+            return out
+    else:
+        F2h = lambda al, be: CE.F2hat_fl(m, al, be)
     rh = lambda t: m["rho"].fl(t)
     cn = float(rh(np.array([0.0]))[0])
     def F2(a, b, c):                       # a <= b <= c

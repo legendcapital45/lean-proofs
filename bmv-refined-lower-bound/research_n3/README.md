@@ -226,6 +226,27 @@ The same three parts, with three additions that the larger n require:
    produced spurious negative enclosures. β³ is computed from P for s ≥ 0 and from w = e^s for s ≤ 0, so that no
    derivative is a difference of huge terms.
 
+4. **Optimized multiplier for d** (`weight_design.py --optd`, n ≥ 8). Any real multiplier d keeps D(k∗)D PSD,
+   so d need not match the diagonal.
+   - We take d = d₀·m, with m = 1 + PLin on dyadic nodes of [−15, 15]; m = 1 outside, so the tail and far-field
+     bounds are unchanged.
+   - In the float design, m is a Gaussian-bump profile (centres −4, −2.5, …, 8), optimized by Nelder–Mead to
+     minimize the Perron eigenvalue of |R′|. It mostly lowers d by 15–30% around w′ ≈ 1.
+   - Float Perron of |R′|:
+
+     | n | without m | with m |
+     |---|---|---|
+     | 8 | 0.871 | 0.523 |
+     | 9 | 1.045 | 0.676 |
+     | 10 | 1.235 | 0.880 |
+
+     This makes n = 9, 10 plausible.
+   - Restricting the bumps to s ≥ −4 matters. Bumps further left perturb the convolution-like region w′ → 0, where
+     d₀ is already right, and create residual rows that the Perron weight barely sees.
+   - The rigorous runs then need finer boxes wherever the weight ratio h(s−u)/h(s) is large:
+     `BMV_GRID=fine2` uses u-boxes of 1/1024 for |u| ≤ 4 and 1/256 on [4, 20], and s-boxes of 1/512 on
+     [−6, 10]. Otherwise first-order box terms, multiplied by weight ratios up to about 10, dominate.
+
 **Status** (2026-11-30, night).
 
 | n | Part C (M) | Part A (min margin) | Part B: sup B_h | verdict |
@@ -234,7 +255,9 @@ The same three parts, with three additions that the larger n require:
 | 5 | ✓ (6156) | ✓ (6.29·10⁻³) | ✓ **0.4627** (with v⊗v) | **E_{5,3} proved in every dimension** |
 | 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6411** (with v⊗v) | **E_{6,3} proved in every dimension** |
 | 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
-| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | running on the fine grid; float design 0.899 | in progress |
+| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | running (multiplier m, grid fine2; float design 0.532) | in progress |
+| 9 | ✓ (22918824) | not run yet (XI large) | float design 0.689 (with m); rigorous rows on the standard grid are too loose | open |
+| 10 | ✓ (142158305) | – | float Perron 0.88 (with m) | open |
 
 Provenance of the logs:
 - All Part A and Part C logs, and the Part B logs for n = 4 and n = 7, come from the final scripts in this folder.

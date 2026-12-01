@@ -84,6 +84,7 @@ class Series:
         self.P = {N: [IV.const(q) for q in cs] for N, cs in PN.items()}
         self.P0 = {N: cs[0] for N, cs in self.P.items()}            # alpha = 0
         self.Mr, self.rows, self.rows0 = remainder_tables(n, self.N1, self.r0)
+        self.Pf = {N: np.array([float(q) for q in cs]) for N, cs in PN.items()}     # float copies (design only)
         # tail beyond Nmax: consecutive terms have ratio <= q = (beta0/r0)(1+1/Nmax)^5 (and (N+3n)^2 factors), so the
         # tail is <= last * q/(1-q); TAILF bounds 1 + q/(1-q)
         Nmax = self.rows[-1][0]
@@ -103,6 +104,15 @@ class Series:
                 for c in reversed(cs[:-1]):
                     coef = r * coef + c
             out = coef if out is None else out * be + coef
+        return out * be ** (Ns[0] - 6)
+
+    def poly_float(self, al, be):
+        """float64 evaluation (non-rigorous; design tools only)"""
+        al = np.asarray(al, float); be = np.asarray(be, float)
+        r = np.where(be > 0, al / np.where(be > 0, be, 1.0), 0.0)
+        Ns = sorted(self.Pf); out = 0.0
+        for N in reversed(range(Ns[0], Ns[-1] + 1)):
+            out = out * be + np.polyval(self.Pf[N][::-1], r)
         return out * be ** (Ns[0] - 6)
 
     def rem(self, bhi):
