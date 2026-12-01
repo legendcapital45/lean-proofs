@@ -256,7 +256,7 @@ The same three parts, with three additions that the larger n require:
 | 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6331** (with v⊗v) | **E_{6,3} proved in every dimension** |
 | 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
 | 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
-| 9 | ✓ (22918824) | running with UA = 36 (XI = 84) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | Part A pending |
+| 9 | ✓ (22918824) | ✓ (3.40·10⁻³, XI = 84, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
 | 10 | ✓ (142158305) | – | float Perron 0.88 (with m) | open |
 
 Provenance of the logs:

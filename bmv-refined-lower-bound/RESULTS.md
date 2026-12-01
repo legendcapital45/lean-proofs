@@ -196,18 +196,18 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   family.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
-  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 8.
-  - n = 9 and 10 look reachable with the optimized multiplier (float Perron 0.68, 0.88).
+  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 9.
+  - n = 10 may be reachable with the optimized multiplier (float Perron 0.88).
   - All n need an argument uniform in n.
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
 
-## 2e. New result: (n,3) in EVERY dimension for n = 4, 5, 6, 7, 8 (2026-11-30/12-01)
+## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 9 (2026-11-30/12-01)
 
-**Theorem.** Let n ∈ {4, 5, 6, 7, 8}. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
+**Theorem.** Let 4 ≤ n ≤ 9. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
 and L_{3,n} hold in every dimension.
-- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 8.
+- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 9.
 - In dimension d ≥ 4 none of these cases was known before this work.
 
 The proof is computer-assisted. Details are in [research_n3/README.md](research_n3/README.md). It extends the method
@@ -235,6 +235,7 @@ of §2d:
 | 6 | 56 419 | −0.94296 | 1.15·10⁻² | 0.6331 |
 | 7 | 468 038 | −2.35569 | 1.27·10⁻² | 0.8843 |
 | 8 | 3 436 612 | −4.92714 | 5.49·10⁻³ | 0.6184 (optimized multiplier d = d₀·m, refined grid) |
+| 9 | 22 918 824 | −9.15480 | 3.40·10⁻³ | 0.7280 (multiplier, refined grid, \|u\| ≤ 50) |
 
 Every floating-point step is rigorous:
 - outward-rounded intervals;
