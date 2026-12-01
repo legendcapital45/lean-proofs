@@ -238,8 +238,13 @@ complete real case of (5,5). The complex case then needs:
   - Y ∈ [0, 1/40]: margin 8.4·10⁻⁸, below the 10⁻⁶ threshold, so no exact certificate was attempted
     (`corner_box_E.log`);
   - Y ∈ [1/40, 1/20], i.e. y ∈ [0.000625, 0.0025]: SCS margin 2.7·10⁻⁶ and the exact identity holds, but after
-    rounding to denominator 10⁶ the Bernstein Gram matrices are **not** PSD (`corner_box_F.log`). Rounding at this
-    scale is too coarse for such a small margin; a retry with finer rounding is planned.
+    rounding to denominator 10⁶ the Bernstein Gram matrices are **not** PSD (`corner_box_F.log`). A retry with
+    SCS tolerance 10⁻⁹ and rounding denominator 10⁸ (`corner_box_F2.log`) gives margin 1.8·10⁻⁶ and the exact
+    identity holds, but the Gram matrices are again not PSD.
+    - So the obstacle is not the rounding. The exact projection onto the identity moves the Gram matrices by more
+      than the margin, because the first-order SCS solution is only accurate to about the margin itself.
+    - A high-accuracy interior-point solve might certify this band.
+    - The limit y → 0 needs a different argument anyway, since the margins decay roughly like y.
 
   ⇒ **Real E_{5,5} ≥ 0 now holds for every A = diag(x,y,z) with y ≥ 0.0025·x.**
 - **Margin trend.** Margins on these bands fall by about 4× per halving of Y (about Y²). In this chart the

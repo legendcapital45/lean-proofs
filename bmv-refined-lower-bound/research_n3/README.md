@@ -155,7 +155,7 @@ dimension.
      cancellation: ((1+x+⋯+xⁿ)² agrees with Σ_{k≤n}(k+1)x^k up to xⁿ, and X^{2n} is the first correction). For
      β ∈ [¼,1] the bound comes from interval boxes.
 
-**Results** (n = 4; logs `partA_n4.log`, `partB_n4_final.log`, `partB_n4_B1run.log`, `partC_n4.log`):
+**Results** (n = 4; logs `partA_n4.log`, `partB_n4.log`, `partC_n4.log`; the first run is in `earlier_runs/`):
 
 | part | statement | certified value |
 |---|---|---|
@@ -164,12 +164,12 @@ dimension.
 | A | κ′(0) | −0.042869 |
 | A | ∫\|κ‴\| | ≤ 2.3102 |
 | A | XI | 5.5 |
-| A | min over the ξ-grid of f − \|f′\|h − M₂h²/2 | 1.13·10⁻² > 0 |
+| A | min over the ξ-steps of f − \|f′\|h − M₂h²/2 | 1.24·10⁻² > 0 |
 | A | T₀ ⪰ | −0.0547 |
-| B | max over 4641 s-boxes | 0.51776 |
+| B | max over 4641 s-boxes | 0.51713 |
 | B | tails | ≤ 4.9·10⁻⁵ |
 | B | far field | ≤ 3.8·10⁻⁵ |
-| B | **sup B_h** | **≤ 0.51781 < 1** |
+| B | **sup B_h** | **≤ 0.51718 < 1** |
 
 **Trust model.**
 - **Numerical primitives.**
@@ -247,24 +247,23 @@ The same three parts, with three additions that the larger n require:
      `BMV_GRID=fine2` uses u-boxes of 1/1024 for |u| ≤ 4 and 1/256 on [4, 20], and s-boxes of 1/512 on
      [−6, 10]. Otherwise first-order box terms, multiplied by weight ratios up to about 10, dominate.
 
-**Status** (2026-11-30, night).
+**Status** (2026-12-01).
 
 | n | Part C (M) | Part A (min margin) | Part B: sup B_h | verdict |
 |---|---|---|---|---|
 | 4 | ✓ (830) | ✓ (1.24·10⁻²) | ✓ **0.5172** | **E_{4,3} proved in every dimension** |
-| 5 | ✓ (6156) | ✓ (6.29·10⁻³) | ✓ **0.4627** (with v⊗v) | **E_{5,3} proved in every dimension** |
-| 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6411** (with v⊗v) | **E_{6,3} proved in every dimension** |
+| 5 | ✓ (6156) | ✓ (6.29·10⁻³) | ✓ **0.4604** (with v⊗v) | **E_{5,3} proved in every dimension** |
+| 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6331** (with v⊗v) | **E_{6,3} proved in every dimension** |
 | 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
-| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | running (multiplier m, grid fine2; float design 0.532) | in progress |
+| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | not run yet (XI large) | float design 0.689 (with m); rigorous rows on the standard grid are too loose | open |
 | 10 | ✓ (142158305) | – | float Perron 0.88 (with m) | open |
 
 Provenance of the logs:
-- All Part A and Part C logs, and the Part B logs for n = 4 and n = 7, come from the final scripts in this folder.
-- The Part B certificates for n = 5 and n = 6 (`earlier_runs/partB_n5.log`, `earlier_runs/partB_n6.log`) were
-  produced by the previous version of `rig.F2hat_auto`. That version used the short series only. The final
-  version also uses the long series for 1/8 < β ≤ 7/20, which only tightens the enclosures. Reruns with the final
-  scripts are queued after n = 8.
+- Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
+- The Part B certificates for n = 5 and n = 6 were first produced by the previous version of
+  `rig.F2hat_auto`, which used the short series only (`earlier_runs/`; bounds 0.4627 and 0.6411). The final
+  version reproduces them with slightly better bounds.
 - The first n = 7 run of Part B failed with bound 1.94 (`earlier_runs/partB_n7_failed_shortseries.log`). In the
   band 1/8 < β ≤ 0.35 the clean forms lose too much to cancellation, amplified by e^{3u/2}/w′². The long series
   (radius 3/5, 2n+64 degrees) fixes this.

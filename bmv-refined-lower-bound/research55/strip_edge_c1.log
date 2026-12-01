@@ -4,3 +4,7 @@ bmv-refined-lower-bound/research55/strip_edge.py:63: UserWarning: Solution may b
 edge strip S in [31/32,1], V in [0,1/4]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (69406s)
   edge 1, box t in [0,1] (h=1/32), V in [1/4,1/2]: SCS optimal_inaccurate, margin 4.5891e-03 (5893s)
 edge strip S in [31/32,1], V in [1/4,1/2]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (6040s)
+  edge 1, box t in [0,1] (h=1/32), V in [1/2,3/4]: SCS optimal_inaccurate, margin 1.2940e-03 (9151s)
+edge strip S in [31/32,1], V in [1/2,3/4]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (9330s)
+  edge 1, box t in [0,1] (h=1/32), V in [3/4,7/8]: SCS optimal_inaccurate, margin 5.8945e-04 (6454s)
+edge strip S in [31/32,1], V in [3/4,7/8]: identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (6577s)
