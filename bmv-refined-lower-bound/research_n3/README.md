@@ -256,7 +256,7 @@ The same three parts, with three additions that the larger n require:
 | 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6331** (with v⊗v) | **E_{6,3} proved in every dimension** |
 | 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
 | 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
-| 9 | ✓ (22918824) | not run yet (XI large) | float design 0.689 (with m); rigorous rows on the standard grid are too loose | open |
+| 9 | ✓ (22918824) | running with UA = 36 (XI = 84) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | Part A pending |
 | 10 | ✓ (142158305) | – | float Perron 0.88 (with m) | open |
 
 Provenance of the logs:
@@ -270,6 +270,19 @@ Provenance of the logs:
 - n = 8 uses `BMV_GRID=fine`: u-boxes of width 1/1024 for |u| ≤ 4, and s-boxes of width 1/512 for |s| ≤ 6. At
   n = 7 the first-order box terms added 0.115 to the float value; the fine grid cuts this by about 4×.
 - Part A uses adaptive ξ-steps (|f′|h + M₂h²/2 ≤ f/2). Its cells use both series.
+- **Precision bug found and fixed (2026-12-01).** `rig.exp_iv` set Arb's global precision to 96 bits and did not
+  restore it, so Part A's Fourier integrals ran at 96 bits instead of the intended 90 + 0.72(n−4)·UA bits.
+  - The n ≤ 8 results were still valid, since Arb's error bounds are rigorous at any precision
+    (`earlier_runs/partA_n*_prec96.log`).
+  - `exp_iv` and `cleaneval._arb_iv` now restore the caller's precision, and Part A pins its precision before the
+    grid. Part A was rerun for every n at the intended precision; n = 4..8 reproduce the same margins.
+  - Part B was unaffected: it uses Arb only inside `exp_iv` and sets its own precision for the constants.
+- **The n = 9 Part A failure at ξ ≈ 40.2 was not a precision problem.** The run stopped with f ∈ [±0.0464], an
+  inconclusive ball rather than a counterexample. The cause is the tail term: Part A integrates κ on [0, UA] and
+  bounds the rest by M e^{−n·UA/6}.
+  - With the default UA = 14 (n = 9) and M ≈ 2.3·10⁷, the tail terms are 0.0232 for f and 0.340 for f′, larger
+    than f ≈ 0.012 there (`earlier_runs/partA_n9_UA14_tailtoolarge.log`).
+  - With `--ua=36` (precision 219 bits) they are about 10⁻¹⁶.
 
 The negative part of R′ grows with n (λ_min(R′) = −0.43, −0.54, −0.66 for n = 6, 7, 8). So for n ≥ 9 the
 D(k∗)D + v⊗v comparison has to be improved, for instance by optimizing d and v jointly.

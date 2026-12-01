@@ -107,15 +107,18 @@ def kappa_iv(M, n, U0, U1, K=0):
 
 if __name__ == "__main__":
     n = int(sys.argv[1]); t0 = time.time()
-    if len(sys.argv) > 2: HX = Fr(sys.argv[2])
+    if len(sys.argv) > 2 and not sys.argv[2].startswith("--"): HX = Fr(sys.argv[2])
     if n >= 6: UA = min(60, 72 // (n - 4))        # Arb integration range: the factor e^{(n-4)u/2} costs precision
+    for a_ in sys.argv[2:]:
+        if a_.startswith("--ua="): UA = int(a_[5:])   # override, e.g. when M e^{-n UA/6} would be too large
     cfg = json.load(open(f"weight_n{n}.json")); consts = json.load(open(f"consts_n{n}.json"))
     ETA, LAM = Fr(cfg["eta"]).limit_denominator(1000), Fr(cfg["lam"]).limit_denominator(1000)
-    flint.ctx.prec = 90 + int((n - 4) * UA / 2 / 0.693)
+    PREC = 90 + int((n - 4) * UA / 2 / 0.693)
+    flint.ctx.prec = PREC
     eta, lam = arb(ETA.numerator) / ETA.denominator, arb(LAM.numerator) / LAM.denominator
     Mb = arb(Fr(consts["M"]).numerator) / Fr(consts["M"]).denominator
     M = rig.rmodel(n)
-    print(f"PART (A_{n}): ETA = {ETA}, LAM = {LAM}, M = {consts['M']}", flush=True)
+    print(f"PART (A_{n}): ETA = {ETA}, LAM = {LAM}, M = {consts['M']}, Arb precision {PREC} bits, UA = {UA}", flush=True)
     # kappa'(0+) (thin Jet at u = 0)
     c0 = kappa_iv(M, n, np.array([0.0]), np.array([0.0]), K=1)
     kp0 = c0[1]
@@ -174,6 +177,7 @@ if __name__ == "__main__":
     K = KappaArb(n)
     tail0 = 2 * Mb * (arb(6) / n) * (-(arb(n) * UA) / 6).exp()
     tail1 = 2 * tail_moment(1, UA)
+    flint.ctx.prec = PREC                          # (re)set the working precision for the Arb integrals
     # adaptive steps: from xi_j go to xi_j + h_j with |f'(xi_j)| h_j + M2 h_j^2/2 <= f(xi_j)/2 (h_j <= HX, dyadic),
     # so that f >= f(xi_j)/2 > 0 on [xi_j, xi_j + h_j]
     HXf = float(HX); xiq = Fr(0); npts = 0

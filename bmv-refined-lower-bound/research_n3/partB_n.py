@@ -26,9 +26,10 @@ from dualiv import Dual
 import rig
 
 N = int(sys.argv[1]) if __name__ == "__main__" else None
-SMIN, SMAX = -60, 40
 import os as _os
-U = int(_os.environ.get("BMV_U", 40))
+SMIN = -60
+SMAX = int(_os.environ.get("BMV_SMAX", 40))   # rows with w' > e^SMAX are handled by the far-field bound (B3)
+U = int(_os.environ.get("BMV_U", 40))         # |u| > U is handled by the tail bound (B2)
 
 
 import os

@@ -32,11 +32,15 @@ def _arb_lohi(a):
 
 def exp_iv(xs, c=1):
     """IV enclosure of exp(c*x) for exact float nodes xs (Arb, 96 bits); c an exact rational (Fraction/int/str)"""
+    old = flint.ctx.prec
     flint.ctx.prec = 96
-    from fractions import Fraction
-    c = Fraction(c)
-    ca = arb(c.numerator) / arb(c.denominator)
-    return arb_iv([(ca * arb(float(x))).exp() for x in np.asarray(xs, float)])
+    try:
+        from fractions import Fraction
+        c = Fraction(c)
+        ca = arb(c.numerator) / arb(c.denominator)
+        return arb_iv([(ca * arb(float(x))).exp() for x in np.asarray(xs, float)])
+    finally:
+        flint.ctx.prec = old                 # never leak the working precision to the caller
 
 
 def horner(cs, x):

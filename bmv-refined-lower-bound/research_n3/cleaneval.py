@@ -26,8 +26,12 @@ def _arb_iv(c):
     if c.is_Rational:
         return IV.const(c)
     f = sp.lambdify((), c, **TN.LAMB)
+    old = flint.ctx.prec
     flint.ctx.prec = 200
-    v = f()
+    try:
+        v = f()
+    finally:
+        flint.ctx.prec = old
     lo, hi = v.lower(), v.upper()
     lo = float(lo.mid()) if hasattr(lo, "mid") else float(lo)
     hi = float(hi.mid()) if hasattr(hi, "mid") else float(hi)
