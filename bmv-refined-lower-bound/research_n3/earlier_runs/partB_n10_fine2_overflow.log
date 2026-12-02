@@ -1,0 +1,25 @@
+PART (B_10): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one term: yes, multiplier m: yes, grid fine2
+(B1) 10865 s-boxes on [-inf, 50], 18304 u-boxes on [-50,50]
+bmv-refined-lower-bound/research_n3/ivec.py:55: RuntimeWarning: overflow encountered in multiply
+  p = np.stack([self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi])
+bmv-refined-lower-bound/research_n3/ivec.py:36: RuntimeWarning: overflow encountered in add
+  return IV(_dn(self.lo + o.lo), _up(self.hi + o.hi))
+bmv-refined-lower-bound/research_n3/ivec.py:65: RuntimeWarning: invalid value encountered in divide
+  p = np.stack([self.lo / o.lo, self.lo / o.hi, self.hi / o.lo, self.hi / o.hi])
+bmv-refined-lower-bound/research_n3/ivec.py:36: RuntimeWarning: overflow encountered in add
+  return IV(_dn(self.lo + o.lo), _up(self.hi + o.hi))
+bmv-refined-lower-bound/research_n3/ivec.py:55: RuntimeWarning: overflow encountered in multiply
+  p = np.stack([self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi])
+(B1) max weighted row bound over s-boxes: inf (s-box [49.625,49.75])   (10226s)
+     s ~ -20: 0.1211
+     s ~ -5: 1.1430
+     s ~ -2: 0.8836
+     s ~ -1: 0.8935
+     s ~ +0: 0.9682
+     s ~ +1: 1.0623
+     s ~ +2: 1.0882
+     s ~ +5: 1.0661
+     s ~ +20: 0.5153
+(B2) tails |u|>50: <= [0.010946549383050684037166 +/- 3.93e-25]   (M = 142158305, c_min = 3687646213601/786399000000, Dmax^2 <= [1.0008867805001527348402 +/- 4.39e-23], int k <= [27.803761318727622211905 +/- 4.42e-22])
+(B3) w' >= e^50: B_h <= [0.0062306570739781297778520 +/- 4.38e-26]
+RESULT (n=10): sup_s B_h(s) <= inf >= 1  => FAILED (10246s)

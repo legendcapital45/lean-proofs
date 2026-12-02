@@ -41,7 +41,10 @@ GRID = os.environ.get("BMV_GRID", "standard")
 
 
 def u_nodes():
-    if GRID == "fine2":       # 1/1024 on [0,4], 1/256 on [4,20], 1/32 on [20,U]
+    if GRID == "fine4":       # 1/2048 on [0,4], 1/256 on [4,20], 1/32 on [20,U]
+        return np.concatenate([np.arange(0, 4 * 2048 + 1) / 2048.0, 4 + np.arange(1, 16 * 256 + 1) / 256.0,
+                               20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
+    if GRID in ("fine2", "fine3"):   # 1/1024 on [0,4], 1/256 on [4,20], 1/32 on [20,U]
         return np.concatenate([np.arange(0, 4 * 1024 + 1) / 1024.0, 4 + np.arange(1, 16 * 256 + 1) / 256.0,
                                20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
     if GRID == "fine":        # 1/1024 on [0,4], 1/256 on [4,8], 1/32 on [8,U]
@@ -53,6 +56,14 @@ def u_nodes():
 
 
 def s_nodes():
+    if GRID == "fine4":       # as fine3, with 1/1024 on [-6,10]
+        return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
+                               -6 + np.arange(0, 16 * 1024) / 1024.0, 10 + np.arange(0, 14 * 128) / 128.0,
+                               24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])
+    if GRID == "fine3":       # as fine2, but 1/128 on [10,24] (n >= 10: coarse boxes there inflate the s-term)
+        return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
+                               -6 + np.arange(0, 16 * 512) / 512.0, 10 + np.arange(0, 14 * 128) / 128.0,
+                               24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])
     if GRID == "fine2":       # 1/8 on [SMIN,-16], 1/128 on [-16,-6], 1/512 on [-6,10], 1/128 on [10,16], 1/8 on [16,SMAX]
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 16 * 512) / 512.0, 10 + np.arange(0, 6 * 128) / 128.0,
@@ -157,7 +168,9 @@ def Rfun2(M, n, P, Wv, E, Eh, dw, k, sign, regime="P", mt=None):
     r1 = M.rho1hat(cbrt(iP)); r2 = M.rho1hat(cbrt(iT))
     if n != 3:
         r1 = r1 * x1 ** (n - 3); r2 = r2 * x2 ** (n - 3)
-    Phi = F2 * Eh / (r1 * r2).sqrt()
+    # n >= 10: sqrt(r1) sqrt(r2) avoids float64 overflow of r1 r2 at the largest scales (w', e^u ~ e^50);
+    # n <= 9 keeps the original form so that the published logs reproduce exactly
+    Phi = F2 * Eh / ((r1 * r2).sqrt() if n <= 9 else r1.sqrt() * r2.sqrt())
     alv = cbrt(iT)
     dv = (M.F2hat_b1(alv) / ((1 + 1 / T) * M.rho1hat(alv)) * (M.cn / M.kap0)).sqrt()
     if mt is not None:

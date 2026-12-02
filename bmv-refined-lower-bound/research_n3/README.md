@@ -257,7 +257,7 @@ The same three parts, with three additions that the larger n require:
 | 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
 | 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | ✓ (3.40·10⁻³, XI = 84, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
-| 10 | ✓ (142158305) | – | float Perron 0.88 (with m) | open |
+| 10 | ✓ (142158305) | running (UA = 30, XI = 311; f ≈ 8·10⁻⁴ near ξ = 270) | first run (fine2) failed (see below); rerun on fine4 | in progress |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -270,6 +270,15 @@ Provenance of the logs:
 - n = 8 uses `BMV_GRID=fine`: u-boxes of width 1/1024 for |u| ≤ 4, and s-boxes of width 1/512 for |s| ≤ 6. At
   n = 7 the first-order box terms added 0.115 to the float value; the fine grid cuts this by about 4×.
 - Part A uses adaptive ξ-steps (|f′|h + M₂h²/2 ≤ f/2). Its cells use both series.
+- **n = 10 (in progress).**
+  - The first Part B run on `fine2` failed (`earlier_runs/partB_n10_fine2_overflow.log`), for two reasons:
+    - three boxes at s ≥ 49.6 overflowed float64 in ρ₁ρ₁. For n ≥ 10 the code now uses √ρ₁·√ρ₂; n ≤ 9 keeps
+      the original form, so its logs reproduce exactly;
+    - the row at s ≈ 16 reached 1.84 on 1/8-wide s-boxes. On 1/128-wide boxes the same row is 0.011.
+  - Grid `fine3` adds fine s-boxes on [10, 24]. With it the core rows reach 0.93–0.97, against a float design of
+    0.878, which is too tight.
+  - The current run uses `fine4`: s-boxes of 1/1024 on [−6, 10] and u-boxes of 1/2048 on [0, 4], with 20017 ×
+    26496 boxes.
 - **Precision bug found and fixed (2026-12-01).** `rig.exp_iv` set Arb's global precision to 96 bits and did not
   restore it, so Part A's Fourier integrals ran at 96 bits instead of the intended 90 + 0.72(n−4)·UA bits.
   - The n ≤ 8 results were still valid, since Arb's error bounds are rigorous at any precision
