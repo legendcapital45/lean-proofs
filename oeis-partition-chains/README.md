@@ -15,6 +15,7 @@ the lattice of set partitions.
 | [lean-toolchain](lean-toolchain) | Pins Lean 4.36.0. |
 | [verify/](verify/) | Independent numerical checks against the OEIS b-files, plus a brute-force enumeration of the partition lattice. |
 | [OEIS_SUBMISSION_GUIDE.md](OEIS_SUBMISSION_GUIDE.md) | Notes on submitting the result to OEIS under its AI policy. |
+| [lefttosolve/](lefttosolve/) | Lean 4 + Mathlib port of the A331957 proof to the definitions used by lefttosolve.com, submitted there as a shorter proof (2932 counted characters against 9975). |
 
 ## Check it yourself
 
