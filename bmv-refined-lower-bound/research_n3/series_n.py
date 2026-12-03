@@ -52,10 +52,31 @@ def coefficients(n, N1):
 
 
 @functools.lru_cache(None)
+def admissible(n, r0):
+    """True if s(X) = sqrt(Delta_n(1,X^3,X^3)) is analytic on |X| <= r0, i.e. g(X) = sum_{k<=n} (k+1) X^{3k} - C X^{2n}
+    has no zero there (the disc is simply connected, so a branch with s(0) > 0 exists; |s|^2 = |g|/C is all the
+    Cauchy bound M_r uses).  Either the original sufficient condition 1 - sum_{k>=1} (k+1) r0^{3k} - C r0^{2n} > 0
+    (then Re g > 0), or certified isolation of all complex roots of the integer polynomial g (FLINT/Arb
+    fmpz_poly.complex_roots) with every |root| > r0."""
+    C = math.comb(n + 2, 2)
+    r = Fr(r0)
+    if 1 - sum((k + 1) * r ** (3 * k) for k in range(1, n + 1)) - C * r ** (2 * n) > 0:
+        return True
+    import flint
+    g = [0] * (3 * n + 1)
+    for k in range(n + 1): g[3 * k] += k + 1
+    g[2 * n] -= C
+    roots = flint.fmpz_poly(g).complex_roots()
+    assert sum(m for _, m in roots) == 3 * n
+    rr = flint.arb(r.numerator) / r.denominator
+    return all(abs(z) > rr for z, _ in roots)        # arb comparison: True only if certainly greater
+
+
+@functools.lru_cache(None)
 def remainder_tables(n, N1, r0=R0, Nmax=400):
     C = math.comb(n + 2, 2)
     r = Fr(r0)
-    assert 1 - sum((k + 1) * r ** (3 * k) for k in range(1, n + 1)) - C * r ** (2 * n) > 0, "Cauchy radius not admissible"
+    assert admissible(n, r), "Cauchy radius not admissible"
     S_ = sum((k + 1) * r ** (3 * k) for k in range(n + 1))
     Mr = 2 * Fr(S_, C) + 2 * r ** (2 * n)
     rows = []
@@ -66,6 +87,34 @@ def remainder_tables(n, N1, r0=R0, Nmax=400):
         rows.append((N, float(Mr * CN / r ** N) * (1 + 1e-12), float(Mr * Cb / r ** N) * (1 + 1e-12), float(Mr * Ca / r ** N) * (1 + 1e-12)))
     rows0 = [(j, float(Mr * abs(c_ij(n, 0, j)) / r ** j) * (1 + 1e-12)) for j in range(N1 + 1, Nmax + 1)]
     return Mr, rows, rows0
+
+
+@functools.lru_cache(None)
+def remainder_tables2(n, N1, r0=R0, Nmax=400):
+    """second-derivative analogue of remainder_tables (second-order Part B enclosures):
+       |d2 rem/d beta2|        <= M_r sum r0^{-N} Cbb_N beta^{N-8},  Cbb_N = sum |c(i,j)| |j-6| |j-7|
+       |d2 rem/d alpha d beta| <= M_r sum r0^{-N} Cab_N beta^{N-8},  Cab_N = sum |c(i,j)| i |j-6|
+       |d2 rem/d alpha2|       <= M_r sum r0^{-N} Caa_N beta^{N-8},  Caa_N = sum |c(i,j)| i (i-1)
+    (termwise differentiation of sum p_ij c(i,j) alpha^i beta^(j-6) with |p_ij| <= M_r r0^-(i+j) and alpha <= beta).
+    Beyond Nmax: |c(i,j)| <= N^4/81, the second-derivative factors are <= N^2 and there are N + 1 terms (N >= 3n+3),
+    so every tail term is <= M_r (N+1) N^6/81 r0^-N beta^(N-8); consecutive ratios of this majorant are
+    <= (beta0/r0)(1 + 1/(N+1))(1 + 1/N)^6 < 1, decreasing in N, so the tail is <= first term / (1 - ratio at Nmax+1)."""
+    C = math.comb(n + 2, 2)
+    r = Fr(r0)
+    assert admissible(n, r), "Cauchy radius not admissible"
+    S_ = sum((k + 1) * r ** (3 * k) for k in range(n + 1))
+    Mr = 2 * Fr(S_, C) + 2 * r ** (2 * n)
+    assert Nmax >= 3 * n + 3
+    rows = []
+    for N in range(N1 + 1, Nmax + 1):
+        cs = [abs(c_ij(n, i, N - i)) for i in range(N + 1)]
+        Cbb = sum(c * abs(N - i - 6) * abs(N - i - 7) for i, c in enumerate(cs))
+        Cab = sum(c * i * abs(N - i - 6) for i, c in enumerate(cs))
+        Caa = sum(c * i * (i - 1) for i, c in enumerate(cs))
+        rows.append((N, float(Mr * Cbb / r ** N) * (1 + 1e-12), float(Mr * Cab / r ** N) * (1 + 1e-12), float(Mr * Caa / r ** N) * (1 + 1e-12)))
+    N = Nmax + 1
+    tail_c = float(Mr * (N + 1) * Fr(N) ** 6 / 81 / r ** N) * (1 + 1e-12)          # times beta^(N-8)
+    return rows, tail_c, N
 
 
 def _powup(x, k):
@@ -94,15 +143,17 @@ class Series:
 
     def poly(self, r, be):
         """sum_N be^{N-6} P_N(r) (Horner in beta, inner Horner in r); r None means alpha = 0"""
+        import rig
         Ns = sorted(self.P)
+        if r is None and (isinstance(be, rig.HDual) or (rig.FASTPOLY and isinstance(be, rig.Dual))):
+            # alpha = 0, second-order Part B: one polynomial in beta by Horner-with-derivatives (rig.horner)
+            return rig.horner([self.P0[N] for N in range(Ns[0], Ns[-1] + 1)], be) * be ** (Ns[0] - 6)
         out = None
         for N in reversed(range(Ns[0], Ns[-1] + 1)):
             if r is None:
                 coef = self.P0[N]
             else:
-                cs = self.P[N]; coef = cs[-1]
-                for c in reversed(cs[:-1]):
-                    coef = r * coef + c
+                coef = rig.horner(self.P[N], r)     # IV, Dual and Jet: the original Horner loop (Dual: unless rig.FASTPOLY)
             out = coef if out is None else out * be + coef
         return out * be ** (Ns[0] - 6)
 
@@ -127,6 +178,22 @@ class Series:
         N, cN, cb, ca = self.rows[-1]
         pl = _powup(bhi, N - 7); t = self.TAILF
         return (E * 1.000001 + t * cN * pl * bhi, Eb * 1.000001 + t * cb * pl, Ea * 1.000001 + t * ca * pl)
+
+    def rem2(self, bhi):
+        """upper bounds (E_bb, E_ab, E_aa) of the second partial derivatives of the truncation remainder for
+        0 <= alpha <= beta <= bhi (remainder_tables2)"""
+        bhi = np.asarray(bhi, float)
+        assert np.all(bhi <= self.beta0), "series remainder used outside beta <= beta0"
+        rows, tail_c, Nt = remainder_tables2(self.n, self.N1, self.r0)
+        ratio = self.beta0 / float(self.r0) * (1 + 1 / (Nt + 1)) * (1 + 1 / Nt) ** 6 * (1 + 1e-9)   # majorant ratio, N >= Nt
+        assert ratio < 1
+        Ebb = np.zeros_like(bhi); Eab = np.zeros_like(bhi); Eaa = np.zeros_like(bhi)
+        p = _powup(bhi, rows[0][0] - 8)                            # bhi^(N-8) for the first N
+        for N, cbb, cab, caa in rows:
+            Ebb += cbb * p; Eab += cab * p; Eaa += caa * p
+            p = np.nextafter(p * bhi, np.inf)
+        tail = tail_c * _powup(bhi, Nt - 8) / (1 - ratio) * 1.000001
+        return (Ebb * 1.000001 + tail, Eab * 1.000001 + tail, Eaa * 1.000001 + tail)
 
     def rem_kappa(self, ulo, K):
         """bounds of |d^k/du^k rem(u)|/k!, k <= K, for u >= ulo (>= 3 ln 4), where rem is the truncation remainder of

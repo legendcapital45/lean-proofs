@@ -13,6 +13,14 @@ weighted Schur test with any positive weight h,
 This program proves sup_s B_h(s) < 1 for the piecewise-linear weight h of weight_n{n}.json:
  (B1) s in [SMIN, SMAX] (plus the box w' in [0, e^SMIN]), |u| <= U: first-order mean-value enclosures
       R(box) in R(mid) + dR/ds(box) [-ds/2,ds/2] + dR/du(box) [-du/2,du/2]  (interval automatic differentiation);
+ (B1') with BMV_ORDER=2 (regular s-boxes): in addition the second-order Taylor form with the thin value and gradient
+      at the box midpoint m and a box enclosure H of the Hessian (hdualiv.HDual).  With c(s) = R(m) + R_s(m)(s - s_m),
+      C = max |c|, g = |R_u(m)|, delta = du/2, for every s in the s-box
+        int_{u-box} |R(s,u)| du <= L(C, g) + du |H_ss| ds^2/8 + |H_su| (ds/2) du^2/4 + |H_uu| du^3/24,
+        L(C, g) = du C if C >= g delta, else (C^2 + g^2 delta^2)/g      (the exact maximum of int |c + g' t| dt
+      over |c| <= C, |g'| <= g, t in [-delta, delta]).  Valid where R is C^2 on the box: the piecewise-linear factors
+      (multiplier, rank-one terms) must have no node inside, else only the first-order bound is used.  Each box
+      contributes min(first-order, second-order).
  (B2) tails |u| > U, from |F2hat(alpha,beta)| <= M beta^{2(n-3)} and rho1hat >= c_min (consts_n{n}.json, part C);
  (B3) w' >= e^SMAX, from the same bounds.
 usage: python partB_n.py n [procs]"""
@@ -23,6 +31,7 @@ import flint
 from flint import arb
 from ivec import IV
 from dualiv import Dual
+from hdualiv import HDual
 import rig
 
 N = int(sys.argv[1]) if __name__ == "__main__" else None
@@ -38,6 +47,8 @@ SF = int(os.environ.get("BMV_SF", 128))   # s-boxes of width 1/SF on [-16,16] (1
 
 
 GRID = os.environ.get("BMV_GRID", "standard")
+ORDER = int(os.environ.get("BMV_ORDER", 1))   # 2: second-order Taylor bounds on regular boxes (B1'), min with first order
+rig.FASTPOLY = ORDER == 2                      # polynomials of Dual/HDual arguments by Horner-with-derivatives + chain rule
 
 
 def u_nodes():
@@ -119,6 +130,29 @@ class Side:
         self.kap, self.kapm = kb, km
         self.k = (kb + self.Eps * IV.const(ETA)) / M.cn
         self.km = (km + self.Epsm * IV.const(ETA)) / M.cn
+        if ORDER == 2:
+            self.U2 = u_inputs2(n, sign, ETA, LAM, M, self.u0, self.u1)
+            if REF_DEPTH == 1:                 # children of every base box, for the vectorised refinement
+                tt = np.arange(REF_U + 1) / REF_U
+                nodes = self.u0[:, None] + (self.u1 - self.u0)[:, None] * tt[None, :]      # dyadic: exact
+                self.U2f = u_inputs2(n, sign, ETA, LAM, M, nodes[:, :-1].ravel(), nodes[:, 1:].ravel())
+
+
+def u_inputs2(n, sign, ETA, LAM, M, u0, u1):
+    """second-order inputs on the u-boxes [u0, u1] of one side (exponentials from Arb): HDual over each box (variables
+    s, u) and Dual at its midpoint of e^u, e^{u/2} and k(u) = (kappa(u) + ETA e^{-LAM|u|}) / c_n"""
+    um = (u0 + u1) / 2; K = len(u0); z = IV.point(np.zeros(K))
+    def ex(c):
+        e0, e1, em = rig.exp_iv(u0, c), rig.exp_iv(u1, c), rig.exp_iv(um, c)
+        box = IV(np.minimum(e0.lo, e1.lo), np.maximum(e0.hi, e1.hi)); cc = IV.const(Fr(c))
+        return (HDual(box, (z, box * cc), {(0, 0): z, (0, 1): z, (1, 1): box * (cc * cc)}), Dual(em, (z, em * cc)))
+    E2, Em1 = ex(1); Eh2, Ehm1 = ex(Fr(1, 2))
+    Ab2, Abm1 = ex(Fr(-sign, 3)); Eps2, Epsm1 = ex(-sign * LAM)
+    kb2 = rig.F2hat_auto(M, None, Ab2, alpha_zero=True); km1 = rig.F2hat_auto(M, None, Abm1, alpha_zero=True)
+    if n != 4:
+        Pk2, Pkm1 = ex(Fr(sign * (n - 4), 2)); kb2 = kb2 * Pk2; km1 = km1 * Pkm1
+    return dict(sign=sign, u0=u0, u1=u1, um=um, du=u1 - u0, K=K, E2=E2, Em1=Em1, Eh2=Eh2, Ehm1=Ehm1,
+                k2=(kb2 + Eps2 * IV.const(ETA)) / M.cn, km1=(km1 + Epsm1 * IV.const(ETA)) / M.cn)
 
 
 def dfun(M, v, v3):
@@ -214,6 +248,8 @@ def _init(n):
 def sbox(args):
     """weighted row bound for the s-box [s0, s1] (s0 = None: the box w' in [0, e^SMIN])"""
     s0, s1 = args
+    if ORDER == 2 and s0 is not None:
+        return sbox2(args)
     n, M, W = _G["n"], _G["M"], _G["W"]
     z1 = IV.point(np.zeros(1))
     if s0 is None:
@@ -273,11 +309,169 @@ def sbox(args):
     return (s0, s1, total, float(dwb.v.hi[0]))
 
 
+def s_inputs2(s0, s1):
+    """second-order s-inputs on the s-box [s0, s1]: HDual over the box and Dual at its midpoint of P = e^{-s}
+    (P' = -P, P'' = P), w' = e^s and d(w') (with the multiplier m(s); dyadic s-boxes contain no node of m)"""
+    M = _G["M"]
+    s0 = np.atleast_1d(np.asarray(s0, float)); s1 = np.atleast_1d(np.asarray(s1, float))   # one or several s-boxes
+    z1 = IV.point(np.zeros(len(s0))); Z = {(0, 0): z1, (0, 1): z1, (1, 1): z1}
+    e0, e1 = rig.exp_iv(s0), rig.exp_iv(s1); wb = IV(e0.lo, e1.hi)
+    sm = (s0 + s1) / 2; wm = rig.exp_iv(sm)
+    p0, p1 = rig.exp_iv(-s1), rig.exp_iv(-s0); Pb = IV(p0.lo, p1.hi); Pm = rig.exp_iv(-sm)
+    Pd = HDual(Pb, (-Pb, z1), {(0, 0): Pb, (0, 1): z1, (1, 1): z1})
+    Wd = HDual(wb, (wb, z1), {(0, 0): wb, (0, 1): z1, (1, 1): z1})
+    Pm1 = Dual(Pm, (-Pm, z1)); Wm1 = Dual(wm, (wm, z1))
+    dwb = dfun2(M, Pd, Wd); dwm = dfun2(M, Pm1, Wm1)
+    MU = _G["MU"]
+    if MU is not None:
+        mv, msl, msm = MU.box2(s0, s1); assert msm.all()
+        dwb = dwb * HDual(mv + 1, (msl, z1), Z); dwm = dwm * Dual(MU.point(sm) + 1, (msl, z1))
+    vs = []
+    for V in _G["VS"]:
+        vv, vsl, vsm = V.box2(s0, s1); assert vsm.all()
+        vs.append((HDual(vv, (vsl, z1), Z), Dual(V.point(sm), (vsl, z1))))
+    return dict(K=len(s0), s0=s0, s1=s1, sm=sm, ds=s1 - s0, Pd=Pd, Wd=Wd, Pm1=Pm1, Wm1=Wm1, dwb=dwb, dwm=dwm, vs=vs)
+
+
+def take_s(S, idx):
+    """the s-inputs S (s_inputs2 over several s-boxes) at the indices idx"""
+    K = S["K"]; out = dict(K=len(idx))
+    for key in ("s0", "s1", "sm", "ds"): out[key] = S[key][idx]
+    for key in ("Pd", "Wd", "Pm1", "Wm1", "dwb", "dwm"): out[key] = rig.take(S[key], idx, K)
+    out["vs"] = [(rig.take(vb, idx, K), rig.take(vm, idx, K)) for vb, vm in S["vs"]]
+    return out
+
+
+def take_u(U, idx):
+    """the u-inputs U (u_inputs2) at the indices idx"""
+    K = U["K"]; out = dict(sign=U["sign"], K=len(idx))
+    for key in ("u0", "u1", "um", "du"): out[key] = U[key][idx]
+    for key in ("E2", "Em1", "Eh2", "Ehm1", "k2", "km1"): out[key] = rig.take(U[key], idx, K)
+    return out
+
+
+def cell_bounds2(S, U):
+    """for the s-box S (s_inputs2) and the u-boxes U (u_inputs2, one side): per u-box an upper bound of
+    sup_{s in S} int_{u-box} |R(s,u)| du, the minimum of the first-order bound du sup|R(m) + G.(x - m)| and the
+    second-order bound (B1'), together with the weight bound hmax over the box and the main part du C"""
+    n, M, W = _G["n"], _G["M"], _G["W"]
+    s0, s1, sm, ds = S["s0"], S["s1"], S["sm"], S["ds"]          # arrays: length 1 or one entry per u-box
+    K = U["K"]; zK = IV.point(np.zeros(K)); ZK = {(0, 0): zK, (0, 1): zK, (1, 1): zK}
+    u0, u1, um, du = U["u0"], U["u1"], U["um"], U["du"]
+    assert np.min(s0) >= 0 or np.max(s1) <= 0                   # dyadic s-boxes never straddle s = 0
+    reg = "P" if np.min(s0) >= 0 else "w"
+    smooth = np.ones(K, bool)
+    mtb = mtm = None
+    MU = _G["MU"]
+    if MU is not None:                     # d(w e^{-u}) = d0 m(s - u)
+        tv, tsl, tsm = MU.box2(s0 - u1, s1 - u0); smooth &= tsm
+        mtb = HDual(tv + 1, (tsl, -tsl), ZK); mtm = Dual(MU.point(sm - um) + 1, (tsl, -tsl))
+    Rb = Rfun2(M, n, S["Pd"], S["Wd"], U["E2"], U["Eh2"], S["dwb"], U["k2"], U["sign"], reg, mtb)
+    Rm = Rfun2(M, n, S["Pm1"], S["Wm1"], U["Em1"], U["Ehm1"], S["dwm"], U["km1"], U["sign"], reg, mtm)
+    for V, (vb, vm) in zip(_G["VS"], S["vs"]):   # rank-one comparison terms v_i(s) v_i(s-u)
+        tv, tsl, tsm = V.box2(s0 - u1, s1 - u0); smooth &= tsm
+        Rb = Rb - vb * HDual(tv, (tsl, -tsl), ZK)
+        Rm = Rm - vm * Dual(V.point(sm - um), (tsl, -tsl))
+    hd = du / 2
+    enc = Rm.v + Rb.g[0] * IV(-ds / 2 * np.ones(K), ds / 2 * np.ones(K)) + Rb.g[1] * IV(-hd, hd)
+    B1 = du * enc.absmax()                                       # first-order mean-value bound
+    C = Rm.v.absmax() + Rm.g[0].absmax() * (ds / 2)              # max |R(m) + R_s(m)(s - s_m)| over the s-box
+    g = Rm.g[1].absmax()
+    lin = np.where(C >= g * hd, du * C, (C * C + g * g * hd * hd) / np.where(g > 0, g, 1.0))
+    Hss, Hsu, Huu = (Rb.h[p].absmax() for p in ((0, 0), (0, 1), (1, 1)))
+    quad = du * Hss * (ds * ds / 8) + Hsu * (ds / 2) * (du * du / 4) + Huu * (du * du * du / 24)
+    B2 = np.where(smooth, (lin + quad) * (1 + 1e-12), np.inf)
+    bound = np.minimum(B1, B2)
+    hmax = W.ext(s0 - u1, s1 - u0, np.maximum)
+    info = dict(main=du * C, B1=B1, B2=B2, smooth=smooth)
+    if _G.get("diag"):
+        mid = lambda x: (x.lo + x.hi) / 2
+        info.update(Rv=mid(Rm.v), Rs=mid(Rm.g[0]), Ru=mid(Rm.g[1]), Hss=Hss, Hsu=Hsu, Huu=Huu,
+                    RvA=Rm.v.absmax(), RsA=Rm.g[0].absmax(), RuA=Rm.g[1].absmax())
+    return bound, hmax, info
+
+
+REF_U = int(os.environ.get("BMV_REFU", 4))       # refinement: u-boxes split into REF_U parts ...
+REF_S = int(os.environ.get("BMV_REFS", 8))       # ... and the s-box into REF_S parts (dyadic)
+REF_TOL = float(os.environ.get("BMV_REFTOL", 1e-5))   # refine a u-box when its excess over the main part, times hmax/hmin, exceeds this
+REF_DEPTH = int(os.environ.get("BMV_REFDEPTH", 2))
+REF_RATIO = float(os.environ.get("BMV_REFRATIO", 0.25))   # ... and its excess is at least this fraction of its main part
+
+
+def refine2(S, U, sel, hmin, depth):
+    """refined bound of sup_{s in S} int_{u-box i} |R| h du for the u-boxes sel of U: the s-box is split into REF_S
+    dyadic parts and each u-box into REF_U; per u-box, max over the s-parts of the sum over its u-parts (each part
+    bounded by cell_bounds2, recursively refined where still loose)"""
+    cfg = _G["cfg"]
+    a = U["u0"][sel]; b = U["u1"][sel]
+    tt = np.arange(REF_U + 1) / REF_U
+    nodes = a[:, None] + (b - a)[:, None] * tt[None, :]           # dyadic: exact in float64
+    Usub = u_inputs2(_G["n"], U["sign"], cfg["ETA"], cfg["LAM"], _G["M"], nodes[:, :-1].ravel(), nodes[:, 1:].ravel())
+    best = np.zeros(len(sel))
+    s0, s1 = S["s0"], S["s1"]
+    for j in range(REF_S):
+        Sj = s_inputs2(s0 + (s1 - s0) * j / REF_S, s0 + (s1 - s0) * (j + 1) / REF_S)
+        bound, hmax, info = cell_bounds2(Sj, Usub)
+        contrib = bound * hmax
+        if depth > 1:
+            exc = (contrib - info["main"] * hmax) / hmin
+            sub = np.nonzero((exc > REF_TOL / (REF_S * REF_U)) & (exc > REF_RATIO * info["main"] * hmax / hmin))[0]
+            if len(sub):
+                contrib[sub] = np.minimum(contrib[sub], refine2(Sj, Usub, sub, hmin, depth - 1))
+        best = np.maximum(best, contrib.reshape(len(sel), REF_U).sum(axis=1))
+    return best
+
+
+def refine2v(S, Uf, sel):
+    """depth-1 refinement in one vectorised evaluation: for each selected u-box (index into the base boxes; its REF_U
+    children are Uf[i*REF_U + r]) and each of the REF_S dyadic s-parts of the s-box S, the bound of every cell; per
+    u-box the maximum over the s-parts of the sum over its children (sup_s sum <= sum sup_s, sup of a union = max)"""
+    s0, s1 = float(S["s0"][0]), float(S["s1"][0])
+    L = len(sel)
+    child = (sel[:, None] * REF_U + np.arange(REF_U)[None, :]).ravel()
+    jj = np.arange(REF_S)
+    Sp = s_inputs2(s0 + (s1 - s0) * jj / REF_S, s0 + (s1 - s0) * (jj + 1) / REF_S)
+    Sc = take_s(Sp, np.repeat(jj, L * REF_U))
+    Uc = take_u(Uf, np.tile(child, REF_S))
+    bound, hmax, info = cell_bounds2(Sc, Uc)
+    return (bound * hmax).reshape(REF_S, L, REF_U).sum(axis=2).max(axis=0)
+
+
+def sbox2(args):
+    """weighted row bound for the regular s-box [s0, s1] with min(first-order, second-order) box bounds (B1') and
+    adaptive refinement of the loosest boxes"""
+    s0, s1 = args
+    W = _G["W"]
+    hmin = W.ext(np.array([s0]), np.array([s1]), np.minimum)[0]
+    S = s_inputs2(s0, s1)
+    total = 0.0; nref = 0
+    for sd in _G["sides"]:
+        bound, hmax, info = cell_bounds2(S, sd.U2)
+        contrib = bound * hmax
+        exc = (contrib - info["main"] * hmax) / hmin
+        sel = np.nonzero((exc > REF_TOL) & (exc > REF_RATIO * info["main"] * hmax / hmin))[0]
+        if len(sel) and REF_DEPTH == 1:
+            contrib[sel] = np.minimum(contrib[sel], refine2v(S, sd.U2f, sel))
+            nref += len(sel)
+        elif len(sel) and REF_DEPTH > 1:
+            contrib[sel] = np.minimum(contrib[sel], refine2(S, sd.U2, sel, hmin, REF_DEPTH))
+            nref += len(sel)
+        if _G.get("diag"):
+            info.update(sign=sd.sign, um=sd.um.copy(), du=sd.du.copy(), contrib=contrib / hmin, sel=sel)
+            _G.setdefault("diag_out", []).append(info)
+        if not np.all(np.isfinite(contrib)):
+            return (s0, s1, float("inf"), float(S["dwb"].v.hi[0]))
+        total += float(np.sum(contrib))
+    _G["nref"] = nref
+    total = total / hmin * (1 + 1e-9)
+    return (s0, s1, total, float(S["dwb"].v.hi[0]))
+
+
 if __name__ == "__main__":
     t0 = time.time(); n = N; procs = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     cfg = load_cfg(n)
     print(f"PART (B_{n}): ETA = {cfg['ETA']}, LAM = {cfg['LAM']}, weight floor {cfg['FLOOR']}, nodes {cfg['S0']}:{cfg['DS']}:{cfg['S1']}, " +
-          (f"rank-one terms: {len(cfg['vs'])}" if 'vs' in cfg else f"rank-one term: {'yes' if 'v' in cfg else 'no'}") + f", multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})"), flush=True)
+          (f"rank-one terms: {len(cfg['vs'])}" if 'vs' in cfg else f"rank-one term: {'yes' if 'v' in cfg else 'no'}") + f", multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})") + (f", second-order box bounds (BMV_ORDER=2; refinement u x{REF_U}, s x{REF_S}, tol {REF_TOL}, ratio {REF_RATIO}, depth {REF_DEPTH})" if ORDER == 2 else "") + (f", third series (beta <= 1/2, r0 = 3/4, N1 = 2n+{rig.SERIES3_N1})" if rig.SERIES3 else ""), flush=True)
     sn = s_nodes(); boxes = [(None, None)] + list(zip(sn[:-1], sn[1:]))
     print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}], {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]", flush=True)
     if len(sys.argv) > 3 and sys.argv[3] == "final":

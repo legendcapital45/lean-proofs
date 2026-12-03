@@ -106,8 +106,8 @@ class Dual:
 
 
 def sqrt(x):
-    return x.sqrt() if isinstance(x, (Dual, IV)) else np.sqrt(x)
+    return x.sqrt() if hasattr(x, "sqrt") else np.sqrt(x)        # IV, Dual, HDual
 
 
 def cbrt(x):
-    return x.cbrt() if isinstance(x, Dual) else ivcbrt(x)
+    return x.cbrt() if hasattr(x, "cbrt") else ivcbrt(x)         # Dual, HDual; IV -> ivcbrt

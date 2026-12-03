@@ -210,6 +210,16 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
       the clean forms. This needs higher-precision clean forms or second-order enclosures.
   - With K = 2 terms the float bounds are 0.40 (n = 10), 0.47 (n = 11) and 0.57 (n = 12). The per-n method now looks
     limited by rigorous arithmetic, not by the design.
+  - n = 12 and n = 13 (2026-12-03). Parts C and A are proved for n = 12 (M₁₂ = 4 689 130 967, Fourier margin
+    1.68·10⁻²); Part C is proved for n = 13.
+    - First-order Part B fails for n = 12 even on the finest grid (rows up to 1.21, against a float value of 0.44).
+      The cause is the band 7/20 < β ≲ 1/2, where the closed form cancels by a factor of about 10⁵.
+    - Two new tools fix this (research_n3/README.md):
+      - second-order Taylor enclosures (value, gradient and Hessian intervals) with adaptive refinement;
+      - a third cancellation-free boundary series of radius 3/4. That radius is certified by isolating all
+        complex roots of the polynomial under the square root in Arb; the smallest |root| is 0.80 for n = 12.
+    - Checks: sampled rigorous rows ≤ 0.50 (n = 12) and ≤ 0.64 (n = 13), and actual row values below the
+      bounds. The full runs are queued after n = 11.
   - All n need an argument uniform in n.
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly

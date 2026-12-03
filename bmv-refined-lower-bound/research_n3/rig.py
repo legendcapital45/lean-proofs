@@ -10,6 +10,7 @@ from fractions import Fraction as Fr
 from flint import arb
 from ivec import IV
 from dualiv import Dual, ivcbrt
+from hdualiv import HDual
 import cleaneval as CE
 
 _dn = lambda x: np.nextafter(x, -np.inf)
@@ -43,7 +44,33 @@ def exp_iv(xs, c=1):
         flint.ctx.prec = old                 # never leak the working precision to the caller
 
 
+FASTPOLY = False     # set by partB_n.py with BMV_ORDER=2: Dual inputs also take the fast path below
+
+
+def _horner_derivs(cs, X, order):
+    """interval enclosures of p(x), p'(x) and p''(x)/2 for every x in X (IV), p = sum cs[k] x^k (IV coefficients):
+    the simultaneous Horner recurrences  q2 <- q2 x + q1,  q1 <- q1 x + q0,  q0 <- q0 x + c_k"""
+    q0 = cs[-1] * IV.point(np.ones_like(X.lo)); q1 = None; q2 = None
+    for c in reversed(cs[:-1]):
+        if order >= 2 and q1 is not None:
+            q2 = q1 if q2 is None else q2 * X + q1
+        if order >= 1:
+            q1 = q0 if q1 is None else q1 * X + q0
+        q0 = q0 * X + c
+    z = IV.point(np.zeros_like(X.lo))
+    return q0, (z if q1 is None else q1), (z if q2 is None else q2)
+
+
 def horner(cs, x):
+    if isinstance(x, HDual):
+        # p(x(s,u)) by the chain rule: value p, gradient p' x_i, Hessian p'' x_i x_j + p' x_ij  (each factor an
+        # interval enclosure over the box; about 6 interval operations per coefficient instead of an HDual product)
+        p, d1, d2h = _horner_derivs(cs, x.v, 2)
+        d2 = 2 * d2h
+        return HDual(p, [d1 * gi for gi in x.g], {(i, j): d2 * (x.g[i] * x.g[j]) + d1 * hij for (i, j), hij in x.h.items()})
+    if FASTPOLY and isinstance(x, Dual):
+        p, d1, _ = _horner_derivs(cs, x.v, 1)
+        return Dual(p, tuple(d1 * gi for gi in x.g))
     out = cs[-1]
     for c in reversed(cs[:-1]):
         out = x * out + c
@@ -120,7 +147,7 @@ class RModel:
 
     def F2hat_b1(self, al):
         """F2hat(alpha, 1)"""
-        s = self.pol(al, IV.point(np.ones_like(al.v.lo if isinstance(al, Dual) else al.lo)))
+        s = self.pol(al, IV.point(np.ones_like(al.v.lo if hasattr(al, "v") else al.lo)))
         for k, w in ((0, 1), (1, 2), (2, 1)):
             s = s - ev(self.U[k], al) * self.V1[k] * w
         return s
@@ -144,6 +171,8 @@ def take(x, idx, K):
         return IV(_bc(x.lo, K)[idx], _bc(x.hi, K)[idx])
     if isinstance(x, Dual):
         return Dual(take(x.v, idx, K), tuple(take(g, idx, K) for g in x.g))
+    if isinstance(x, HDual):
+        return HDual(take(x.v, idx, K), [take(g, idx, K) for g in x.g], {p: take(h, idx, K) for p, h in x.h.items()})
     raise TypeError(type(x))
 
 
@@ -157,18 +186,29 @@ def assemble(parts, K):
             lo[ix] = _bc(v.lo, len(ix)); hi[ix] = _bc(v.hi, len(ix))
         assert not (np.isnan(lo).any() or np.isnan(hi).any())
         return IV(lo, hi)
+    if isinstance(a, HDual):
+        return HDual(assemble([(v.v, ix) for v, ix in parts], K),
+                     [assemble([(v.g[k], ix) for v, ix in parts], K) for k in range(len(a.g))],
+                     {p: assemble([(v.h[p], ix) for v, ix in parts], K) for p in a.h})
     return Dual(assemble([(v.v, ix) for v, ix in parts], K),
                 tuple(assemble([(v.g[k], ix) for v, ix in parts], K) for k in range(len(a.g))))
 
 
 def upper(x):
-    return (x.v if isinstance(x, Dual) else x).hi
+    return (x.v if isinstance(x, (Dual, HDual)) else x).hi
 
 
 def clip01(x):
     if isinstance(x, Dual):
         return Dual(clip01(x.v), x.g)
+    if isinstance(x, HDual):                       # the exact value lies in [0, 1]: clip the value enclosure only
+        return HDual(clip01(x.v), x.g, x.h)
     return IV(np.maximum(x.lo, 0.0), np.minimum(x.hi, 1.0))
+
+
+import os as _os
+SERIES3 = _os.environ.get("BMV_SERIES3", "0") == "1"   # third series (7/20 < beta <= 1/2, r0 = 3/4) instead of the clean forms
+SERIES3_N1 = int(_os.environ.get("BMV_SERIES3_K", 100))  # its truncation: N1 = 2n + SERIES3_N1
 
 
 @functools.lru_cache(None)
@@ -176,6 +216,8 @@ def series(n, which="small"):
     import series_n
     if which == "small":
         return series_n.Series(n)                                   # beta <= 1/8, r0 = 1/2, N1 = 2n + 26
+    if which == "huge":                                             # beta <= 1/2, r0 = 3/4 (admissible by certified roots)
+        return series_n.Series(n, N1=2 * n + SERIES3_N1, beta0=Fr(1, 2), r0=Fr(3, 4))
     return series_n.Series(n, N1=2 * n + 64, beta0=Fr(7, 20), r0=Fr(3, 5))
 
 
@@ -184,6 +226,24 @@ def _series_with_rem(n, al, be, alpha_zero, which="small"):
     r = None if alpha_zero else clip01(al / be)
     val = S.poly(r, be)
     E, Eb, Ea = S.rem(upper(be))
+    if isinstance(val, HDual):
+        # remainder rem(alpha(x), beta(x)): chain rule to second order with the bounds of rem.rem / rem.rem2
+        Ebb, Eab, Eaa = S.rem2(upper(be))
+        sym = lambda e: IV(-e, e)
+        g = []
+        for k in range(len(val.g)):
+            gk = val.g[k] + be.g[k] * sym(Eb)
+            if not alpha_zero:
+                gk = gk + al.g[k] * sym(Ea)
+            g.append(gk)
+        h = {}
+        for (i, j), hij in val.h.items():
+            t = hij + (be.g[i] * be.g[j]) * sym(Ebb) + be.h[(i, j)] * sym(Eb)
+            if not alpha_zero:
+                t = t + (al.g[i] * be.g[j] + al.g[j] * be.g[i]) * sym(Eab) + (al.g[i] * al.g[j]) * sym(Eaa) \
+                    + al.h[(i, j)] * sym(Ea)
+            h[(i, j)] = t
+        return HDual(val.v + sym(E), g, h)
     if isinstance(val, Dual):
         g = []
         for k in range(len(val.g)):
@@ -201,9 +261,12 @@ def F2hat_auto(M, al, be, alpha_zero=False):
     if M.n < 5:
         return M.F2hat(al, be, alpha_zero)
     bhi = upper(be); K = len(bhi)
-    groups = [("small", bhi <= series(M.n, "small").beta0),
-              ("big", (bhi > series(M.n, "small").beta0) & (bhi <= series(M.n, "big").beta0)),
-              ("clean", bhi > series(M.n, "big").beta0)]
+    b1, b2 = series(M.n, "small").beta0, series(M.n, "big").beta0
+    if SERIES3:
+        b3 = series(M.n, "huge").beta0
+        groups = [("small", bhi <= b1), ("big", (bhi > b1) & (bhi <= b2)), ("huge", (bhi > b2) & (bhi <= b3)), ("clean", bhi > b3)]
+    else:
+        groups = [("small", bhi <= b1), ("big", (bhi > b1) & (bhi <= b2)), ("clean", bhi > b2)]
     parts = []
     for name, mask in groups:
         idx = np.nonzero(mask)[0]
@@ -259,3 +322,14 @@ class PLin:
         ia = np.clip(ka + 1, 0, self.L); ib = np.clip(kb + 1, 0, self.L)  # index shift: entry 0 = left of support
         s_lo = np.minimum(self.sl_lo[ia], self.sl_lo[ib]); s_hi = np.maximum(self.sl_hi[ia], self.sl_hi[ib])
         return IV(lo, hi), IV(s_lo, s_hi)
+
+    def box2(self, a, b):
+        """box(a, b) plus a mask that is True where no node lies strictly inside (a, b), i.e. where v is linear on
+        [a, b] with the (thin) slope returned; there v is C^2 with zero second derivative (second-order Part B)"""
+        val, sl = self.box(a, b)
+        a = np.asarray(a, float); b = np.asarray(b, float)
+        _, ka = self._k(a)
+        k = ka + 1                                                     # the only node that can lie strictly inside
+        nd = self.x0 + k * self.dx
+        ins = (k >= 0) & (k < self.L) & (nd > a) & (nd < b)
+        return val, sl, ~ins

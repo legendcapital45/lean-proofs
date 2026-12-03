@@ -267,6 +267,8 @@ The same three parts, with three additions that the larger n require:
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
 | 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | ✓ **0.9416** (two rank-one terms, m, grid fine5, U = 50, SMAX = 50) | **E_{10,3} proved in every dimension** |
 | 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | three rank-one terms, grid fine7: running since 2026-12-03 11:00 UTC (sampled rows ≤ 0.69) | Parts A and C done; B running |
+| 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | second-order method, third series: queued after n = 11 (sampled rows ≤ 0.50) | Parts A and C done; B queued |
+| 13 | ✓ (25459080677) | running (UA = 36) | second-order method, third series: queued after n = 12 (sampled rows ≤ 0.64) | Part C done |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -358,3 +360,104 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
     rows (s = −6, −5.25, 0.5, 4.5, 5.5) down to 0.31–0.54.
   - **`fine7`** uses the same u-boxes with 1/512 s-boxes: sampled rows ≤ 0.69. The full fine7 run (11 825 × 56 192
     boxes, about 7 h on 6 processes) started on 2026-12-03 at 11:00 UTC, right after n = 10 finished.
+- **n = 12 (2026-12-03).**
+  - Part C is VERIFIED (`partC_n12.log`): M₁₂ = 4 689 130 967, c_min = 6.9008, in 69 s.
+  - Part A is VERIFIED (`partA_n12.log`, `--ua=36`, 297 bits): κ₁₂(0) = 97.6534, κ₁₂′(0) = −38.06581,
+    ∫|κ‴| ≤ 3441, XI = 68, 5231 adaptive points, margin 1.68·10⁻² at ξ ≈ 54.25, in 4598 s.
+  - Float design with three rank-one terms, multiplier optimised for two (`weight_n12.json`,
+    `weight_n12_design.log`): Perron value 0.421, weighted Schur bound 0.439, λ_min(R′) = −0.306. The multiplier
+    takes values in [0.62, 2.01].
+
+## Second-order Part B enclosures (2026-12-03, `BMV_ORDER=2`)
+
+Why: for n = 12 the first-order rows fail even on fine7 (rows up to 1.21 at s ≈ 1; float design 0.439). The
+cause is the band β ∈ (0.35, ≈0.45) just above the long boundary series. There the closed form
+F̂₂ = Pol − Σ C(2,k) U_k(α)V_k(β) cancels by a factor of about 10⁵. Point values are still precise (relative
+error about 10⁻⁹), but interval enclosures over boxes are not: the Hessian enclosures there are about 10⁶ times
+the true second derivatives. Box gradients suffer the same way, so first-order bounds need extreme grids.
+
+Method (`partB_n.py` with `BMV_ORDER=2`; the default `BMV_ORDER=1` is unchanged and reproduces the published
+rows bit for bit):
+- `hdualiv.py`: an `HDual` carries enclosures of the value, the gradient and the Hessian over a box. The rules
+  are the exact Leibniz and chain rules evaluated in interval arithmetic. The series remainder gets second-derivative
+  bounds from `series_n.Series.rem2`, by termwise differentiation; beyond N = 400 an explicit majorant is used.
+- Per u-box, with the value and gradient at the box midpoint m (thin) and the Hessian enclosure H over the box,
+  for every s in the s-box:
+
+      ∫_{u-box} |R(s,u)| du ≤ L(C, g) + du |H_ss| ds²/8 + |H_su| (ds/2) du²/4 + |H_uu| du³/24,
+
+  with C = |R(m)| + |R_s(m)| ds/2 and g = |R_u(m)|. Here L(C, g) = du·C if C ≥ g du/2, and (C² + g² du²/4)/g
+  otherwise; it is the exact maximum of ∫|c + g′t| dt over |c| ≤ C, |g′| ≤ g, |t| ≤ du/2. So the u-linear term
+  drops out of the integral when R keeps its sign on the box. This is Taylor's theorem with the Lagrange
+  remainder on the segment from m, which stays in the convex box.
+- It needs R to be C² on the box. Each side u ≥ 0, u ≤ 0 uses one analytic formula. The piecewise-linear
+  multiplier and rank-one terms must have no node inside the t-range [s0 − u1, s1 − u0]. Boxes where a node lies
+  inside use the first-order bound. Every box contributes min(first-order, second-order).
+- Adaptive refinement. A u-box whose bound exceeds its main part du·C by more than `REF_RATIO`·(main part) and
+  `REF_TOL` (both weighted by h) is split into `REF_U` u-parts and its s-box into `REF_S` s-parts (dyadic).
+  Its contribution becomes the maximum over the s-parts of the sum over the u-parts, recursively to depth
+  `REF_DEPTH`. This is valid because sup_s Σ_boxes ≤ Σ_boxes sup_s, and a sup over a union of s-parts is the
+  maximum of the sups.
+- Checks (`scratchpad` test scripts, summarised here):
+  - HDual gradients agree with Dual gradients to 10⁻¹¹, and Hessians with finite differences to 4–5 digits;
+  - 4 416 random points in 69 boxes (n = 10, s = −4.75) all satisfy the second-order containment;
+  - with `BMV_ORDER=1` the n = 10 row at s = −4.75 is recomputed as 0.9306916291358419, identical to
+    `partB_n10_B1.json`.
+- Effect:
+  - n = 10, s = −4.75, standard grid (u-boxes 1/256): first order 3.63, second order 0.730, against 0.931 on
+    fine5;
+  - n = 12, s = 0.5: unrefined second order 1.76 (standard grid), refined 0.437, against a main part of 0.427.
+
+### A third boundary series with a certified larger radius (`BMV_SERIES3=1`)
+
+The closed form is used for β > 7/20 only because the long series stops there. Its Cauchy radius 3/5 came
+from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0, which certifies only r₀ ≤ 0.66.
+- What the Cauchy bound actually needs is that s(X) = √(g(X)/C), with g(X) = Σ_{k≤n}(k+1)X^{3k} − C X^{2n}, is
+  analytic on |X| ≤ r₀, i.e. that g has no zero there. `series_n.admissible` now also accepts r₀ when FLINT/Arb
+  isolates every complex root of the integer polynomial g (`fmpz_poly.complex_roots`) with |root| > r₀
+  certified. The bound M_r = 2S/C + 2r₀^{2n} uses only |s|² = |g|/C and stays valid.
+- Smallest |root| of g: 0.7803 (n = 10), 0.7908 (11), 0.8007 (12), 0.8091 (13). So r₀ = 3/4 is admissible for
+  these n; the check accepts 4/5 for n = 12 and rejects 0.8007.
+- `BMV_SERIES3=1` adds the series with r₀ = 3/4 and N1 = 2n + `BMV_SERIES3_K` (default 100), and uses it for
+  7/20 < β ≤ 1/2. The closed forms then serve only β > 1/2, where their cancellation is about 100 times milder
+  (F̂₂ ≈ 1.2·10⁻³ at β = 1/2 for n = 12, against 2.2·10⁻⁵ at β = 0.4).
+- n = 12, K = 80 (5265 coefficients): remainder at β = 1/2 is 1.1·10⁻¹⁰ (value), 1.7·10⁻⁸ and 5.7·10⁻⁹ (first
+  derivatives), 2.6·10⁻⁶ (∂²_β). The series agrees with the closed form at (α, β) = (0.2, 0.45) to 10 digits.
+- The switch is off by default, so every earlier computation is unchanged.
+
+### Soundness checks and speed (n = 12, 2026-12-03)
+
+- Actual row values (`float_row.py`: the trapezoid rule on a u-grid of step 1/4096, R from the same formulas at
+  points) against the rigorous second-order bounds of the s-boxes starting at the same s:
+
+  | s | actual row value | rigorous bound (standard grid, third series) |
+  |---|---|---|
+  | 0.5 | 0.4228 | 0.4995 (with safety-net refinement) / 0.5378 (none) |
+  | 8 | 0.0821 | 0.1290 / 0.5409 |
+  | 20 | 0.0012 | 0.0335 / 0.4366 |
+  | −5.25 | 0.4388 | 0.5047 (none) |
+  | −20 | 0.0048 | 0.1414 (none) |
+
+  Every bound lies above the actual value, as it must.
+- Speed. A profile of one row showed 15 of 24.6 s in the series polynomials and 8 s in the closed forms, all
+  spent in HDual products inside Horner loops. With `BMV_ORDER=2`, a polynomial p of an HDual argument x is now
+  evaluated as p, p′, p″ by the simultaneous Horner recurrences in interval arithmetic, followed by the chain rule
+  (value p(x), gradient p′(x)x_i, Hessian p″(x)x_i x_j + p′(x)x_ij). That is about 6 interval operations per
+  coefficient instead of about 28. Dual arguments take the same route only in this mode (`rig.FASTPOLY`).
+  Intervals, Duals in the first-order mode, and the Taylor jets of Part A keep the original loop, so earlier
+  results reproduce bit for bit; the published n = 10 row was rechecked after this change.
+
+### Plan for n = 12 and n = 13 Part B (2026-12-03)
+
+- Settings: `BMV_ORDER=2 BMV_SERIES3=1 BMV_SERIES3_K=80 BMV_GRID=standard BMV_U=60 BMV_SMAX=60`, with safety-net
+  refinement `BMV_REFTOL=1e-3 BMV_REFRATIO=1.0 BMV_REFDEPTH=1 BMV_REFU=2 BMV_REFS=4`. That is 4802 s-boxes ×
+  7424 u-boxes, about 7 s per row.
+- |u| ≤ 60 and w′ ≤ e^60 (not 50), because M₁₂ ≈ 4.7·10⁹ and M₁₃ ≈ 2.5·10¹⁰. With U = SMAX = 50 the tail term
+  (B2) would be about 0.24 for n = 12. With 60 the float previews are 1.6·10⁻³ and 7.2·10⁻³ for (B2), and
+  8.5·10⁻⁴ and 3.7·10⁻³ for (B3), for n = 12 and n = 13.
+- Sampled rows (rigorous):
+  - n = 12: 0.4995 (s = 0.5), 0.342 (5.5), 0.468 (−5.25), 0.493 (1.5), 0.129 (8), 0.034 (20), 0.111 (−20),
+    0.457 (−4.75).
+  - n = 13: 0.639, 0.378, 0.598, 0.631, 0.208, 0.039, 0.179, 0.571, 0.631 (3), 0.280 (−6).
+- n = 13 design (`weight_n13.json`, three rank-one terms, multiplier for two): Perron 0.496, weighted Schur bound
+  0.521. Part C: M₁₃ = 25 459 080 677, c_min = 8.166, in 92 s.

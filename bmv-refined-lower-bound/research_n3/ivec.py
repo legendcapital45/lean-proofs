@@ -95,7 +95,7 @@ class IV:
 
 def _foreign(o):
     """operands of other numeric classes (e.g. dualiv.Dual) handle mixed arithmetic themselves"""
-    return type(o).__name__ in ("Dual", "Jet")
+    return type(o).__name__ in ("Dual", "Jet", "HDual")
 
 
 def _iv(o):
