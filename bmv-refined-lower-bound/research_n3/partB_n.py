@@ -41,6 +41,9 @@ GRID = os.environ.get("BMV_GRID", "standard")
 
 
 def u_nodes():
+    if GRID == "fine5":       # n >= 11: 1/1024 on [0,4], 1/2048 on [4,7], 1/256 on [7,20], 1/32 on [20,U]
+        return np.concatenate([np.arange(0, 4 * 1024 + 1) / 1024.0, 4 + np.arange(1, 3 * 2048 + 1) / 2048.0,
+                               7 + np.arange(1, 13 * 256 + 1) / 256.0, 20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
     if GRID == "fine4":       # 1/2048 on [0,4], 1/256 on [4,20], 1/32 on [20,U]
         return np.concatenate([np.arange(0, 4 * 2048 + 1) / 2048.0, 4 + np.arange(1, 16 * 256 + 1) / 256.0,
                                20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
@@ -60,7 +63,7 @@ def s_nodes():
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 16 * 1024) / 1024.0, 10 + np.arange(0, 14 * 128) / 128.0,
                                24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])
-    if GRID == "fine3":       # as fine2, but 1/128 on [10,24] (n >= 10: coarse boxes there inflate the s-term)
+    if GRID in ("fine3", "fine5"):   # as fine2, but 1/128 on [10,24] (n >= 10: coarse boxes there inflate the s-term)
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 16 * 512) / 512.0, 10 + np.arange(0, 14 * 128) / 128.0,
                                24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])
@@ -79,7 +82,7 @@ def s_nodes():
 
 
 def load_cfg(n):
-    cfg = json.load(open(f"weight_n{n}.json"))
+    cfg = json.load(open(os.environ.get("BMV_WEIGHT", f"weight_n{n}.json")))   # BMV_WEIGHT: an alternative design file
     cfg["ETA"] = Fr(cfg["eta"]).limit_denominator(1000); cfg["LAM"] = Fr(cfg["lam"]).limit_denominator(1000)
     return cfg
 
@@ -200,7 +203,7 @@ _G = {}
 def _init(n):
     cfg = load_cfg(n); M = rig.rmodel(n)
     _G.update(n=n, M=M, cfg=cfg, sides=[Side(n, +1, cfg["ETA"], cfg["LAM"], M), Side(n, -1, cfg["ETA"], cfg["LAM"], M)],
-              W=Weight(cfg), V=(rig.PLin(cfg["v"]["x0"], cfg["v"]["dx"], cfg["v"]["ys"]) if "v" in cfg else None),
+              W=Weight(cfg), VS=[rig.PLin(t["x0"], t["dx"], t["ys"]) for t in (cfg["vs"] if "vs" in cfg else [cfg["v"]] if "v" in cfg else [])],
               MU=(rig.PLin(cfg["m"]["x0"], cfg["m"]["dx"], cfg["m"]["ys"]) if "m" in cfg else None))
 
 
@@ -246,8 +249,7 @@ def sbox(args):
                 mtb = Dual(tv + 1, (tsl, -tsl)); mtm = _G["MU"].point(sm - sd.um) + 1
             Rb = Rfun2(M, n, Pd, Wd, sd.E, sd.Eh, dwb, sd.k, sd.sign, reg, mtb)
             Rm = Rfun2(M, n, Pm, wm, sd.Em, sd.Ehm, dwm, sd.km, sd.sign, reg, mtm)
-        V = _G["V"]
-        if V is not None and s0 is not None:        # rank-one comparison term v(s) v(s-u)  (v = 0 for s <= -20)
+        for V in (_G["VS"] if s0 is not None else []):   # rank-one comparison terms v_i(s) v_i(s-u)  (v_i = 0 for |s| >= 20)
             vv, vsl = V.box(np.array([s0]), np.array([s1]))
             tv, tsl = V.box(s0 - sd.u1, s1 - sd.u0)
             Rb = Rb - Dual(vv, (vsl, z1)) * Dual(tv, (tsl, -tsl))
@@ -270,8 +272,8 @@ def sbox(args):
 if __name__ == "__main__":
     t0 = time.time(); n = N; procs = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     cfg = load_cfg(n)
-    print(f"PART (B_{n}): ETA = {cfg['ETA']}, LAM = {cfg['LAM']}, weight floor {cfg['FLOOR']}, nodes {cfg['S0']}:{cfg['DS']}:{cfg['S1']}, "
-          f"rank-one term: {'yes' if 'v' in cfg else 'no'}, multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})"), flush=True)
+    print(f"PART (B_{n}): ETA = {cfg['ETA']}, LAM = {cfg['LAM']}, weight floor {cfg['FLOOR']}, nodes {cfg['S0']}:{cfg['DS']}:{cfg['S1']}, " +
+          (f"rank-one terms: {len(cfg['vs'])}" if 'vs' in cfg else f"rank-one term: {'yes' if 'v' in cfg else 'no'}") + f", multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})"), flush=True)
     sn = s_nodes(); boxes = [(None, None)] + list(zip(sn[:-1], sn[1:]))
     print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}], {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]", flush=True)
     if len(sys.argv) > 3 and sys.argv[3] == "final":

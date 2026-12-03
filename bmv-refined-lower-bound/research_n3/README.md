@@ -265,7 +265,8 @@ The same three parts, with three additions that the larger n require:
 | 7 | ✓ (468038) | ✓ (3.04·10⁻², XI = 10.5) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
 | 8 | ✓ (3436612) | ✓ (5.30·10⁻², XI = 16) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
-| 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | first run (fine2) failed (see below); fine4 run in progress | Parts A and C done; B running |
+| 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | two rank-one terms, grid fine5: run in progress (one-term fine2/fine4 runs failed or were stopped) | Parts A and C done; B running |
+| 11 | ✓ (834298725) | running (UA = 36) | float 0.36 with three terms; rigorous first-order enclosures too loose (see below) | open |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -309,3 +310,41 @@ Provenance of the logs:
 
 The negative part of R′ grows with n (λ_min(R′) = −0.43, −0.54, −0.66 for n = 6, 7, 8). So for n ≥ 9 the
 D(k∗)D + v⊗v comparison has to be improved, for instance by optimizing d and v jointly.
+
+## Several rank-one terms (2026-12-03)
+
+The comparison operator stays positive semidefinite with any number of rank-one terms:
+P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfunction of R was removed.
+
+- For n = 10 with the stored multiplier, R has a second positive eigenvalue of 0.577. Removing it lowers the
+  float Perron value of |R′| from 0.856 to 0.639 (`multi_rank1.py`, grid h = 0.04).
+- Re-optimising the multiplier m for two terms is much better still (`weight_design.py --rank=2 --optd`).
+  For n = 10 the float Perron value is **0.398**, against 0.856–0.878 with one term, and λ_min(R′) = −0.256,
+  against −0.479.
+- n = 11 and n = 12 without a multiplier have λ_min(R) = −1.02 and −1.14. That is below −1, so no Schur weight
+  can work there until the multiplier is optimised.
+- Code:
+  - `weight_design.py --rank=K` writes the K terms as `"vs"`; a single term keeps the old `"v"` key;
+  - `partB_n.py` subtracts every term in the box enclosures. All vᵢ vanish for |s| ≥ 20, so the tail (B2) and
+    far-field (B3) bounds are unchanged.
+- **n = 10 switched to two rank-one terms (2026-12-03).**
+  - `weight_n10.json` now holds the stored multiplier plus 2 terms (float weighted Schur bound 0.670). The old
+    one-term design is in `earlier_runs/weight_n10_oneterm.json`.
+  - Rigorous single-row checks showed the one-term design fails at s ≈ 1–5: rows 1.04–1.08 even on fine4. The
+    error comes from the 1/256 u-boxes on [4, 6]. So the fine4 run was stopped
+    (`earlier_runs/partB_n10_fine4_oneterm_stopped2.log`).
+  - New grid **`fine5`**: as fine3, but with u-boxes of 1/2048 on [4, 7] (11 825 × 29 056 boxes). With the two-term
+    design, sampled rows over s ∈ [−40, 45] are all ≤ 0.89, worst near s = −4.5.
+  - The full fine5 run is in progress.
+- **n = 11 (2026-12-03).**
+  - Part C is VERIFIED (`partC_n11.log`): M₁₁ = 834 298 725, c_min = 5.742, in 70 s.
+  - Part A is running (`--ua=36`, 271 bits).
+  - Float design with three rank-one terms (`weight_n11.json`, multiplier optimised for two): weighted Schur
+    bound 0.361. With the multiplier optimised for three terms (`weight_n11_k3opt3.json`) it is 0.256.
+  - Part B is **blocked**: the rigorous first-order float64 enclosures are too loose. Sample rows on fine5 give
+    1.07 at s = −5.25 and 1.02 at s = 6; on fine3 they give up to 2.4 near s = 2.
+  - The errors peak at |u| ≈ 3.15. That is where the clean forms take over from the long boundary series, whose
+    radius covers only β ≤ 0.35, i.e. u ≥ 3.15. They also peak in the steep region s − u ∈ [−4, −2]; the
+    one-term n = 10 design shows the same effect, more weakly.
+  - Next step: higher-precision clean forms near u ≈ 3, a boundary series with a larger radius, or second-order
+    (Hessian) enclosures, which make the box error O(h²).

@@ -1,0 +1,4 @@
+PART (B_10): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one term: yes, multiplier m: yes, grid fine4
+(B1) 20017 s-boxes on [-inf, 50], 26496 u-boxes on [-50,50]
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:400: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-l09egwoo', '/mp-x7t7jyd8', '/mp-n3fpskhg', '/mp-im0zrjma', '/mp-bj7_6_ik', '/mp-9cerlnds'}
+  warnings.warn(

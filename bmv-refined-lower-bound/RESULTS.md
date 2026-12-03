@@ -200,8 +200,16 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
   - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 9.
-  - n = 10: Part C and Part A are proved (Part A: XI = 39.5, margin 1.86·10⁻², 2026-12-02); the weighted Schur
-    bound (Part B, grid fine4) is running. The float design gives Perron 0.88.
+  - n = 10: Part C and Part A are proved (Part A: XI = 39.5, margin 1.86·10⁻², 2026-12-02).
+    - With two rank-one terms in the comparison operator, P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, the float Schur bound drops
+      from 0.88 to 0.67. Sampled rigorous rows are ≤ 0.89 on grid fine5.
+    - The full Part B run is in progress (2026-12-03).
+  - n = 11: Part C is proved (M₁₁ = 834 298 725), and Part A is running.
+    - The float design with three rank-one terms gives 0.36 (0.26 with a more aggressive multiplier).
+    - The rigorous first-order float64 enclosures are too loose near |u| ≈ 3.15, where the boundary series meets
+      the clean forms. This needs higher-precision clean forms or second-order enclosures.
+  - With K = 2 terms the float bounds are 0.40 (n = 10), 0.47 (n = 11) and 0.57 (n = 12). The per-n method now looks
+    limited by rigorous arithmetic, not by the design.
   - All n need an argument uniform in n.
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
