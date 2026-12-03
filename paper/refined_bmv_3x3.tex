@@ -29,7 +29,7 @@
 \maketitle
 
 \begin{abstract}
-For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.0025$ times the largest, and for all complex $B$ whenever it is at least $0.01$ times the largest. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, conditionally on the positive semidefiniteness of one explicit kernel, and we prove it for $3\le n\le 10$: $E_{n,3}$, hence $L_{n,3}$ and $L_{3,n}$, hold for positive semidefinite matrices of \emph{every} dimension. For $n=3$ and $d\le4$ we give a second, elementary and Lean-checked proof. The proofs for general $d$ are computer-assisted, in rigorous interval and ball arithmetic. They reduce positivity of the kernel to two operator inequalities on $L^2(0,\infty)$: a Fourier positivity statement and a weighted Schur bound. For $n\ge4$ they also need an exact power series near the boundary, a rank-one term in the comparison operator (two for $n=10$) and, for $n\ge8$, an optimized multiplier. For larger $n$ the certificate remains conditional on the positive semidefiniteness of the kernel, which we conjecture for all $n$; with two rank-one terms, floating-point versions of the weighted Schur bound are $0.47$ and $0.57$ at $n=11$ and $n=12$. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
+For positive semidefinite $d\times d$ matrices $A,B$ let $\A_{n,m}(A,B)$ be the average of $\Tr W$ over all words $W$ with $n$ letters $A$ and $m$ letters $B$. Hägele's refined BMV conjecture (Open Quantum Problem 40) asserts in particular the lower bound $L_{n,m}$: $\A_{n,m}(e^{\alpha},e^{\beta})\ge \Tr e^{n\alpha+m\beta}$ for Hermitian $\alpha,\beta$. This bound contains Stahl's BMV theorem, and it was known only for $\min(n,m)\le 2$, for $d\le 2$, and for $d=3$ with $n+m\le 7$. For $3\times 3$ matrices we prove it for $\min(n,m)=3$ with $\max(n,m)\le 21$, for $\min(n,m)=4$ with $\max(n,m)\le 8$, and hence for every $n+m\le 10$ except $(5,5)$. This settles the three cases named open by Hägele. The proofs go through Hägele's stronger inequality $E_{n,m}\colon \A_{n,m}(A,B)\ge\Tr(A^{n/m}B)^m$. They combine his path expansion with explicit AM--GM ``circuit'' allocations and exact Bernstein certificates, checked twice: in Python (FLINT) and in core Lean~4. For $(5,5)$, where AM--GM certificates provably cannot reach the bound numerically, we develop sum-of-squares certificates. These use facial reduction, an exact formula on the eigenvalue edges, a blow-up of the Gram basis near the edges and a three-tier chart at the rank-one corner. With them we prove $E_{5,5}$ for all real $B$ whenever the middle eigenvalue of $A$ is at least $0.0025$ times the largest, and for all complex $B$ whenever it is at least $0.01$ times the largest. For $(n,m)=(3,3)$ we show that $E_{3,3}$ is equivalent to a strengthened third-order Lieb--Thirring inequality, and that the natural word-by-word strengthening is false. We also give an explicit Schur-product certificate that would prove $E_{n,3}$ for all $n$ in every dimension, conditionally on the positive semidefiniteness of one explicit kernel, and we prove it for $3\le n\le 11$: $E_{n,3}$, hence $L_{n,3}$ and $L_{3,n}$, hold for positive semidefinite matrices of \emph{every} dimension. For $n=3$ and $d\le4$ we give a second, elementary and Lean-checked proof. The proofs for general $d$ are computer-assisted, in rigorous interval and ball arithmetic. They reduce positivity of the kernel to two operator inequalities on $L^2(0,\infty)$: a Fourier positivity statement and a weighted Schur bound. For $n\ge4$ they also need an exact power series near the boundary, a rank-one term in the comparison operator (two for $n=10$, three for $n=11$) and, for $n\ge8$, an optimized multiplier; for $n=11$ also second-order Taylor enclosures on part of the grid. For larger $n$ the certificate remains conditional on the positive semidefiniteness of the kernel, which we conjecture for all $n$; with three rank-one terms, floating-point versions of the weighted Schur bound are $0.44$, $0.52$ and $0.62$ at $n=12,13,14$. In every dimension we prove the lower bound to first order at the Trotter limit (with an explicit arithmetic--logarithmic-mean correction), to fourth order at small norm, to second order around every commuting pair, at the exponential (generating-function) scale, and for all ``sign-problem-free'' pairs. We also reduce the full conjecture to monotonicity statements, and we rule out several natural routes.
 \end{abstract}
 
 \tableofcontents
@@ -98,8 +98,8 @@ with $c_1>0$ iff $[\alpha,\beta]\ne0$; here $\mathrm{AM}$ and $\mathrm{LM}$ are 
 
 \paragraph{Dimension four and beyond.} Section~\ref{sec:d4} proves that $E_{3,3}$, hence $L_{3,3}$, holds in \emph{every} dimension
 (Theorem~\ref{thm:alld33}, computer-assisted). For $d\le4$ it also gives an elementary, Lean-checked proof (Theorem~\ref{thm:three}). It also reduces
-$E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}). It proves this for $4\le n\le 10$
-(Theorem~\ref{thm:alldn3}). Hence $L_{n,3}$ and $L_{3,n}$ hold in every dimension for $3\le n\le 10$.
+$E_{n,3}$ in every dimension to the positive semidefiniteness of one explicit kernel (Conjecture~\ref{conj:kernel}). It proves this for $4\le n\le 11$
+(Theorem~\ref{thm:alldn3}). Hence $L_{n,3}$ and $L_{3,n}$ hold in every dimension for $3\le n\le 11$.
 
 \paragraph{Methods and verification.} Every finite-dimensional claim above reduces, through Hägele's path expansion (Lemma~\ref{lem:path}), to polynomial inequalities in the eigenvalue ratios of $A$. We certify them in exact rational arithmetic by Bernstein expansions, and for $(5,5)$ by sum-of-squares Gram matrices that are verified positive semidefinite by exact $LDL^{T}$ factorization. The certificates for Theorem~\ref{thm:main} are re-checked by an independent implementation in core Lean~4 (no Mathlib), using \texttt{native\_decide}. Section~\ref{sec:verify} describes the verification. The pen-and-paper reductions are not formalized.
 
@@ -551,13 +551,13 @@ elementary certificates of Lemmas~\ref{lem:two}--\ref{lem:3pt} give an independe
 For every $n\ge1$ and $a\ge0$, the kernel $P_a$ of Proposition~\ref{prop:explicit} is positive semidefinite on
 $(a,\infty)$. Consequently $E_{n,3}$, $L_{n,3}$ and $L_{3,n}$ hold in every dimension. Theorem~\ref{thm:alld33} is the case $n=3$.
 \end{conjecture}
-For $n=3$ its two- and three-point cases are Lemmas~\ref{lem:two} and~\ref{lem:3pt}; they give all $d\le4$. Theorem~\ref{thm:alld33} is the case $n=3$, and Theorem~\ref{thm:alldn3} below proves the cases $4\le n\le 10$.
+For $n=3$ its two- and three-point cases are Lemmas~\ref{lem:two} and~\ref{lem:3pt}; they give all $d\le4$. Theorem~\ref{thm:alld33} is the case $n=3$, and Theorem~\ref{thm:alldn3} below proves the cases $4\le n\le 11$.
 
-\subsection{The cases $(n,3)$ with $4\le n\le 10$ in every dimension}\label{sec:alldn3}
+\subsection{The cases $(n,3)$ with $4\le n\le 11$ in every dimension}\label{sec:alldn3}
 The proof of Theorem~\ref{thm:alld33} extends to $n\ne3$. The closed form of Lemma~\ref{lem:two} is no longer available, and three new ingredients replace it: cube-root variables, an exact power series near the boundary, and a rank-one term in the comparison operator.
 
-\begin{theorem}[$E_{n,3}$ in every dimension for $4\le n\le 10$]\label{thm:alldn3}
-Let $4\le n\le 10$. For positive semidefinite matrices $A,B$ of any size, $\A_{n,3}(A,B)\ge\Tr\big(A^{n/3}B\big)^3$.
+\begin{theorem}[$E_{n,3}$ in every dimension for $4\le n\le 11$]\label{thm:alldn3}
+Let $4\le n\le 11$. For positive semidefinite matrices $A,B$ of any size, $\A_{n,3}(A,B)\ge\Tr\big(A^{n/3}B\big)^3$.
 Consequently $L_{n,3}$ and $L_{3,n}$ hold for Hermitian matrices of every dimension.
 \end{theorem}
 
@@ -590,6 +590,12 @@ Cauchy estimates on the polydisc of radius $\frac12$ give $|\hat F_2(\alpha,\bet
 $0\le\alpha\le\beta\le\frac14$; interval boxes give the same bound on the rest of the triangle. The truncated series, evaluated
 exactly with a rigorous remainder, replaces the closed formula wherever $\beta\le\frac7{20}$. Two truncations are used: radius $\frac12$ with $2n+26$ degrees for $\beta\le\frac18$, and radius $\frac35$ with $2n+64$ degrees for $\frac18<\beta\le\frac7{20}$. There the factor
 $e^{(n-4)|u|/2}$ would otherwise amplify rounding errors without bound.
+The boxes of Step~4 that use second-order enclosures (for $n=11$) also use a third truncation, of radius $\frac34$ with
+$2n+80$ degrees, for $\frac7{20}<\beta\le\frac12$. The Cauchy bound only needs $s(X)$ to be analytic on $|X|\le r_0$. Since
+$s(X)^2=g(X)/\binom{n+2}2$ with $g(X)=\sum_{k\le n}(k+1)X^{3k}-\binom{n+2}2X^{2n}$, this holds when $g$ has no zero there.
+For $r_0\le\frac35$ that follows from $1-\sum_{k\ge1}(k+1)r_0^{3k}-\binom{n+2}2r_0^{2n}>0$. For $r_0=\frac34$ we isolate all
+$3n$ complex roots of the integer polynomial $g$ in Arb: the smallest modulus is $0.7908$ for $n=11$ (and $0.8007$,
+$0.8091$ for $n=12,13$).
 
 \emph{Step 3: Fourier positivity (computer-assisted).} With $\varepsilon(u)=\frac12e^{-30|u|}$ we have $\hat\kappa_n+\hat\varepsilon\ge0$.
 The proof has three parts:
@@ -606,13 +612,18 @@ $d(w')^2=T_1(s,s)\,c_n/\kappa_n(0)$ for $n\le7$. For $n=8,9,10$ we use $d=d_0\,m
 $T_1-D(k*\cdot)D$. That operator has one dominant positive eigenvalue, coming from the nearly separable behaviour of
 the kernel as $b\to a$. For $n=10$ that operator has a second positive eigenvalue, about $0.58$, and we add a second
 term: $P=D(k*\cdot)D+v_1\otimes v_1+v_2\otimes v_2$, still positive semidefinite, with $v_1,v_2$ approximating the top two
-eigenfunctions. This lowers the Perron eigenvalue of $|R|$ in the float design from $0.86$ to $0.64$. Let $R=T_1-P$ and let $h$ be a piecewise-linear weight close to the Perron vector of $|R|$. We
-prove $\sup_s h(s)^{-1}\int|R(s,t)|h(t)\,dt<1$ by three bounds:
+eigenfunctions. This lowers the Perron eigenvalue of $|R|$ in the float design from $0.86$ to $0.64$. For $n=11$ we use three such terms, with the multiplier optimized for two (float weighted Schur bound $0.36$). Let $R=T_1-P$ and let $h$ be a piecewise-linear weight close to the Perron vector of $|R|$. We
+prove $\sup_s h(s)^{-1}\int|R(s,t)|h(t)\,dt<1$ by the following bounds:
 \begin{itemize}
 \item first-order interval enclosures (interval automatic differentiation) on $4641\times6144$ boxes in
-$(\log w',u)\in[-60,40]\times[-40,40]$, plus the box $w'\in[0,e^{-60}]$. For $n=8$ the grid is refined to $10785\times17664$ boxes, because the weight ratios $h(t)/h(s)$ reach about $10$ there. For $n=9$ it is refined to $10865\times18304$ boxes, with $|u|\le50$ and $w'\le e^{50}$, because $M_9\approx2.3\cdot10^7$ makes the tail bounds larger. For $n=10$ it is refined to $11825\times29056$ boxes with the same ranges: $u$-boxes of width $2^{-11}$ on $4\le u\le7$ and $s$-boxes of width $2^{-7}$ on $10\le\log w'\le24$, where coarser boxes inflate the first-order terms;
-\item analytic tails for $|u|>40$ ($|u|>50$ for $n=9,10$);
-\item an analytic far field for $w'>e^{40}$ ($w'>e^{50}$ for $n=9,10$).
+$(\log w',u)\in[-60,40]\times[-40,40]$, plus the box $w'\in[0,e^{-60}]$. For $n=8$ the grid is refined to $10785\times17664$ boxes, because the weight ratios $h(t)/h(s)$ reach about $10$ there. For $n=9$ it is refined to $10865\times18304$ boxes, with $|u|\le50$ and $w'\le e^{50}$, because $M_9\approx2.3\cdot10^7$ makes the tail bounds larger. For $n=10$ it is refined to $11825\times29056$ boxes with the same ranges: $u$-boxes of width $2^{-11}$ on $4\le u\le7$ and $s$-boxes of width $2^{-7}$ on $10\le\log w'\le24$, where coarser boxes inflate the first-order terms. For $n=11$ it is refined to $11825\times56192$ boxes, again with $|u|\le50$ and $w'\le e^{50}$: $u$-boxes of width $2^{-12}$ on $2.5\le u\le4$, where the boundary series meets the closed formula, $2^{-11}$ on $4\le u\le12$ and $2^{-10}$ on $0\le u\le2.5$. On $70$ $s$-boxes of width $2^{-7}$ with $-6.55\le\log w'\le-6$, next to the $s$-boxes of width $2^{-9}$, the first-order bound reaches $1.42$;
+\item second-order enclosures on those $70$ boxes. Interval values, gradients and Hessians of $R$ are propagated through every formula (second-order forward automatic differentiation; a polynomial $p$ is evaluated through the Horner recurrences for $p,p',p''/2$ and the chain rule). Let a box have midpoint $(s_m,u_m)$, widths $\delta_s,\delta_u$, and Hessian enclosure $H$ on the box. Taylor's theorem gives, for every $s$ in the box,
+\[
+\int_{u\text{-box}}|R(s,u)|\,du\le L\big(|R|+|R_s|\tfrac{\delta_s}2,\ |R_u|\big)+\tfrac18|H_{ss}|\delta_s^2\delta_u+\tfrac18|H_{su}|\delta_s\delta_u^2+\tfrac1{24}|H_{uu}|\delta_u^3,
+\]
+with $R,R_s,R_u$ at the midpoint and $L(C,g)=\max_{|a|\le C}\int_{-\delta_u/2}^{\delta_u/2}|a+gt|\,dt$, which equals $C\delta_u$ if $C\ge g\delta_u/2$ and $(C^2+g^2\delta_u^2/4)/g$ otherwise. Each box takes the smaller of the first- and second-order bounds. A box whose bound exceeds its main term $C\delta_u$ by more than $10^{-3}$ (after weighting) and by more than the main term itself is split into $4\times2$ sub-boxes, and the maximum over the $s$-parts of the sum over the $u$-parts is used. With the third truncation of Step~2 this gives $0.15$--$0.27$ on the $70$ boxes; the actual row values there are $0.13$--$0.25$. Every other $s$-box has first-order bound at most $0.7993$;
+\item analytic tails for $|u|>40$ ($|u|>50$ for $n=9,10,11$);
+\item an analytic far field for $w'>e^{40}$ ($w'>e^{50}$ for $n=9,10,11$).
 \end{itemize}
 By the weighted Schur test $\|R\|<1$, so $T_1\succeq P-\|R\|\succ-I$.
 \end{proof}
@@ -627,6 +638,7 @@ $n$ & $M_n$ & $\kappa_n'(0)$ & Fourier margin & $\Xi_n$ & weighted Schur bound \
 8 & $3\,436\,612$ & $-4.92714$ & $5.30\cdot10^{-2}$ & $16$ & $0.6184$\\
 9 & $22\,918\,824$ & $-9.15480$ & $7.09\cdot10^{-2}$ & $17.5$ & $0.7280$\\
 10 & $142\,158\,305$ & $-15.62390$ & $1.86\cdot10^{-2}$ & $39.5$ & $0.9416$\\
+11 & $834\,298\,725$ & $-25.00736$ & $1.31\cdot10^{-2}$ & $66.5$ & $0.8507$\\
 \end{tabular}
 \caption{Certified constants for Theorem~\ref{thm:alldn3}. ``Fourier margin'' is the smallest value of
 $f-|f'|h-M_2h^2/2$ over the steps of the $\xi$-grid, where $f=\hat\kappa_n+\hat\varepsilon$. The last column is
@@ -641,8 +653,8 @@ rigorous:
 \item dyadic grids;
 \item Arb integrals of the analytic continuation for the Fourier values.
 \end{itemize}
-Part~B takes between half an hour and an hour on four cores for each $n\le7$, two to two and a half hours on six cores for $n=8,9$, and $4.6$ hours on six cores for $n=10$. In the float design the Perron eigenvalue of $|R|$ grows with $n$ (0.50, 0.40, 0.55, 0.70, 0.87
-for $n=4,\dots,8$, the last four with the rank-one term). With the optimized multiplier it is $0.52$, $0.68$ and $0.88$ for $n=8,9,10$, and the second rank-one term brings $n=10$ down to $0.64$. The rigorous bound $0.9416$ at $n=10$ is much weaker than this float value, because the first-order box terms dominate. Re-optimizing the multiplier for two terms gives float values $0.40$, $0.47$ and $0.57$ for $n=10,11,12$. For $n=11$, Steps 2 and 3 are verified ($M_{11}=834\,298\,725$, $\kappa_{11}'(0)=-25.00736$, Fourier margin $1.31\cdot10^{-2}$ with $\Xi_{11}=66.5$ and $U_A=36$). Step 4 for $n=11$ needs still finer grids: the first-order enclosures lose most near $|u|\approx3.15$, where the boundary series of Step 2 takes over from the closed formula. Second-order enclosures would be the natural remedy.
+Part~B takes between half an hour and an hour on four cores for each $n\le7$, two to two and a half hours on six cores for $n=8,9$, $4.6$ hours on six cores for $n=10$, and $10.1$ hours on six cores for $n=11$, plus six minutes on three cores for its $70$ second-order boxes. In the float design the Perron eigenvalue of $|R|$ grows with $n$ (0.50, 0.40, 0.55, 0.70, 0.87
+for $n=4,\dots,8$, the last four with the rank-one term). With the optimized multiplier it is $0.52$, $0.68$ and $0.88$ for $n=8,9,10$, and the second rank-one term brings $n=10$ down to $0.64$. The rigorous bound $0.9416$ at $n=10$ is much weaker than this float value, because the first-order box terms dominate. Re-optimizing the multiplier for two terms gives float values $0.40$, $0.47$ and $0.57$ for $n=10,11,12$; with a third term the float weighted Schur bounds are $0.36$, $0.44$, $0.52$ and $0.62$ for $n=11,\dots,14$. For $n\ge12$ the first-order enclosures fail even on the finest grids we tried (rows up to $1.21$ for $n=12$): in the band $\frac7{20}<\beta\lesssim\frac12$ the closed formula cancels by a factor of about $10^5$, and its box enclosures overestimate accordingly. The second-order enclosures with the third truncation give sampled rigorous rows of at most $0.50$, $0.64$ and $0.79$ for $n=12,13,14$. Steps 2 and 3 are verified for $n=12$ ($M_{12}=4\,689\,130\,967$, $\kappa_{12}'(0)=-38.06581$, Fourier margin $1.68\cdot10^{-2}$ with $\Xi_{12}=68$), and Step 2 for $n=13,14$.
 
 \section{Verification}\label{sec:verify}
 \begin{itemize}
@@ -658,7 +670,7 @@ Lemma~\ref{lem:schur} was checked on random matrices of sizes $4$--$9$, includin
 step for all five polynomials is re-checked in core Lean~4 by \texttt{native\_decide} (\texttt{lean/BMVCert33d4.lean}, 15\,s). The
 symbolic derivation of the polynomials is not.
 \item \emph{Every dimension, $(n,3)$ (Sections~\ref{sec:alld33} and~\ref{sec:alldn3}).} The scripts are in
-\texttt{research33all/} ($n=3$, Arb ball arithmetic) and \texttt{research\_n3/} ($4\le n\le10$).
+\texttt{research33all/} ($n=3$, Arb ball arithmetic) and \texttt{research\_n3/} ($4\le n\le11$).
 \begin{itemize}
 \item Part~A (Fourier positivity) and Part~B (weighted Schur bound) are rigorous: outward-rounded float64 intervals with
 automatic differentiation, Arb exponentials and Arb integrals.
@@ -676,7 +688,7 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 \begin{enumerate}
 \item The rank-one corner for $(5,5)$: $y<0.0025x$ for real $B$ and $y<0.01x$ for complex $B$ (Table~\ref{tab:55cover}). The margins decay roughly like $y$, so the limit $y\to0$ needs an asymptotic argument.
 \item $E_{n,3}$ for all $n$ (an asymptotic argument for $n\ge22$), and $E_{n,4}$ for $n\ge9$.
-\item Conjecture~\ref{conj:kernel} for $n>10$ (and for $n\le2$, where $E_{n,3}$ itself is known): prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The cases $3\le n\le 10$ are Theorems~\ref{thm:alld33} and~\ref{thm:alldn3}. With two rank-one terms the float design still leaves room at $n=11,12$ (Perron $0.47$ and $0.57$; Steps 2 and 3 are verified for $n=11$), but the comparison operator degrades as $n$ grows, so all $n$ need an argument uniform in $n$. Also: a dimension-free certificate for walks of length $m\ge4$.
+\item Conjecture~\ref{conj:kernel} for $n>11$ (and for $n\le2$, where $E_{n,3}$ itself is known): prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The cases $3\le n\le 11$ are Theorems~\ref{thm:alld33} and~\ref{thm:alldn3}. With three rank-one terms the float design still leaves room at $n=12,13,14$ (weighted Schur bounds $0.44$, $0.52$ and $0.62$; sampled rigorous rows at most $0.79$), but the comparison operator degrades as $n$ grows, so all $n$ need an argument uniform in $n$. Also: a dimension-free certificate for walks of length $m\ge4$.
 \item The general lower bound, or either monotonicity statement of the Proposition above. Each implies Stahl's theorem.
 \end{enumerate}
 

@@ -266,12 +266,16 @@ The same three parts, with three additions that the larger n require:
 | 8 | ✓ (3436612) | ✓ (5.30·10⁻², XI = 16) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
 | 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | ✓ **0.9416** (two rank-one terms, m, grid fine5, U = 50, SMAX = 50) | **E_{10,3} proved in every dimension** |
-| 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | three rank-one terms, grid fine7: running since 2026-12-03 11:00 UTC (sampled rows ≤ 0.69) | Parts A and C done; B running |
-| 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | second-order method, third series: queued after n = 11 (sampled rows ≤ 0.50) | Parts A and C done; B queued |
+| 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | ✓ **0.8507** (three rank-one terms, m, grid fine7 plus a second-order patch of 70 s-boxes, U = 50, SMAX = 50) | **E_{11,3} proved in every dimension** |
+| 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | second-order method, third series: running since 2026-12-03 21:07 UTC (sampled rows ≤ 0.50) | Parts A and C done; B running |
 | 13 | ✓ (25459080677) | running (UA = 36) | second-order method, third series: queued after n = 12 (sampled rows ≤ 0.64) | Part C done |
+| 14 | ✓ (134377701779) | running (UA = 36) | second-order method, third series: queued after n = 13 (sampled rows ≤ 0.79) | Part C done |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
+- Exception: `partB_n11_fine7.log` stops with a traceback after (B1), because that 10-hour process mixed two code
+  versions (see n = 11 below). Its (B1) results are used through `partB_n11_B1.json`, and `partB_n11.log` redoes
+  the final step.
 - The Part B certificates for n = 5 and n = 6 were first produced by the previous version of
   `rig.F2hat_auto`, which used the short series only (`earlier_runs/`; bounds 0.4627 and 0.6411). The final
   version reproduces them with slightly better bounds.
@@ -360,6 +364,32 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
     rows (s = −6, −5.25, 0.5, 4.5, 5.5) down to 0.31–0.54.
   - **`fine7`** uses the same u-boxes with 1/512 s-boxes: sampled rows ≤ 0.69. The full fine7 run (11 825 × 56 192
     boxes, about 7 h on 6 processes) started on 2026-12-03 at 11:00 UTC, right after n = 10 finished.
+  - **Part B is VERIFIED (2026-12-03, `partB_n11.log`): sup_s B_h(s) ≤ 0.85068 < 1.** With Parts A and C this
+    proves **E_{11,3} in every dimension**.
+    - The fine7 run (`partB_n11_fine7.log`, per-box results in `partB_n11_B1_fine7.json`; 36 320 s on 6 processes,
+      `BMV_GRID=fine7 BMV_U=50 BMV_SMAX=50`) certified 11 755 of the 11 825 s-boxes, with bounds ≤ 0.79931.
+    - The other 70 boxes, s ∈ [−6.547, −6.0], had first-order bounds 0.806–1.423. Below s = −6, fine7 switches from
+      s-boxes of width 1/512 to 1/128, so the s-derivative term of the first-order enclosure grows four-fold. (The
+      sampled fine7 rows were at s = −6 itself, inside the fine band, which is why they missed this.)
+    - Those 70 boxes were recomputed with the second-order enclosures, their refinement and the third series, on the
+      standard u-grid with |u| ≤ 50 (`patch_n11.py`; `partB_n11_patch.log`, `partB_n11_patch.json`; 351 s on 3
+      processes). Their bounds are now 0.150–0.266.
+    - Each s-box bound is an independent upper bound for the weighted rows of that box over |u| ≤ 50. So the merged
+      list (`partB_n11_B1.json`: per box the smaller bound, and the larger d(w) enclosure) certifies (B1). Its max is
+      0.79931, on the first-order box [−6.555, −6.547] just below the patch.
+    - `BMV_GRID=fine7 BMV_U=50 BMV_SMAX=50 python partB_n.py 11 7 final` loads the merged list, checks that its
+      boxes are exactly the fine7 s-boxes, and adds the tails |u| > 50 (B2): 0.05137. The far field w′ ≥ e^50 (B3)
+      is 0.02827.
+    - Why a separate final step: the fine7 process stopped with a traceback after printing (B1), before (B2). It had
+      run for 10 h while the second-order code was being added, so its main process still held the old `rig.py`
+      and imported the new `series_n.py` lazily at the end (`module 'rig' has no attribute 'HDual'`). The (B1)
+      numbers were already in the json; the final step redoes (B2) and (B3) with one code version.
+    - Soundness check (`order2_checks/float_row.py`): the actual row values at the midpoints of three patched boxes
+      are 0.2473, 0.1690 and 0.1340, below their bounds 0.2660, 0.1876 and 0.1498. Evaluated with the third series
+      instead of the closed forms, the actual values agree to four digits (0.2473, 0.1690). At s = −5 the actual
+      value is 0.3571, against the first-order fine7 bound 0.5784.
+    - Cross-check queued: all of Part B for n = 11 again, with the second-order method and the n = 12 settings
+      (`BMV_TAG=_o2`, log `partB_n11_o2.log`), after n = 14.
 - **n = 12 (2026-12-03).**
   - Part C is VERIFIED (`partC_n12.log`): M₁₂ = 4 689 130 967, c_min = 6.9008, in 69 s.
   - Part A is VERIFIED (`partA_n12.log`, `--ua=36`, 297 bits): κ₁₂(0) = 97.6534, κ₁₂′(0) = −38.06581,
@@ -461,3 +491,11 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
   - n = 13: 0.639, 0.378, 0.598, 0.631, 0.208, 0.039, 0.179, 0.571, 0.631 (3), 0.280 (−6).
 - n = 13 design (`weight_n13.json`, three rank-one terms, multiplier for two): Perron 0.496, weighted Schur bound
   0.521. Part C: M₁₃ = 25 459 080 677, c_min = 8.166, in 92 s.
+- n = 14 (2026-12-03): Part C is VERIFIED (`partC_n14.log`): M₁₄ = 134 377 701 779, c_min = 9.538, in 105 s.
+  Design (`weight_n14.json`, `weight_n14_design.log`; three rank-one terms, multiplier for two): Perron 0.583,
+  weighted Schur bound 0.620. The third series is admissible (r₀ = 3/4).
+  - Sampled rigorous rows (same settings as n = 12, 13): 0.742 (s = 0.5), 0.785 (−5.25), 0.743 (1.5), 0.750 (3),
+    0.349 (−6), 0.434 (5.5), 0.378 (8), 0.062 (20), 0.304 (−20).
+  - Part A (`partA_n14.log`, UA = 36) is running; Part B is queued after n = 13 (`partB_n14.log`).
+- Order of the runs (each starts when the previous Part B log shows its result): n = 12, n = 13, n = 14, then the
+  n = 11 cross-check.

@@ -199,15 +199,15 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   family.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
-  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 10.
+  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 11.
   - n = 10 was finished on 2026-12-03. Its Part B needed two rank-one terms in the comparison operator,
     P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, which lower the float Schur bound from 0.88 to 0.67. The rigorous bound on grid fine5
     is 0.9416.
-  - n = 11: Part C is proved (M₁₁ = 834 298 725), and so is Part A (XI = 66.5, margin 1.31·10⁻²). Part B (three
-    rank-one terms, grid fine7, sampled rows ≤ 0.69) has been running since 2026-12-03, 11:00 UTC (about 7 h).
-    - The float design with three rank-one terms gives 0.36 (0.26 with a more aggressive multiplier).
-    - The rigorous first-order float64 enclosures are too loose near |u| ≈ 3.15, where the boundary series meets
-      the clean forms. This needs higher-precision clean forms or second-order enclosures.
+  - n = 11 was finished on 2026-12-03 (Part C: M₁₁ = 834 298 725; Part A: XI = 66.5, margin 1.31·10⁻²).
+    - Part B uses three rank-one terms; the float design gives 0.36. The rigorous bound is **0.8507**.
+    - A first-order run on grid fine7 (10 h) certified all but 70 of its 11 825 s-boxes. Those 70 boxes lie at
+      s ∈ [−6.55, −6.0], where the grid's s-boxes become four times wider, and reached 1.42. The second-order
+      enclosures below recompute them at 0.15–0.27, just above the actual row values (0.13–0.25).
   - With K = 2 terms the float bounds are 0.40 (n = 10), 0.47 (n = 11) and 0.57 (n = 12). The per-n method now looks
     limited by rigorous arithmetic, not by the design.
   - n = 12 and n = 13 (2026-12-03). Parts C and A are proved for n = 12 (M₁₂ = 4 689 130 967, Fourier margin
@@ -219,17 +219,18 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
       - a third cancellation-free boundary series of radius 3/4. That radius is certified by isolating all
         complex roots of the polynomial under the square root in Arb; the smallest |root| is 0.80 for n = 12.
     - Checks: sampled rigorous rows ≤ 0.50 (n = 12) and ≤ 0.64 (n = 13), and actual row values below the
-      bounds. The full runs are queued after n = 11.
+      bounds. The n = 12 Part B run started on 2026-12-03 at 21:07 UTC; n = 13 and n = 14 follow.
+    - n = 14: Part C is proved (M₁₄ = 134 377 701 779); sampled rigorous rows ≤ 0.79.
   - All n need an argument uniform in n.
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
 
-## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 10 (2026-11-30 to 12-03)
+## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 11 (2026-11-30 to 12-03)
 
-**Theorem.** Let 4 ≤ n ≤ 10. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
+**Theorem.** Let 4 ≤ n ≤ 11. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
 and L_{3,n} hold in every dimension.
-- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 10.
+- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 11.
 - In dimension d ≥ 4 none of these cases was known before this work.
 
 The proof is computer-assisted. Details are in [research_n3/README.md](research_n3/README.md). It extends the method
@@ -242,7 +243,9 @@ of §2d:
    (1+x+…+xⁿ)² ≡ Σ_{k≤n}(k+1)x^k mod x^{n+1}. This gives two things:
    - |F̂₂(α,β)| ≤ M_n β^{2n−6}, by Cauchy estimates;
    - a cancellation-free evaluation for β ≤ 7/20 (Cauchy radii 1/2 and 3/5). It is needed because a factor
-     e^{(n−4)|u|/2} amplifies float rounding.
+     e^{(n−4)|u|/2} amplifies float rounding. Where the second-order enclosures are used (70 s-boxes for n = 11), a
+     third series of radius 3/4 extends this to β ≤ 1/2. Its radius is certified by isolating, in Arb, every
+     complex root of the polynomial under the square root.
 3. **Fourier positivity** of κ_n + ½e^{−30|u|} (`partA_n.py`): Arb integrals on an adaptive grid, plus three
    integrations by parts. Since 2026-12-02, ∫|κ‴| is bounded with a second-order Taylor form on each cell. That
    cuts the grid range XI from 84 to 17.5 at n = 9, and from 311 to 39.5 at n = 10.
@@ -250,7 +253,8 @@ of §2d:
    rank-one term absorbs one dominant positive eigenvalue, from the near-separable behaviour as b → a. The bound
    uses first-order interval automatic differentiation on 4641 × 6144 boxes, analytic tails, and an analytic far
    field. For n = 10 a second rank-one term absorbs the next positive eigenvalue (about 0.58), and the grid has
-   11 825 × 29 056 boxes.
+   11 825 × 29 056 boxes. For n = 11 there are three rank-one terms and 11 825 × 56 192 boxes; on 70 of the s-boxes
+   the bound uses second-order Taylor enclosures (value, gradient and Hessian intervals) instead.
 
 | n | M_n | κ_n′(0) | Fourier margin | weighted Schur bound (must be < 1) |
 |---|---|---|---|---|
@@ -261,6 +265,7 @@ of §2d:
 | 8 | 3 436 612 | −4.92714 | 5.30·10⁻² | 0.6184 (optimized multiplier d = d₀·m, refined grid) |
 | 9 | 22 918 824 | −9.15480 | 7.09·10⁻² | 0.7280 (multiplier, refined grid, \|u\| ≤ 50) |
 | 10 | 142 158 305 | −15.62390 | 1.86·10⁻² | 0.9416 (two rank-one terms, multiplier, refined grid, \|u\| ≤ 50) |
+| 11 | 834 298 725 | −25.00736 | 1.31·10⁻² | 0.8507 (three rank-one terms, multiplier, grid fine7, second-order patch) |
 
 Every floating-point step is rigorous:
 - outward-rounded intervals;

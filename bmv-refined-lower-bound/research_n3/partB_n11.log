@@ -1,0 +1,16 @@
+PART (B_11): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one terms: 3, multiplier m: yes, grid fine7
+(B1) 11825 s-boxes on [-inf, 50], 56192 u-boxes on [-50,50]
+(B1) loaded 11825 certified s-box results from partB_n11_B1.json
+(B1) max weighted row bound over s-boxes: 0.79931 (s-box [-6.5546875,-6.546875])   (0s)
+     s ~ -20: 0.2643
+     s ~ -5: 0.5784
+     s ~ -2: 0.3887
+     s ~ -1: 0.4192
+     s ~ +0: 0.6376
+     s ~ +1: 0.6979
+     s ~ +2: 0.6493
+     s ~ +5: 0.5049
+     s ~ +20: 0.0488
+(B2) tails |u|>50: <= [0.051365226257620948062906 +/- 1.36e-25]   (M = 834298725, c_min = 4920068143129/856871000000, Dmax^2 <= [1.0008808361280652924198 +/- 4.44e-24], int k <= [31.547000096308990000415 +/- 8.98e-23])
+(B3) w' >= e^50: B_h <= [0.028272204379684687572010 +/- 7.33e-26]
+RESULT (n=11): sup_s B_h(s) <= 0.85068 < 1  =>  PART (B) VERIFIED (51s)

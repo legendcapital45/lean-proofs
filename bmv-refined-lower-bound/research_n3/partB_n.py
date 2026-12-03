@@ -47,6 +47,7 @@ SF = int(os.environ.get("BMV_SF", 128))   # s-boxes of width 1/SF on [-16,16] (1
 
 
 GRID = os.environ.get("BMV_GRID", "standard")
+TAG = os.environ.get("BMV_TAG", "")             # suffix for the per-box results file partB_n{n}{TAG}_B1.json (cross-check runs)
 ORDER = int(os.environ.get("BMV_ORDER", 1))   # 2: second-order Taylor bounds on regular boxes (B1'), min with first order
 rig.FASTPOLY = ORDER == 2                      # polynomials of Dual/HDual arguments by Horner-with-derivatives + chain rule
 
@@ -475,9 +476,9 @@ if __name__ == "__main__":
     sn = s_nodes(); boxes = [(None, None)] + list(zip(sn[:-1], sn[1:]))
     print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}], {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]", flush=True)
     if len(sys.argv) > 3 and sys.argv[3] == "final":
-        res = [tuple(r) for r in json.load(open(f"partB_n{n}_B1.json"))["res"]]
+        res = [tuple(r) for r in json.load(open(f"partB_n{n}{TAG}_B1.json"))["res"]]
         assert len(res) == len(boxes) and all((r[0], r[1]) == (b[0], b[1]) for r, b in zip(res, boxes))
-        print(f"(B1) loaded {len(res)} certified s-box results from partB_n{n}_B1.json", flush=True)
+        print(f"(B1) loaded {len(res)} certified s-box results from partB_n{n}{TAG}_B1.json", flush=True)
     else:
         with Pool(procs, initializer=_init, initargs=(n,)) as pool:
             res = pool.map(sbox, boxes, chunksize=4)
@@ -486,7 +487,7 @@ if __name__ == "__main__":
     for q in (-20, -5, -2, -1, 0, 1, 2, 5, 20):
         r = min((r for r in res if r[0] is not None), key=lambda r: abs(r[0] - q)); print(f"     s ~ {q:+d}: {r[2]:.4f}")
     if not (len(sys.argv) > 3 and sys.argv[3] == "final"):
-        json.dump(dict(res=[(r[0], r[1], r[2], r[3]) for r in res]), open(f"partB_n{n}_B1.json", "w"))
+        json.dump(dict(res=[(r[0], r[1], r[2], r[3]) for r in res]), open(f"partB_n{n}{TAG}_B1.json", "w"))
     import os
     if not os.path.exists(f"consts_n{n}.json"):
         print(f"consts_n{n}.json (part C) missing: B2/B3 not evaluated"); sys.exit(1)

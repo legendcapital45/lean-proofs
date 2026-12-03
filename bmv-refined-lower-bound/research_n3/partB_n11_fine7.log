@@ -1,0 +1,32 @@
+PART (B_11): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one terms: 3, multiplier m: yes, grid fine7
+(B1) 11825 s-boxes on [-inf, 50], 56192 u-boxes on [-50,50]
+(B1) max weighted row bound over s-boxes: 1.42313 (s-box [-6.0078125,-6.0])   (36320s)
+     s ~ -20: 0.2643
+     s ~ -5: 0.5784
+     s ~ -2: 0.3887
+     s ~ -1: 0.4192
+     s ~ +0: 0.6376
+     s ~ +1: 0.6979
+     s ~ +2: 0.6493
+     s ~ +5: 0.5049
+     s ~ +20: 0.0488
+Traceback (most recent call last):
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 302, in <module>
+    if not np.all(np.isfinite(sup)):
+    ^^^^
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 209, in _init
+    r1 = M.rho1hat(cbrt(iP)); r2 = M.rho1hat(cbrt(iT))
+                                        ^^^^^^^^^^^^^^
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 117, in __init__
+    e0, e1, em = rig.exp_iv(self.u0, c), rig.exp_iv(self.u1, c), rig.exp_iv(self.um, c)
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "bmv-refined-lower-bound/research_n3/rig.py", line 215, in F2hat_auto
+    def series(n, which="small"):
+    
+  File "bmv-refined-lower-bound/research_n3/rig.py", line 185, in _series_with_rem
+    for v, ix in parts:
+      ^^^^^^^^^^^^^
+  File "bmv-refined-lower-bound/research_n3/series_n.py", line 148, in poly
+    if r is None and (isinstance(be, rig.HDual) or (rig.FASTPOLY and isinstance(be, rig.Dual))):
+                                     ^^^^^^^^^
+AttributeError: module 'rig' has no attribute 'HDual'. Did you mean: 'Dual'?
