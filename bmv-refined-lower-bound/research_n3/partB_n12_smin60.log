@@ -1,0 +1,37 @@
+PART (B_12): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one terms: 3, multiplier m: yes, grid standard (u-box 1/256, s-box 1/128), second-order box bounds (BMV_ORDER=2; refinement u x2, s x4, tol 0.001, ratio 1.0, depth 1), third series (beta <= 1/2, r0 = 3/4, N1 = 2n+80)
+(B1) 4801 s-boxes on [-inf, 60], 7424 u-boxes on [-60,60]
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ~~~~^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/pool.py", line 48, in mapstar
+    return list(map(*args))
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 282, in sbox
+    Rb = Rfun(M, n, sd, w, w3, dwb, sd.E, sd.Ei, sd.Eh, sd.E3i, sd.k, sd.sign)
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 181, in Rfun
+    return Phi - dw * dfun(M, v, v3) * k
+                      ~~~~^^^^^^^^^^
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 163, in dfun
+    return q.sqrt()
+           ~~~~~~^^
+  File "bmv-refined-lower-bound/research_n3/dualiv.py", line 91, in sqrt
+    r = self.v.sqrt()
+  File "bmv-refined-lower-bound/research_n3/ivec.py", line 74, in sqrt
+    raise ValueError("sqrt of an interval with negative part")
+ValueError: sqrt of an interval with negative part
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "bmv-refined-lower-bound/research_n3/partB_n.py", line 483, in <module>
+    with Pool(procs, initializer=_init, initargs=(n,)) as pool:
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/pool.py", line 774, in get
+    raise self._value
+ValueError: sqrt of an interval with negative part

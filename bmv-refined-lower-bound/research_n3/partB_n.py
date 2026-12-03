@@ -23,7 +23,9 @@ This program proves sup_s B_h(s) < 1 for the piecewise-linear weight h of weight
       contributes min(first-order, second-order).
  (B2) tails |u| > U, from |F2hat(alpha,beta)| <= M beta^{2(n-3)} and rho1hat >= c_min (consts_n{n}.json, part C);
  (B3) w' >= e^SMAX, from the same bounds.
-usage: python partB_n.py n [procs]"""
+s-boxes on which an enclosure cannot be evaluated get the bound inf (listed in the log; the run then fails) instead of
+aborting the run.  Environment: BMV_U, BMV_SMAX, BMV_SMIN (default -60, needs SMIN <= -U - 10), BMV_GRID, BMV_ORDER, ...
+usage: python partB_n.py n [procs] [final]"""
 import sys, time, json, math, numpy as np
 from fractions import Fraction as Fr
 from multiprocessing import Pool
@@ -36,9 +38,13 @@ import rig
 
 N = int(sys.argv[1]) if __name__ == "__main__" else None
 import os as _os
-SMIN = -60
+SMIN = int(_os.environ.get("BMV_SMIN", -60))   # regular s-boxes start at SMIN; the rows w' < e^SMIN form one first-order box
 SMAX = int(_os.environ.get("BMV_SMAX", 40))   # rows with w' > e^SMAX are handled by the far-field bound (B3)
 U = int(_os.environ.get("BMV_U", 40))         # |u| > U is handled by the tail bound (B2)
+# on the box w' < e^SMIN the first-order enclosure of d(w' e^{-u}) covers v = w' e^{-u} in [0, e^{SMIN+U}]; it must stay
+# thin there (F2hat(alpha_v, 1) > 0 is enclosed over alpha_v in [0, e^{(SMIN+U)/3}]).  U = 60 with SMIN = -60 gives
+# alpha_v up to 0.79 and an enclosure of d^2 containing negative numbers (the first n = 12 run stopped there).
+assert SMIN + U <= -10, "need SMIN <= -U - 10 (set BMV_SMIN)"
 
 
 import os
@@ -49,6 +55,9 @@ SF = int(os.environ.get("BMV_SF", 128))   # s-boxes of width 1/SF on [-16,16] (1
 GRID = os.environ.get("BMV_GRID", "standard")
 TAG = os.environ.get("BMV_TAG", "")             # suffix for the per-box results file partB_n{n}{TAG}_B1.json (cross-check runs)
 ORDER = int(os.environ.get("BMV_ORDER", 1))   # 2: second-order Taylor bounds on regular boxes (B1'), min with first order
+FAR_F = int(os.environ.get("BMV_FARF", 1))    # the box w' < e^SMIN uses the u-boxes split FAR_F-fold (a power of 2: dyadic,
+assert FAR_F >= 1 and FAR_F & (FAR_F - 1) == 0  # exact nodes).  n >= 12: there the first-order u-term of the clean forms
+                                                # near beta = 1/2 is loose (its sum grows with the box width)
 rig.FASTPOLY = ORDER == 2                      # polynomials of Dual/HDual arguments by Horner-with-derivatives + chain rule
 
 
@@ -105,8 +114,8 @@ def load_cfg(n):
 
 class Side:
     """u-boxes on one side of 0 (sign = +1: u in [0,U]; sign = -1: u in [-U,0]); exponentials from Arb."""
-    def __init__(self, n, sign, ETA, LAM, M):
-        nodes = u_nodes(); a, b = nodes[:-1], nodes[1:]
+    def __init__(self, n, sign, ETA, LAM, M, nodes=None, second=True):
+        nodes = u_nodes() if nodes is None else nodes; a, b = nodes[:-1], nodes[1:]
         self.sign = sign
         if sign > 0: self.u0, self.u1 = a, b
         else: self.u0, self.u1 = -b, -a
@@ -131,7 +140,7 @@ class Side:
         self.kap, self.kapm = kb, km
         self.k = (kb + self.Eps * IV.const(ETA)) / M.cn
         self.km = (km + self.Epsm * IV.const(ETA)) / M.cn
-        if ORDER == 2:
+        if ORDER == 2 and second:
             self.U2 = u_inputs2(n, sign, ETA, LAM, M, self.u0, self.u1)
             if REF_DEPTH == 1:                 # children of every base box, for the vectorised refinement
                 tt = np.arange(REF_U + 1) / REF_U
@@ -246,6 +255,21 @@ def _init(n):
               MU=(rig.PLin(cfg["m"]["x0"], cfg["m"]["dx"], cfg["m"]["ys"]) if "m" in cfg else None))
 
 
+def far_sides():
+    """u-boxes for the box w' < e^SMIN: the standard ones, or with BMV_FARF = F each split into F equal dyadic parts
+    (first-order inputs only; built once, by the worker that gets this box)"""
+    if "far" not in _G:
+        if FAR_F == 1:
+            _G["far"] = _G["sides"]
+        else:
+            base = u_nodes(); t = np.arange(FAR_F) / FAR_F
+            fine = np.concatenate([(base[:-1, None] + (base[1:] - base[:-1])[:, None] * t[None, :]).ravel(), base[-1:]])
+            assert np.all(np.diff(fine) > 0) and set(base) <= set(fine)
+            cfg = _G["cfg"]
+            _G["far"] = [Side(_G["n"], sg, cfg["ETA"], cfg["LAM"], _G["M"], nodes=fine, second=False) for sg in (+1, -1)]
+    return _G["far"]
+
+
 def sbox(args):
     """weighted row bound for the s-box [s0, s1] (s0 = None: the box w' in [0, e^SMIN])"""
     s0, s1 = args
@@ -278,7 +302,7 @@ def sbox(args):
             mv, msl = MU.box(np.array([s0]), np.array([s1]))
             dwb = dwb * Dual(mv + 1, (msl, z1)); dwm = dwm * (MU.point(np.array([sm])) + 1)
     total = 0.0; worst_u = None
-    for sd in _G["sides"]:
+    for sd in (far_sides() if s0 is None else _G["sides"]):
         if s0 is None:
             Rb = Rfun(M, n, sd, w, w3, dwb, sd.E, sd.Ei, sd.Eh, sd.E3i, sd.k, sd.sign)
             Rm = Rfun(M, n, sd, wm, w3m, dwm, sd.Em, sd.Eim, sd.Ehm, sd.E3im, sd.km, sd.sign)
@@ -468,20 +492,39 @@ def sbox2(args):
     return (s0, s1, total, float(S["dwb"].v.hi[0]))
 
 
+def sbox_safe(args):
+    """sbox; an exception (an enclosure that cannot be evaluated) only marks this s-box as not certified (bound inf,
+    printed to the log) instead of discarding the whole run.  inf can only make the final check fail, never pass."""
+    try:
+        return sbox(args)
+    except Exception as e:
+        print(f"  s-box [{args[0]}, {args[1]}]: {type(e).__name__}: {e} -> bound inf (not certified)", flush=True)
+        return (args[0], args[1], float("inf"), float("inf"))
+
+
 if __name__ == "__main__":
     t0 = time.time(); n = N; procs = int(sys.argv[2]) if len(sys.argv) > 2 else 4
     cfg = load_cfg(n)
     print(f"PART (B_{n}): ETA = {cfg['ETA']}, LAM = {cfg['LAM']}, weight floor {cfg['FLOOR']}, nodes {cfg['S0']}:{cfg['DS']}:{cfg['S1']}, " +
           (f"rank-one terms: {len(cfg['vs'])}" if 'vs' in cfg else f"rank-one term: {'yes' if 'v' in cfg else 'no'}") + f", multiplier m: {'yes' if 'm' in cfg else 'no'}, grid {GRID}" + ("" if GRID.startswith("fine") else f" (u-box 1/{UF}, s-box 1/{SF})") + (f", second-order box bounds (BMV_ORDER=2; refinement u x{REF_U}, s x{REF_S}, tol {REF_TOL}, ratio {REF_RATIO}, depth {REF_DEPTH})" if ORDER == 2 else "") + (f", third series (beta <= 1/2, r0 = 3/4, N1 = 2n+{rig.SERIES3_N1})" if rig.SERIES3 else ""), flush=True)
     sn = s_nodes(); boxes = [(None, None)] + list(zip(sn[:-1], sn[1:]))
-    print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}], {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]", flush=True)
+    # the box w' < e^SMIN omits the rank-one terms v_i(s) v_i(s-u) and the multiplier factors 1 + m(s), 1 + m(s-u);
+    # valid because v_i(s) = 0 and m(s) = 0 for s <= SMIN, and m(s - u) = 0 for s - u <= SMIN + U:
+    for t in (cfg["vs"] if "vs" in cfg else [cfg["v"]] if "v" in cfg else []):
+        assert t["x0"] >= SMIN and t["ys"][0] == 0
+    if "m" in cfg:
+        nz = np.nonzero(np.asarray(cfg["m"]["ys"], float))[0]
+        assert len(nz) == 0 or cfg["m"]["x0"] + (nz[0] - 1) * cfg["m"]["dx"] >= SMIN + U, "multiplier support reaches s - u <= SMIN + U"
+    smin_note = f" (regular from SMIN = {SMIN})" if SMIN != -60 else ""
+    print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}]{smin_note}, {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]"
+          + (f" ({FAR_F}-fold on the box w' < e^SMIN)" if FAR_F > 1 else ""), flush=True)
     if len(sys.argv) > 3 and sys.argv[3] == "final":
         res = [tuple(r) for r in json.load(open(f"partB_n{n}{TAG}_B1.json"))["res"]]
         assert len(res) == len(boxes) and all((r[0], r[1]) == (b[0], b[1]) for r, b in zip(res, boxes))
         print(f"(B1) loaded {len(res)} certified s-box results from partB_n{n}{TAG}_B1.json", flush=True)
     else:
         with Pool(procs, initializer=_init, initargs=(n,)) as pool:
-            res = pool.map(sbox, boxes, chunksize=4)
+            res = pool.map(sbox_safe, boxes, chunksize=4)
     worst = max(res, key=lambda r: r[2]); Dmax_box = max(r[3] for r in res)
     print(f"(B1) max weighted row bound over s-boxes: {worst[2]:.5f} (s-box [{worst[0]},{worst[1]}])   ({time.time()-t0:.0f}s)", flush=True)
     for q in (-20, -5, -2, -1, 0, 1, 2, 5, 20):

@@ -267,15 +267,20 @@ The same three parts, with three additions that the larger n require:
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
 | 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | ✓ **0.9416** (two rank-one terms, m, grid fine5, U = 50, SMAX = 50) | **E_{10,3} proved in every dimension** |
 | 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | ✓ **0.8507** (three rank-one terms, m, grid fine7 plus a second-order patch of 70 s-boxes, U = 50, SMAX = 50) | **E_{11,3} proved in every dimension** |
-| 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | second-order method, third series: running since 2026-12-03 21:07 UTC (sampled rows ≤ 0.50) | Parts A and C done; B running |
-| 13 | ✓ (25459080677) | running (UA = 36) | second-order method, third series: queued after n = 12 (sampled rows ≤ 0.64) | Part C done |
-| 14 | ✓ (134377701779) | running (UA = 36) | second-order method, third series: queued after n = 13 (sampled rows ≤ 0.79) | Part C done |
+| 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | second-order method, third series, SMIN = −80: running since 2026-12-03 22:38 UTC (the first run stopped at the box w′ < e^−60, see below; sampled rows ≤ 0.50) | Parts A and C done; B running |
+| 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | same settings: queued after n = 12 (sampled rows ≤ 0.64) | Parts A and C done; B queued |
+| 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | same settings: queued after n = 13 (sampled rows ≤ 0.79) | Parts A and C done; B queued |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
 - Exception: `partB_n11_fine7.log` stops with a traceback after (B1), because that 10-hour process mixed two code
   versions (see n = 11 below). Its (B1) results are used through `partB_n11_B1.json`, and `partB_n11.log` redoes
   the final step.
+- Exception: `partB_n12_smin60.log` is the first n = 12 Part B run. It stopped with a traceback during (B1) and
+  certifies nothing (see "First n = 12 Part B run" below).
+- `partA_n13_cr1_partial.log` and `partA_n14_cr1_partial.log` are the first Part A runs for n = 13 and 14. They
+  were stopped at ξ = 133 and 124 and are superseded by `partA_n13.log` and `partA_n14.log`.
+- In the copies on GitHub, local directory prefixes in tracebacks are shortened to `bmv-refined-lower-bound/...`.
 - The Part B certificates for n = 5 and n = 6 were first produced by the previous version of
   `rig.F2hat_auto`, which used the short series only (`earlier_runs/`; bounds 0.4627 and 0.6411). The final
   version reproduces them with slightly better bounds.
@@ -496,6 +501,44 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
   weighted Schur bound 0.620. The third series is admissible (r₀ = 3/4).
   - Sampled rigorous rows (same settings as n = 12, 13): 0.742 (s = 0.5), 0.785 (−5.25), 0.743 (1.5), 0.750 (3),
     0.349 (−6), 0.434 (5.5), 0.378 (8), 0.062 (20), 0.304 (−20).
-  - Part A (`partA_n14.log`, UA = 36) is running; Part B is queued after n = 13 (`partB_n14.log`).
+  - Part A is VERIFIED (`partA_n14.log`, see below); Part B is queued after n = 13 (`partB_n14.log`).
 - Order of the runs (each starts when the previous Part B log shows its result): n = 12, n = 13, n = 14, then the
   n = 11 cross-check.
+- **First n = 12 Part B run (21:07–22:26 UTC, `partB_n12_smin60.log`): stopped, and the fix.**
+  - The run stopped before printing any bound. On the one first-order box w′ < e^SMIN (SMIN = −60), the enclosure
+    of d(w′e^{−u})² contained negative numbers, so its square root raised `ValueError`, and `Pool.map` discarded all
+    4801 rows.
+  - The cause is the new range U = 60. That box covers v = w′e^{−u} up to e^{SMIN+U} = 1, so α_v ranges over
+    [0, 0.79]. With U = 50 (n ≤ 11) it covered only v ≤ e^{−10}. No bound was wrong; the run just stopped.
+  - Fix 1 (`partB_n.py`, `BMV_SMIN`): the regular s-boxes start at SMIN, and the program requires SMIN ≤ −U − 10.
+    The default stays −60, so all earlier runs reproduce exactly. The n = 12–14 runs use SMIN = −80 (4961 s-boxes).
+  - Fix 2 (`BMV_FARF`). Testing that box for n = 12–14 (`farbox_check.py`, `farbox_check.log`) found a second
+    problem: with the standard u-boxes its row bound is 0.603, 1.750 and 3.920, although R is tiny there
+    (R → −ETA e^{−LAM|u|}/c_n as w′ → 0). The first-order u-derivative enclosure of the clean forms just below
+    u = 3 ln 2 (β just above 1/2) is loose, and du/2·sup|R_u| sums to O(1). Splitting that box's u-boxes F-fold
+    brings it down roughly like 1/F²: 0.0140, 0.0307, 0.0629 at F = 8 and 0.0071, 0.0107, 0.0183 at F = 16. The
+    runs use `BMV_FARF=16`, which costs about a minute on one core.
+  - That box leaves out the rank-one terms and the multiplier factors. The program now checks that this is exact
+    (v_i(s) = 0 and m(s) = 0 for s ≤ SMIN, m(s−u) = 0 for s−u ≤ SMIN + U). For n = 8–14 the multiplier vanishes
+    below −9.25, so the earlier certificates (SMIN + U = −10) satisfy this too.
+  - Robustness: an s-box whose enclosure cannot be evaluated now gets the bound ∞ and a line in the log
+    (`sbox_safe`). Such a box can only make the run fail, and the other rows are kept.
+  - The chain n = 12 → 13 → 14 → n = 11 cross-check restarted at 22:38 UTC (`BMV_SMIN=-80 BMV_FARF=16`, otherwise
+    the settings above).
+- **Part A speed-up for n = 13, 14 (`partA_n.py --cellref=16 --tail4`).**
+  - The tail step (A3) needs XI with φ(XI) > 2∫|κ‴|. With cells of width 1/256, the bound for ∫|κ‴| was far too
+    big on [0, 3.25), where κ comes from the clean forms: 31 974 against a midpoint sum of 952 for n = 14. The h² term
+    of the Taylor form uses a cell enclosure of the fifth Taylor coefficient, which is very loose there.
+  - So XI was 193.5 (n = 13) and 342 (n = 14). The grid (A2) gets slower as ξ grows (smaller steps, more
+    oscillation). The first runs had reached ξ = 133 and 124 after 9.3 h and 8.7 h, and would have needed about 18 h
+    and more than 40 h in all. They were stopped; every grid step up to those points had passed
+    (`partA_n13_cr1_partial.log`, `partA_n14_cr1_partial.log`).
+  - `--cellref=16` uses cells of width 1/4096 on [0, 3.25). Then ∫|κ‴| ≤ 645.67 (n = 13) and 959.33 (n = 14), the
+    old bounds being 13 594.65 and 31 973.71, which gives XI = 11.5 and 12.
+  - `--tail4` (A3′) integrates by parts once more: ξ⁴f(ξ) ≥ ψ(ξ) + 2κ‴(0) − 2∫|κ⁗|, with
+    ψ(ξ) = −2κ′(0)ξ² + 2·ETA·LAM·ξ⁴/(LAM² + ξ²) increasing. This gives ∫|κ⁗| ≤ 3505.8 and 5781.6, and XI₄ = 9.5
+    and 10.
+  - Without the new options the program prints exactly the same lines as before (checked on n = 12).
+  - Results: **Part A is VERIFIED for n = 13 and n = 14** (`partA_n13.log`, `partA_n14.log`). The grid (A2) runs to
+    9.5 and 10, with 608 and 640 adaptive points; the smallest margin f − |f′|h − M₂h²/2 is 0.467 (ξ ≈ 7.38) and
+    0.595 (ξ ≈ 7.83). The runs took 593 s and 690 s.

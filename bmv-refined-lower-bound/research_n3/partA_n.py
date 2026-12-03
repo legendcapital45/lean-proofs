@@ -11,7 +11,13 @@ Steps (f = khat + epshat):
       I3 = int_0^inf |kappa'''| (interval Taylor arithmetic on cells, second-order Taylor form around each cell
       midpoint; tail from the power series of part C).  Hence xi^3 f(xi) >= phi(xi) - 2 I3, phi(xi) = -2 kappa'(0) xi + 2 ETA LAM xi^3/(LAM^2+xi^2), which is
       increasing when kappa'(0) <= 0; so f > 0 on [XI, inf) once phi(XI) > 2 I3.
-usage: python partA_n.py n"""
+ (A3') with --tail4, one more integration by parts (kappa is smooth on [0, inf), all its derivatives decay
+      exponentially):  khat(xi) = -2 kappa'(0)/xi^2 + 2 kappa'''(0)/xi^4 + (2/xi^4) int kappa'''' cos, hence
+      xi^4 f(xi) >= psi(xi) + 2 kappa'''(0) - 2 I4,   psi(xi) = -2 kappa'(0) xi^2 + 2 ETA LAM xi^4/(LAM^2+xi^2) (increasing),
+      I4 = int_0^inf |kappa''''| (cells as for I3; tail from the same power series with |lambda_j|^3 for lambda_j^2).
+      So f > 0 on [XI4, inf) once psi(XI4) > 2 I4 - 2 kappa'''(0); the grid (A2) then runs to min(XI, XI4).
+ --cellref=R: the cells for (A1), (A3), (A3') have width 1/(256 R) on [0, 3.25) (clean forms), 1/256 beyond.
+usage: python partA_n.py n [--ua=UA] [--cellref=R] [--tail4] [--tailonly]      (--tailonly: stop after the tail bounds)"""
 import sys, time, json, math, numpy as np, flint
 from fractions import Fraction as Fr
 from flint import arb, acb, acb_poly
@@ -111,6 +117,11 @@ if __name__ == "__main__":
     if n >= 6: UA = min(60, 72 // (n - 4))        # Arb integration range: the factor e^{(n-4)u/2} costs precision
     for a_ in sys.argv[2:]:
         if a_.startswith("--ua="): UA = int(a_[5:])   # override, e.g. when M e^{-n UA/6} would be too large
+    TAIL4 = "--tail4" in sys.argv[2:]; TAILONLY = "--tailonly" in sys.argv[2:]
+    CR = 1                 # --cellref=R: cells of width 1/(256 R) on [0, SER_U2), where kappa comes from the clean forms
+    for a_ in sys.argv[2:]:
+        if a_.startswith("--cellref="): CR = int(a_[10:])
+    assert CR >= 1 and CR & (CR - 1) == 0 and (CR == 1 or n >= 5)
     cfg = json.load(open(f"weight_n{n}.json")); consts = json.load(open(f"consts_n{n}.json"))
     ETA, LAM = Fr(cfg["eta"]).limit_denominator(1000), Fr(cfg["lam"]).limit_denominator(1000)
     PREC = 90 + int((n - 4) * UA / 2 / 0.693)
@@ -127,16 +138,25 @@ if __name__ == "__main__":
     # cells only on [0, UC]: beyond UC the factor e^{(n-4)u/2} amplifies float64 rounding, and the analytic tail
     # bound |kappa(u)| <= M e^{-n u/6} (part C) is used instead
     UC = 60 if n >= 5 else UA                     # n >= 5: the series removes the e^{(n-4)u/2} amplification
-    NCELL = UC * 256
-    U0 = np.arange(NCELL) / 256.0; U1 = (np.arange(NCELL) + 1) / 256.0
-    cK = kappa_iv(M, n, U0, U1, K=5)
-    cM = kappa_iv(M, n, (U0 + U1) / 2, (U0 + U1) / 2, K=4)
+    if CR == 1:
+        NCELL = UC * 256
+        U0 = np.arange(NCELL) / 256.0; U1 = (np.arange(NCELL) + 1) / 256.0
+    else:
+        # --cellref (2026-12-03): on [0, SER_U2) the cell enclosures of the higher Taylor coefficients of the clean forms
+        # are very loose at width 1/256 (n = 14: int|kappa'''| <= 31974 against a midpoint sum of 952), and the h^2 term
+        # of the Taylor form below inherits that; cells of width 1/(256 CR) there, 1/256 beyond (exact dyadic nodes)
+        NA = int(SER_U2 * 256 * CR); NB = int((UC - SER_U2) * 256)
+        U0 = np.concatenate([np.arange(NA) / (256.0 * CR), SER_U2 + np.arange(NB) / 256.0])
+        U1 = np.concatenate([(np.arange(NA) + 1) / (256.0 * CR), SER_U2 + (np.arange(NB) + 1) / 256.0])
+    WC = U1 - U0                                   # cell widths (powers of 2: the weighted sums below are exact scalings)
+    cK = kappa_iv(M, n, U0, U1, K=6 if TAIL4 else 5)
+    cM = kappa_iv(M, n, (U0 + U1) / 2, (U0 + U1) / 2, K=5 if TAIL4 else 4)
     # Second-order Taylor form on each cell (half-width h = 1/512, midpoint m), with c_k = kappa^(k)/k!:
     #   |c_k(u)| <= |c_k(m)| + (k+1)|c_{k+1}(m)| h + C(k+2,2) max_cell|c_{k+2}| h^2,
     # intersected with the direct cell enclosure. The crude cell enclosure only enters with h^2; the first-order
     # (mean-value) form used before 2026-12-02 overestimated int|kappa'''| about 9x (n = 9, 10).
     def taylor2_absmax(k):
-        h = 1 / 512.0
+        h = WC / 2                                 # cell half-widths (1/512 without --cellref)
         b = cM[k].absmax() + (k + 1) * cM[k + 1].absmax() * h + math.comb(k + 2, 2) * cK[k + 2].absmax() * h * h
         return np.minimum(b, cK[k].absmax())
     ak = taylor2_absmax(0)
@@ -147,13 +167,14 @@ if __name__ == "__main__":
         return Mb * (-(arb(n) * Ut) / 6).exp() * s
     mom = []
     for k in range(3):
-        s = float(np.sum((U1 ** k) * ak) / 256.0) * (1 + 1e-9)
+        s = float(np.sum((U1 ** k) * ak * WC)) * (1 + 1e-9)
         mom.append(arb(s) + tail_moment(k, UC))
     M2 = 2 * mom[2] + 12 * eta / lam ** 3
-    print(f"(A1) int|kappa| <= {mom[0].upper()}, int u|kappa| <= {mom[1].upper()}, int u^2|kappa| <= {mom[2].upper()};  M2 = {M2.upper()}", flush=True)
+    print(f"(A1) int|kappa| <= {mom[0].upper()}, int u|kappa| <= {mom[1].upper()}, int u^2|kappa| <= {mom[2].upper()};  M2 = {M2.upper()}"
+          + (f"   [cells of width 1/{256 * CR} on [0,{SER_U2}), 1/256 on [{SER_U2},{UC}]: {len(U0)} cells]" if CR > 1 else ""), flush=True)
     # (A3) I3 = int |kappa'''|: cells + power-series tail
     # second-order Taylor form of c3 = kappa'''/6 on each cell (see taylor2_absmax)
-    I3_cells = float(np.sum(6 * taylor2_absmax(3)) / 256.0) * (1 + 1e-9)
+    I3_cells = float(np.sum(6 * taylor2_absmax(3) * WC)) * (1 + 1e-9)
     r = Fr(1, 2); Cb = math.comb(n + 2, 2)
     S_ = sum((k + 1) * r ** (3 * k) for k in range(n + 1))
     Mr = arb(Fr(S_, Cb).numerator) / Fr(S_, Cb).denominator * 2 + 2 * (arb(1) / 2) ** (2 * n)
@@ -176,6 +197,28 @@ if __name__ == "__main__":
     XIf = float(XIq)
     print(f"(A3) I3 = int|kappa'''| <= {I3.upper()} (cells {I3_cells:.5f}, tail {tail3.upper()}); kappa'(0) <= {kp0.hi[0]:.6f};"
           f"  phi(XI) > 2 I3 at XI = {XIq}  =>  f(xi) > 0 for xi >= {XIq}", flush=True)
+    extra = {}
+    if TAIL4:   # (A3') I4 = int |kappa''''|: cells (second-order Taylor form of c4 = kappa''''/24) + power-series tail
+        I4_cells = float(np.sum(24 * taylor2_absmax(4) * WC)) * (1 + 1e-9)
+        tail4 = arb(0)
+        for j in range(2 * n, 400):
+            lamj = arb(n - 4) / 2 - arb(j - 6) / 3
+            cj = cij(0, j)
+            tail4 += Mr * arb(2) ** j * (arb(abs(cj.numerator)) / cj.denominator) * abs(lamj) ** 3 * (lamj * UC).exp()
+        tail4 = tail4 * 2      # j >= 400, as for tail3
+        I4 = arb(I4_cells) + tail4
+        c3 = kappa_iv(M, n, np.array([0.0]), np.array([0.0]), K=3)[3]          # kappa'''(0+)/6 (thin Jet at u = 0)
+        k3lo = 6 * arb(float(c3.lo[0]))                                         # lower bound of kappa'''(0+)
+        psi = lambda x: -2 * kp0a * x ** 2 + 2 * eta * lam * x ** 4 / (lam ** 2 + x ** 2)
+        XI4 = Fr(1, 2)
+        while not (psi(arb(XI4.numerator) / XI4.denominator) + 2 * k3lo - 2 * I4 > 0): XI4 += Fr(1, 2)
+        print(f"(A3') I4 = int|kappa''''| <= {I4.upper()} (cells {I4_cells:.5f}, tail {tail4.upper()}); kappa'''(0+) >= "
+              f"{float(k3lo.lower()):.6f};  psi(XI4) > 2 I4 - 2 kappa'''(0) at XI4 = {XI4}  =>  f(xi) > 0 for xi >= {XI4}",
+              flush=True)
+        extra = dict(I4_upper=float(I4.upper()), kappa_ppp0_lower=float(k3lo.lower()), XI3=str(XIq), XI4=str(XI4))
+        XIq = min(XIq, XI4); XIf = float(XIq)
+    if TAILONLY:
+        sys.exit(0)
     # (A2) grid
     K = KappaArb(n)
     tail0 = 2 * Mb * (arb(6) / n) * (-(arb(n) * UA) / 6).exp()
@@ -211,7 +254,7 @@ if __name__ == "__main__":
     print(f"(A2) {npts} adaptive grid points on [0,{float(xiq):.2f}] (steps <= {HX}): min over the steps of f - |f'|h - M2 h^2/2 = {worst[0]:.3e} at xi ~ {worst[1]:.2f} (f = {worst[2]:.4f})", flush=True)
     E0 = acb.integral(lambda z, a: K(z, a), 0, UA, rel_tol=arb(2) ** -40, abs_tol=arb(2) ** -50)
     khat0 = 2 * E0.real + arb(0, 1) * tail0
-    json.dump(dict(n=n, khat0_upper=float(khat0.upper()), kappa_p0_upper=float(kp0.hi[0]), I3_upper=float(I3.upper()), M2=float(M2.upper())),
+    json.dump(dict(n=n, khat0_upper=float(khat0.upper()), kappa_p0_upper=float(kp0.hi[0]), I3_upper=float(I3.upper()), M2=float(M2.upper()), **extra),
               open(f"partA_n{n}.json", "w"), indent=1)
     print(f"RESULT (n={n}): khat + epshat >= 0 on [0,inf)  =>  PART (A) VERIFIED  (khat(0) in [{khat0.lower()}, {khat0.upper()}]; "
           f"T_0 >= -2 ETA/(LAM c_n) = {-2*float(ETA)/(float(LAM)*float(M.cn.lo[0])):.4f})  ({time.time()-t0:.0f}s)")

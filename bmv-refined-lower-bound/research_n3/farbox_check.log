@@ -1,0 +1,15 @@
+n=12, SMIN=-60, U=60: ValueError: sqrt of an interval with negative part
+n=12, SMIN=-80, U=60, u-boxes split 1-fold (7424 u-boxes): row bound 0.60266, d <= 1.000000  (4s)
+n=12, SMIN=-80, U=60, u-boxes split 8-fold (59392 u-boxes): row bound 0.01402, d <= 1.000000  (31s)
+n=12, SMIN=-80, U=60, u-boxes split 16-fold (118784 u-boxes): row bound 0.00714, d <= 1.000000  (59s)
+n=12, SMIN=-80, U=60, u-boxes split 32-fold (237568 u-boxes): row bound 0.00541, d <= 1.000000  (135s)
+n=13, SMIN=-60, U=60: ValueError: sqrt of an interval with negative part
+n=13, SMIN=-80, U=60, u-boxes split 1-fold (7424 u-boxes): row bound 1.74986, d <= 1.000000  (4s)
+n=13, SMIN=-80, U=60, u-boxes split 8-fold (59392 u-boxes): row bound 0.03071, d <= 1.000000  (35s)
+n=13, SMIN=-80, U=60, u-boxes split 16-fold (118784 u-boxes): row bound 0.01074, d <= 1.000000  (67s)
+n=13, SMIN=-80, U=60, u-boxes split 32-fold (237568 u-boxes): row bound 0.00575, d <= 1.000000  (136s)
+n=14, SMIN=-60, U=60: ValueError: sqrt of an interval with negative part
+n=14, SMIN=-80, U=60, u-boxes split 1-fold (7424 u-boxes): row bound 3.91990, d <= 1.000000  (5s)
+n=14, SMIN=-80, U=60, u-boxes split 8-fold (59392 u-boxes): row bound 0.06292, d <= 1.000000  (38s)
+n=14, SMIN=-80, U=60, u-boxes split 16-fold (118784 u-boxes): row bound 0.01834, d <= 1.000000  (66s)
+n=14, SMIN=-80, U=60, u-boxes split 32-fold (237568 u-boxes): row bound 0.00720, d <= 1.000000  (129s)
