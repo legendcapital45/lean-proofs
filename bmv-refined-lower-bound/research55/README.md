@@ -161,7 +161,7 @@ seconds.
     (edge squares, S̃ × the rest, S̃·Y³ × l₁₁-free squares). This is the analogue of the Yᵉ factors in the
     (n,4) corner.
 
-## Coverage map (exact certificates), updated 2026-11-29
+## Coverage map (exact certificates), updated 2026-12-02
 
 Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact rational SOS certificate
 (identity exact, Gram matrices PSD by exact LDLᵀ) valid for every point of the region.
@@ -171,15 +171,16 @@ Coordinates: x = 1, z = 1 − V, y = 1 − V + V·S. "Certified" means an exact 
 | edges S = 0 and S = 1, all V | **proved** | **proved** | exact edge formulas (`blowup_test.py`, `edge1.py`) |
 | S ∈ [0.1, 0.9], V ∈ [0, 1] | **certified** | **certified** (the last piece S ∈ [0.1, 0.15] × V ∈ [0.95, 1] in `boxcert_complex_ext3.log`) | Bernstein-vector boxes (`boxcert.py`, `boxcert_*.jsonl`) |
 | S ∈ [0.9, 31/32], V ∈ [0, 1] | **certified** | **certified** (`boxcert_complex_ext2.log`) | boxes |
-| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 | **certified** except small boxes at V ≥ 31/32 (all with y ≤ 0.115; `boxcert_complex_ext2/ext4.log`) | boxes |
-| S ∈ [0, 1/32], V ∈ [0, 7/8] | **certified** | open | edge blow-up strip (`strip_exact.py`) |
-| S ∈ [31/32, 1], V ∈ [0, 1] | **certified** | open | edge blow-up strip (`strip_edge.py`) |
-| rank-one corner y ≤ 0.16, 0 ≤ z ≤ y (covers all remaining real gaps) | running | open | three-tier corner chart (`corner.py`) |
+| S ∈ [1/32, 0.1], V ∈ [0, 1] | **certified** except 15 tiny boxes at V ≥ 15/16 near S ≈ 0.03–0.08 (all inside the corner bands below) | **certified** except small boxes at V ≥ 31/32 (all with 0.03 ≤ y ≤ 0.115, inside the complex corner bands below; `boxcert_complex_ext2/ext4.log`) | boxes |
+| S ∈ [0, 1/32], V ∈ [0, 7/8] | **certified** | **certified** (`strip_edge_c0.log`) | edge blow-up strip (`strip_exact.py`, `strip_edge_c.py 0`) |
+| S ∈ [31/32, 1], V ∈ [0, 1] | **certified** | **certified** (six V-boxes, `strip_edge_c1.log`) | edge blow-up strip (`strip_edge.py`, `strip_edge_c.py 1`) |
+| corner 0.01 ≤ y ≤ 0.16, all 0 ≤ z ≤ y | **certified** (`corner_box_A.log`, `corner_box_C.log`) | **certified** (`corner_c_box_A.log`, `corner_c_box_C.log`) | three-tier corner chart (`corner.py`, `corner_c.py`) |
+| corner 0.0025 ≤ y ≤ 0.01 | **certified** (`corner_box_D.log`) | not run yet | corner chart |
+| corner y < 0.0025 | open | open | margins decay like y |
 
-If the corner chart certifies, **E_{5,5} ≥ 0 holds for all real 3×3 PSD B and all A**. That would be the
-complete real case of (5,5). The complex case then needs:
-- the strips and the corner chart redone with the 7-variable model;
-- the remaining complex boxes, which are cheap away from the corner.
+So **E_{5,5}(A,B) ≥ 0 for every real PSD B when y ≥ 0.0025x, and for every complex PSD B when y ≥ 0.01x**
+(A = diag(x,y,z), x ≥ y ≥ z ≥ 0). Every point with y > 0.16 lies in one of the (S,V) rows: the only (S,V)
+gaps have y ≤ 0.157, and the corner chart covers all z ∈ [0, y] for its y-range.
 
 ### Complex B near the edges (2026-11-29)
 
@@ -257,3 +258,24 @@ complete real case of (5,5). The complex case then needs:
   (`strip_edge_c.py 1`) is running. Its first box, S ∈ [31/32, 1] with V ∈ [0, ¼], is **CERTIFIED for all complex
   B** (margin 1.2·10⁻², 19 h; `strip_edge_c1.log`). The second box, V ∈ [¼, ½], is also **CERTIFIED** (margin
   4.6·10⁻³). The remaining V-boxes are running. The complex corner chart (`corner_c.py`) is queued after it.
+
+### Complex strips and corner finished (2026-12-01, documented 2026-12-02)
+
+- **[exact] Complex edge strip y = x complete** (`strip_edge_c.py 1`, `strip_edge_c1.log`): S ∈ [31/32, 1] is
+  **CERTIFIED for all complex B** on all six V-boxes: [0,¼], [¼,½], [½,¾], [¾,⅞], [⅞,15/16], [15/16,1]
+  (SCS margins 1.2·10⁻², 4.6·10⁻³, 1.3·10⁻³, 5.9·10⁻⁴, 3.9·10⁻⁴, 2.6·10⁻⁴; 1.5–2.6 h per box after the
+  first).
+- **[exact] Complex corner chart** (`corner_c.py Ya Yb 0 1`: the three-tier basis built from the complex edge roots
+  W0c in the 7-variable model):
+  - Y ∈ [1/5, 2/5], i.e. y ∈ [0.04, 0.16]: **CERTIFIED for all complex B** (SCS margin 6.2·10⁻⁵, 4.3 h;
+    `corner_c_box_A.log`);
+  - Y ∈ [1/10, 1/5], i.e. y ∈ [0.01, 0.04]: **CERTIFIED for all complex B** (margin 1.4·10⁻⁵, 2.9 h;
+    `corner_c_box_C.log`).
+  The complex margins are about half the real ones on the same bands (1.1·10⁻⁴ and 2.9·10⁻⁵).
+- ⇒ **Complex E_{5,5} ≥ 0 now holds for every A = diag(x,y,z) with y ≥ 0.01·x**, for every complex 3×3 PSD B.
+  Every complex gap of the (S,V) map has y ≤ 0.157 (the small boxes at S ∈ [1/32, 0.1], V ≥ 31/32, and the
+  corner of the y = z strip, S ≤ 1/32 with V ≥ 7/8), so the two complex corner bands cover all of it with y ≥ 0.01.
+- Not run: the complex band y ∈ [0.0025, 0.01] (`corner_c.py 1/20 1/10 0 1`). By the factor ½ its expected SCS
+  margin is about 2.4·10⁻⁶, which is below the level where the real band F already failed exact rounding
+  (first-order SCS accuracy). It would need a high-accuracy interior-point solve (Clarabel is installed, untried),
+  or a split into thinner bands.

@@ -188,7 +188,10 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   - So m = 5 walks need a stronger certificate class, e.g. sums of squares with positivity multipliers.
   - Partial results with exact SOS certificates ([research55/](research55/)):
     - all real B whenever y ≥ 0.0025x (A = diag(x,y,z));
-    - all complex B on a large region, including the edges y = z and y = x.
+    - all complex B whenever y ≥ 0.01x (the complex edge strip y = x and the complex corner bands
+      y ∈ [0.01, 0.16] were certified on 2026-12-01; see research55/README.md);
+    - the edges y = z and y = x, exactly, for all complex B.
+    - Open: the rank-one corner y < 0.0025x (real) and y < 0.01x (complex); the margins decay like y.
 - **(n,4) for n ≥ 9.** Fits fail at the rank-one corner. Extra circuits are needed there.
 - **(n,3) for n ≥ 22.** No certificate yet; an asymptotic argument would settle the rest of the family.
 - **All n for m = 3.** The margin of P_n, relative to its scale, grows with n numerically (0.003 at n = 3,

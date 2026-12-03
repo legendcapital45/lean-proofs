@@ -1,0 +1,5 @@
+bmv-refined-lower-bound/research55/corner.py:71: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  pr = cp.Problem(cp.Maximize(eps), cons); pr.solve(solver=cp.SCS, max_iters=max_iters, eps_abs=scs_eps, eps_rel=scs_eps)
+corner chart box Y in [1/5,2/5] (y in [0.0400,0.1600]), t in [0,1]: SCS optimal_inaccurate, margin 6.1974e-05  (15479s)
+  exact identity: True  (15495s)
+corner chart box Y in [1/5,2/5], t in [0,1] (y = Y^2, z = (1-t)Y^2): identity True, Bernstein Gram PSD True -> CERTIFIED for all complex PSD B  (15529s)

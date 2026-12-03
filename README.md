@@ -70,10 +70,11 @@ It has not been peer reviewed.
 
 - **(5,5), 3×3** ([`research55/`](bmv-refined-lower-bound/research55/)). Exact SOS certificates cover:
   - real B: every eigenvalue configuration with y ≥ 0.0025x (A = diag(x,y,z), x ≥ y ≥ z);
-  - complex B: a large region, including every A with 1/32 ≤ (y−z)/(x−z) ≤ 31/32 and y ≥ 0.12x;
+  - complex B: every eigenvalue configuration with y ≥ 0.01x (complex edge strips and corner bands finished
+    2026-12-01);
   - the edges y = z and y = x, exactly, for all complex B.
 
-  Open: the rank-one corner y < 0.0025x (real B), and the rest of the complex edge strips and corner.
+  Open: the rank-one corner, y < 0.0025x for real B and y < 0.01x for complex B.
 - **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 9** (Theorem 17 in the paper)
   ([`research_n3/`](bmv-refined-lower-bound/research_n3/), computer-assisted; RESULTS.md §2e).
   - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 9.
