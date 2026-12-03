@@ -595,7 +595,7 @@ $e^{(n-4)|u|/2}$ would otherwise amplify rounding errors without bound.
 The proof has three parts:
 \begin{itemize}
 \item an adaptive grid on $[0,\Xi_n]$ (dyadic steps of at most $\frac1{50}$, each chosen so that $|f'|h+M_2h^2/2\le f/2$), using Arb integrals and a second-order Taylor bound. The integrals run over $[0,U_A]$, with the tail $\int_{U_A}^\infty|\kappa_n|\le\frac6nM_ne^{-nU_A/6}$; for $n=9$ the range is $U_A=36$, at $219$ bits of precision;
-\item for $\xi\ge\Xi_n$, three integrations by parts with $\kappa_n'(0)<0$ and a rigorous bound for $\int|\kappa_n'''|$;
+\item for $\xi\ge\Xi_n$, three integrations by parts with $\kappa_n'(0)<0$ and a rigorous bound for $\int|\kappa_n'''|$. The bound comes from cells of width $\frac1{256}$ with a second-order Taylor form around each midpoint, $|c_k(u)|\le|c_k(m)|+(k+1)|c_{k+1}(m)|h+\binom{k+2}{2}\max_{\rm cell}|c_{k+2}|\,h^2$ with $c_k=\kappa_n^{(k)}/k!$, so that the crude cell enclosure enters only at order $h^2$. A first-order form overestimates $\int|\kappa_n'''|$ about ninefold, giving $\Xi_9=84$ instead of $17.5$;
 \item tails from Step 2.
 \end{itemize}
 So $T_0\succeq-2\eta/(\lambda c_n)\succ -I$, and $k=(\kappa_n+\varepsilon)/c_n$ is positive definite.
@@ -618,12 +618,12 @@ By the weighted Schur test $\|R\|<1$, so $T_1\succeq P-\|R\|\succ-I$.
 \begin{table}[ht]\centering\small
 \begin{tabular}{rrrrrr}
 $n$ & $M_n$ & $\kappa_n'(0)$ & Fourier margin & $\Xi_n$ & weighted Schur bound \\\hline
-4 & $830$ & $-0.04287$ & $1.24\cdot10^{-2}$ & $5.5$ & $0.5172$\\
-5 & $6\,156$ & $-0.27929$ & $6.29\cdot10^{-3}$ & $9.5$ & $0.4604$\\
-6 & $56\,419$ & $-0.94296$ & $1.15\cdot10^{-2}$ & $12$ & $0.6331$\\
-7 & $468\,038$ & $-2.35569$ & $1.27\cdot10^{-2}$ & $31.5$ & $0.8843$\\
-8 & $3\,436\,612$ & $-4.92714$ & $5.49\cdot10^{-3}$ & $65$ & $0.6184$\\
-9 & $22\,918\,824$ & $-9.15480$ & $3.40\cdot10^{-3}$ & $84$ & $0.7280$\\
+4 & $830$ & $-0.04287$ & $1.24\cdot10^{-2}$ & $4$ & $0.5172$\\
+5 & $6\,156$ & $-0.27929$ & $6.29\cdot10^{-3}$ & $5.5$ & $0.4604$\\
+6 & $56\,419$ & $-0.94296$ & $1.15\cdot10^{-2}$ & $7$ & $0.6331$\\
+7 & $468\,038$ & $-2.35569$ & $3.04\cdot10^{-2}$ & $10.5$ & $0.8843$\\
+8 & $3\,436\,612$ & $-4.92714$ & $5.30\cdot10^{-2}$ & $16$ & $0.6184$\\
+9 & $22\,918\,824$ & $-9.15480$ & $7.09\cdot10^{-2}$ & $17.5$ & $0.7280$\\
 \end{tabular}
 \caption{Certified constants for Theorem~\ref{thm:alldn3}. ``Fourier margin'' is the smallest value of
 $f-|f'|h-M_2h^2/2$ over the steps of the $\xi$-grid, where $f=\hat\kappa_n+\hat\varepsilon$. The last column is
@@ -639,7 +639,7 @@ rigorous:
 \item Arb integrals of the analytic continuation for the Fourier values.
 \end{itemize}
 Part~B takes between half an hour and an hour on four cores for each $n\le7$, and two to two and a half hours on six cores for $n=8,9$. In the float design the Perron eigenvalue of $|R|$ grows with $n$ (0.50, 0.40, 0.55, 0.70, 0.87
-for $n=4,\dots,8$, the last four with the rank-one term). With the optimized multiplier it is $0.52$, $0.68$ and $0.88$ for $n=8,9,10$, so $n=10$ may still be within reach of the same method.
+for $n=4,\dots,8$, the last four with the rank-one term). With the optimized multiplier it is $0.52$, $0.68$ and $0.88$ for $n=8,9,10$, so $n=10$ may still be within reach of the same method. For $n=10$, Steps 2 and 3 are already verified ($M_{10}=142\,158\,305$, $\kappa_{10}'(0)=-15.62$, Fourier margin $1.86\cdot10^{-2}$ on $[0,\Xi_{10}]$ with $\Xi_{10}=39.5$); only the rigorous Schur bound of Step 4 is missing.
 
 \section{Verification}\label{sec:verify}
 \begin{itemize}
@@ -673,7 +673,7 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 \begin{enumerate}
 \item The rank-one corner for $(5,5)$: $y<0.0025x$ for real $B$ and $y<0.01x$ for complex $B$ (Table~\ref{tab:55cover}). The margins decay roughly like $y$, so the limit $y\to0$ needs an asymptotic argument.
 \item $E_{n,3}$ for all $n$ (an asymptotic argument for $n\ge22$), and $E_{n,4}$ for $n\ge9$.
-\item Conjecture~\ref{conj:kernel} for $n>9$ (and for $n\le2$, where $E_{n,3}$ itself is known): prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The cases $3\le n\le 9$ are Theorems~\ref{thm:alld33} and~\ref{thm:alldn3}. With an optimized multiplier the float design still leaves some room at $n=10$ (Perron $0.88$), but the comparison operator degrades as $n$ grows, so all $n$ need an argument uniform in $n$. Also: a dimension-free certificate for walks of length $m\ge4$.
+\item Conjecture~\ref{conj:kernel} for $n>9$ (and for $n\le2$, where $E_{n,3}$ itself is known): prove that the explicit kernel $P_a$ is positive semidefinite. This would give the whole family $L_{n,3}$, $L_{3,n}$ in every dimension. The cases $3\le n\le 9$ are Theorems~\ref{thm:alld33} and~\ref{thm:alldn3}. With an optimized multiplier the float design still leaves some room at $n=10$ (Perron $0.88$; Steps 2 and 3 are verified there), but the comparison operator degrades as $n$ grows, so all $n$ need an argument uniform in $n$. Also: a dimension-free certificate for walks of length $m\ge4$.
 \item The general lower bound, or either monotonicity statement of the Proposition above. Each implies Stahl's theorem.
 \end{enumerate}
 

@@ -138,6 +138,13 @@ dimension.
 
    For ξ ≥ XI the proof integrates by parts three times, using κ′(0) < 0 and ∫|κ‴|. A grid with a second-order
    bound handles [0, XI].
+   - Since 2026-12-02, ∫|κ‴| (and ∫u^k|κ| for M₂) is bounded cell by cell with a **second-order Taylor form**
+     around each cell midpoint: |c_k(u)| ≤ |c_k(m)| + (k+1)|c_{k+1}(m)|h + C(k+2,2)·max_cell|c_{k+2}|·h², with
+     c_k = κ^{(k)}/k!, h = 1/512 and thin enclosures at m. The crude cell enclosure now only enters with h².
+   - The first-order (mean-value) form used before overestimated ∫|κ‴| about 9×: 1881 → 221 for n = 9 and
+     9471 → 980 for n = 10. So XI fell from 84 to 17.5 (n = 9) and from 311 to 39.5 (n = 10).
+   - Pointwise, |κ‴| is at most about 100 for n = 9 (`partA_ibp5_probe.py`). Five integrations by parts do not
+     help, because ∫|κ⁽⁵⁾| ≈ 1.4·10⁷ (n = 9) gives XI = 85.
 5. **(B) Weighted Schur bound** (`partB_n.py`). Write T₁ = D(k∗)D + R. With the piecewise-linear weight h of
    `weight_n4.json` (nodes approximate the Perron vector of |R|; floor 0.2), we prove
    sup_s (1/h(s))∫|R(s,u)|h(s−u)du < 1 by three pieces:
@@ -247,17 +254,18 @@ The same three parts, with three additions that the larger n require:
      `BMV_GRID=fine2` uses u-boxes of 1/1024 for |u| ≤ 4 and 1/256 on [4, 20], and s-boxes of 1/512 on
      [−6, 10]. Otherwise first-order box terms, multiplied by weight ratios up to about 10, dominate.
 
-**Status** (2026-12-01).
+**Status** (2026-12-02; Part A rerun for every n with the second-order Taylor form, old logs in
+`earlier_runs/partA_n*_firstorderI3.log`).
 
 | n | Part C (M) | Part A (min margin) | Part B: sup B_h | verdict |
 |---|---|---|---|---|
-| 4 | ✓ (830) | ✓ (1.24·10⁻²) | ✓ **0.5172** | **E_{4,3} proved in every dimension** |
-| 5 | ✓ (6156) | ✓ (6.29·10⁻³) | ✓ **0.4604** (with v⊗v) | **E_{5,3} proved in every dimension** |
-| 6 | ✓ (56419) | ✓ (1.15·10⁻²) | ✓ **0.6331** (with v⊗v) | **E_{6,3} proved in every dimension** |
-| 7 | ✓ (468038) | ✓ (1.27·10⁻²) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
-| 8 | ✓ (3436612) | ✓ (5.49·10⁻³, XI = 65) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
-| 9 | ✓ (22918824) | ✓ (3.40·10⁻³, XI = 84, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
-| 10 | ✓ (142158305) | running (UA = 30, XI = 311; f ≈ 8·10⁻⁴ near ξ = 270) | first run (fine2) failed (see below); rerun on fine4 | in progress |
+| 4 | ✓ (830) | ✓ (1.24·10⁻², XI = 4) | ✓ **0.5172** | **E_{4,3} proved in every dimension** |
+| 5 | ✓ (6156) | ✓ (6.29·10⁻³, XI = 5.5) | ✓ **0.4604** (with v⊗v) | **E_{5,3} proved in every dimension** |
+| 6 | ✓ (56419) | ✓ (1.15·10⁻², XI = 7) | ✓ **0.6331** (with v⊗v) | **E_{6,3} proved in every dimension** |
+| 7 | ✓ (468038) | ✓ (3.04·10⁻², XI = 10.5) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
+| 8 | ✓ (3436612) | ✓ (5.30·10⁻², XI = 16) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
+| 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
+| 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | first run (fine2) failed (see below); fine4 run in progress | Parts A and C done; B running |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -278,7 +286,13 @@ Provenance of the logs:
   - Grid `fine3` adds fine s-boxes on [10, 24]. With it the core rows reach 0.93–0.97, against a float design of
     0.878, which is too tight.
   - The current run uses `fine4`: s-boxes of 1/1024 on [−6, 10] and u-boxes of 1/2048 on [0, 4], with 20017 ×
-    26496 boxes.
+    26496 boxes. It was stopped on 2026-12-01 (disk and memory pressure) and restarted on 2026-12-02
+    (`BMV_GRID=fine4 BMV_U=50 BMV_SMAX=50`, 4 processes).
+  - **Part A for n = 10 is VERIFIED (2026-12-02, `partA_n10.log`).**
+    - With the second-order Taylor form, ∫|κ‴| ≤ 980.4 and XI = 39.5, against 311 with the first-order form.
+    - The grid has 2528 adaptive points on [0, 39.5], minimum margin 1.86·10⁻² at ξ ≈ 39.5. The run took 592 s.
+    - The first-order run had reached only ξ = 271 after 27 h
+      (`earlier_runs/partA_n10_stopped_xi271.log`).
 - **Precision bug found and fixed (2026-12-01).** `rig.exp_iv` set Arb's global precision to 96 bits and did not
   restore it, so Part A's Fourier integrals ran at 96 bits instead of the intended 90 + 0.72(n−4)·UA bits.
   - The n ≤ 8 results were still valid, since Arb's error bounds are rigorous at any precision

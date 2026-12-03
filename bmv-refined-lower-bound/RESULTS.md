@@ -200,7 +200,8 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
   - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 9.
-  - n = 10 may be reachable with the optimized multiplier (float Perron 0.88).
+  - n = 10: Part C and Part A are proved (Part A: XI = 39.5, margin 1.86·10⁻², 2026-12-02); the weighted Schur
+    bound (Part B, grid fine4) is running. The float design gives Perron 0.88.
   - All n need an argument uniform in n.
 - **The general lower bound** implies Stahl's BMV theorem (A_{n,m} ≥ 0), so a general proof must be at
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
@@ -225,7 +226,8 @@ of §2d:
    - a cancellation-free evaluation for β ≤ 7/20 (Cauchy radii 1/2 and 3/5). It is needed because a factor
      e^{(n−4)|u|/2} amplifies float rounding.
 3. **Fourier positivity** of κ_n + ½e^{−30|u|} (`partA_n.py`): Arb integrals on an adaptive grid, plus three
-   integrations by parts.
+   integrations by parts. Since 2026-12-02, ∫|κ‴| is bounded with a second-order Taylor form on each cell. That
+   cuts the grid range XI from 84 to 17.5 at n = 9, and from 311 to 39.5 at n = 10.
 4. **Weighted Schur bound** for the residual after the PSD comparison operator D(k∗)D + v⊗v (`partB_n.py`). The
    rank-one term absorbs one dominant positive eigenvalue, from the near-separable behaviour as b → a. The bound
    uses first-order interval automatic differentiation on 4641 × 6144 boxes, analytic tails, and an analytic far
@@ -236,9 +238,9 @@ of §2d:
 | 4 | 830 | −0.04287 | 1.24·10⁻² | 0.5172 |
 | 5 | 6 156 | −0.27929 | 6.3·10⁻³ | 0.4604 |
 | 6 | 56 419 | −0.94296 | 1.15·10⁻² | 0.6331 |
-| 7 | 468 038 | −2.35569 | 1.27·10⁻² | 0.8843 |
-| 8 | 3 436 612 | −4.92714 | 5.49·10⁻³ | 0.6184 (optimized multiplier d = d₀·m, refined grid) |
-| 9 | 22 918 824 | −9.15480 | 3.40·10⁻³ | 0.7280 (multiplier, refined grid, \|u\| ≤ 50) |
+| 7 | 468 038 | −2.35569 | 3.04·10⁻² | 0.8843 |
+| 8 | 3 436 612 | −4.92714 | 5.30·10⁻² | 0.6184 (optimized multiplier d = d₀·m, refined grid) |
+| 9 | 22 918 824 | −9.15480 | 7.09·10⁻² | 0.7280 (multiplier, refined grid, \|u\| ≤ 50) |
 
 Every floating-point step is rigorous:
 - outward-rounded intervals;

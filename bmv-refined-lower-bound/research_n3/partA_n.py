@@ -8,8 +8,8 @@ Steps (f = khat + epshat):
       analytic near the real axis: Q1(1,beta) has positive coefficients and sqrt(analytic=True) guards the branch cut)
       plus tails; check f(xi_j) - |f'(xi_j)| HX - M2 HX^2/2 > 0, which covers [xi_j, xi_j + HX].
  (A3) xi >= XI:  khat(xi) = -2 kappa'(0)/xi^2 + (2/xi^3) int kappa''' sin  >=  (2/xi^3)(-kappa'(0) xi - I3),
-      I3 = int_0^inf |kappa'''| (interval Taylor arithmetic on cells, mean-value form; tail from the power series of
-      part C).  Hence xi^3 f(xi) >= phi(xi) - 2 I3, phi(xi) = -2 kappa'(0) xi + 2 ETA LAM xi^3/(LAM^2+xi^2), which is
+      I3 = int_0^inf |kappa'''| (interval Taylor arithmetic on cells, second-order Taylor form around each cell
+      midpoint; tail from the power series of part C).  Hence xi^3 f(xi) >= phi(xi) - 2 I3, phi(xi) = -2 kappa'(0) xi + 2 ETA LAM xi^3/(LAM^2+xi^2), which is
       increasing when kappa'(0) <= 0; so f > 0 on [XI, inf) once phi(XI) > 2 I3.
 usage: python partA_n.py n"""
 import sys, time, json, math, numpy as np, flint
@@ -129,12 +129,17 @@ if __name__ == "__main__":
     UC = 60 if n >= 5 else UA                     # n >= 5: the series removes the e^{(n-4)u/2} amplification
     NCELL = UC * 256
     U0 = np.arange(NCELL) / 256.0; U1 = (np.arange(NCELL) + 1) / 256.0
-    cK = kappa_iv(M, n, U0, U1, K=4)
-    cM = kappa_iv(M, n, (U0 + U1) / 2, (U0 + U1) / 2, K=3)
-    hw = IV(np.full(NCELL, -1 / 512.0), np.full(NCELL, 1 / 512.0))
-    c0m = cM[0] + cK[1] * hw                                        # mean-value form of kappa on each cell
-    c0m = IV(np.maximum(c0m.lo, cK[0].lo), np.minimum(c0m.hi, cK[0].hi))
-    ak = c0m.absmax()
+    cK = kappa_iv(M, n, U0, U1, K=5)
+    cM = kappa_iv(M, n, (U0 + U1) / 2, (U0 + U1) / 2, K=4)
+    # Second-order Taylor form on each cell (half-width h = 1/512, midpoint m), with c_k = kappa^(k)/k!:
+    #   |c_k(u)| <= |c_k(m)| + (k+1)|c_{k+1}(m)| h + C(k+2,2) max_cell|c_{k+2}| h^2,
+    # intersected with the direct cell enclosure. The crude cell enclosure only enters with h^2; the first-order
+    # (mean-value) form used before 2026-12-02 overestimated int|kappa'''| about 9x (n = 9, 10).
+    def taylor2_absmax(k):
+        h = 1 / 512.0
+        b = cM[k].absmax() + (k + 1) * cM[k + 1].absmax() * h + math.comb(k + 2, 2) * cK[k + 2].absmax() * h * h
+        return np.minimum(b, cK[k].absmax())
+    ak = taylor2_absmax(0)
     def tail_moment(k, Ut):    # int_Ut^inf u^k M e^{-n u/6} du = M e^{-n Ut/6} sum_{i<=k} k!/(k-i)! Ut^{k-i} (6/n)^{i+1}
         s = arb(0)
         for i in range(k + 1):
@@ -147,10 +152,8 @@ if __name__ == "__main__":
     M2 = 2 * mom[2] + 12 * eta / lam ** 3
     print(f"(A1) int|kappa| <= {mom[0].upper()}, int u|kappa| <= {mom[1].upper()}, int u^2|kappa| <= {mom[2].upper()};  M2 = {M2.upper()}", flush=True)
     # (A3) I3 = int |kappa'''|: cells + power-series tail
-    # mean-value form of kappa'''/6 on each cell (derivative of c3 is 4 c4), intersected with the direct enclosure
-    c3 = cM[3] + cK[4] * hw * 4
-    c3 = IV(np.maximum(c3.lo, cK[3].lo), np.minimum(c3.hi, cK[3].hi))
-    I3_cells = float(np.sum(6 * c3.absmax()) / 256.0) * (1 + 1e-9)
+    # second-order Taylor form of c3 = kappa'''/6 on each cell (see taylor2_absmax)
+    I3_cells = float(np.sum(6 * taylor2_absmax(3)) / 256.0) * (1 + 1e-9)
     r = Fr(1, 2); Cb = math.comb(n + 2, 2)
     S_ = sum((k + 1) * r ** (3 * k) for k in range(n + 1))
     Mr = arb(Fr(S_, Cb).numerator) / Fr(S_, Cb).denominator * 2 + 2 * (arb(1) / 2) ** (2 * n)
