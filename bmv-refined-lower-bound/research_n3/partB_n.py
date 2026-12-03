@@ -41,6 +41,10 @@ GRID = os.environ.get("BMV_GRID", "standard")
 
 
 def u_nodes():
+    if GRID in ("fine6", "fine7"):   # n >= 11: 1/1024 on [0,2.5], 1/4096 on [2.5,4], 1/2048 on [4,12], 1/256 on [12,20], 1/32 on [20,U]
+        return np.concatenate([np.arange(0, int(2.5 * 1024) + 1) / 1024.0, 2.5 + np.arange(1, int(1.5 * 4096) + 1) / 4096.0,
+                               4 + np.arange(1, 8 * 2048 + 1) / 2048.0, 12 + np.arange(1, 8 * 256 + 1) / 256.0,
+                               20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
     if GRID == "fine5":       # n >= 11: 1/1024 on [0,4], 1/2048 on [4,7], 1/256 on [7,20], 1/32 on [20,U]
         return np.concatenate([np.arange(0, 4 * 1024 + 1) / 1024.0, 4 + np.arange(1, 3 * 2048 + 1) / 2048.0,
                                7 + np.arange(1, 13 * 256 + 1) / 256.0, 20 + np.arange(1, (U - 20) * 32 + 1) / 32.0])
@@ -59,11 +63,11 @@ def u_nodes():
 
 
 def s_nodes():
-    if GRID == "fine4":       # as fine3, with 1/1024 on [-6,10]
+    if GRID in ("fine4", "fine6"):   # as fine3, with 1/1024 on [-6,10]
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 16 * 1024) / 1024.0, 10 + np.arange(0, 14 * 128) / 128.0,
                                24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])
-    if GRID in ("fine3", "fine5"):   # as fine2, but 1/128 on [10,24] (n >= 10: coarse boxes there inflate the s-term)
+    if GRID in ("fine3", "fine5", "fine7"):   # as fine2, but 1/128 on [10,24] (n >= 10: coarse boxes there inflate the s-term)
         return np.concatenate([SMIN + np.arange(0, (-16 - SMIN) * 8) / 8.0, -16 + np.arange(0, 10 * 128) / 128.0,
                                -6 + np.arange(0, 16 * 512) / 512.0, 10 + np.arange(0, 14 * 128) / 128.0,
                                24 + np.arange(0, (SMAX - 24) * 8 + 1) / 8.0])

@@ -266,7 +266,7 @@ The same three parts, with three additions that the larger n require:
 | 8 | ✓ (3436612) | ✓ (5.30·10⁻², XI = 16) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
 | 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | two rank-one terms, grid fine5: run in progress (one-term fine2/fine4 runs failed or were stopped) | Parts A and C done; B running |
-| 11 | ✓ (834298725) | running (UA = 36) | float 0.36 with three terms; rigorous first-order enclosures too loose (see below) | open |
+| 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | three rank-one terms, grid fine7: queued after n = 10 (sampled rows ≤ 0.69) | Parts A and C done; B queued |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -338,7 +338,7 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
   - The full fine5 run is in progress.
 - **n = 11 (2026-12-03).**
   - Part C is VERIFIED (`partC_n11.log`): M₁₁ = 834 298 725, c_min = 5.742, in 70 s.
-  - Part A is running (`--ua=36`, 271 bits).
+  - Part A is **VERIFIED** (`partA_n11.log`): ∫|κ‴| ≤ 2473, XI = 66.5, 5403 adaptive points, margin 1.31·10⁻².
   - Float design with three rank-one terms (`weight_n11.json`, multiplier optimised for two): weighted Schur
     bound 0.361. With the multiplier optimised for three terms (`weight_n11_k3opt3.json`) it is 0.256.
   - Part B is **blocked**: the rigorous first-order float64 enclosures are too loose. Sample rows on fine5 give
@@ -348,3 +348,8 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
     one-term n = 10 design shows the same effect, more weakly.
   - Next step: higher-precision clean forms near u ≈ 3, a boundary series with a larger radius, or second-order
     (Hessian) enclosures, which make the box error O(h²).
+  - Meanwhile targeted grids work. **`fine6`** has u-boxes of 1/4096 on [2.5, 4] (the series/clean-form
+    switch), 1/2048 on [4, 12] and 1/1024 on [0, 2.5], with s-boxes of 1/1024 on [−6, 10]. It brings the failing
+    rows (s = −6, −5.25, 0.5, 4.5, 5.5) down to 0.31–0.54.
+  - **`fine7`** uses the same u-boxes with 1/512 s-boxes: sampled rows ≤ 0.69. The full fine7 run (11 825 × 56 192
+    boxes, about 7 h on 6 processes) is queued after n = 10 (`scratchpad/queue_n11.sh`).

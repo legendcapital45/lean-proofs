@@ -204,7 +204,8 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
     - With two rank-one terms in the comparison operator, P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, the float Schur bound drops
       from 0.88 to 0.67. Sampled rigorous rows are ≤ 0.89 on grid fine5.
     - The full Part B run is in progress (2026-12-03).
-  - n = 11: Part C is proved (M₁₁ = 834 298 725), and Part A is running.
+  - n = 11: Part C is proved (M₁₁ = 834 298 725), and so is Part A (XI = 66.5, margin 1.31·10⁻²). Part B (three
+    rank-one terms, grid fine7, sampled rows ≤ 0.69) is queued.
     - The float design with three rank-one terms gives 0.36 (0.26 with a more aggressive multiplier).
     - The rigorous first-order float64 enclosures are too loose near |u| ≈ 3.15, where the boundary series meets
       the clean forms. This needs higher-precision clean forms or second-order enclosures.

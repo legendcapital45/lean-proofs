@@ -15,8 +15,10 @@ of formalized problems. They are submitted as pull requests to
   [`../PartitionChains.lean`](../PartitionChains.lean) to the site's definitions and Mathlib. It has **2932**
   counted characters, against **9975** for the merged proof (71% shorter).
 - **Submission status.** Prepared on 2026-12-02 as a single commit on branch `oma/oeis-a331957` of the fork
-  legendcapital45/open-math-agents. It changes only `proofs/oeis-a331957.lean`. That evening GitHub rejected every
-  ref update on the fork with server errors, so the pull request link will be added here once it is open.
+  legendcapital45/open-math-agents. It changes only `proofs/oeis-a331957.lean`.
+  - The fork had not been synced since 2026-11-29, while upstream merges several hundred pull requests an hour. GitHub
+    now times out on everything that compares the fork with upstream: its pages, "Sync fork", and pull requests.
+  - The fork will be re-created from the current upstream, and the pull request link added here once it is open.
 
 ## The argument
 
