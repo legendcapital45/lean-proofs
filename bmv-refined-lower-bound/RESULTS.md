@@ -199,13 +199,12 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   family.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
-  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 9.
-  - n = 10: Part C and Part A are proved (Part A: XI = 39.5, margin 1.86·10⁻², 2026-12-02).
-    - With two rank-one terms in the comparison operator, P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, the float Schur bound drops
-      from 0.88 to 0.67. Sampled rigorous rows are ≤ 0.89 on grid fine5.
-    - The full Part B run is in progress (2026-12-03).
+  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 10.
+  - n = 10 was finished on 2026-12-03. Its Part B needed two rank-one terms in the comparison operator,
+    P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, which lower the float Schur bound from 0.88 to 0.67. The rigorous bound on grid fine5
+    is 0.9416.
   - n = 11: Part C is proved (M₁₁ = 834 298 725), and so is Part A (XI = 66.5, margin 1.31·10⁻²). Part B (three
-    rank-one terms, grid fine7, sampled rows ≤ 0.69) is queued.
+    rank-one terms, grid fine7, sampled rows ≤ 0.69) has been running since 2026-12-03, 11:00 UTC (about 7 h).
     - The float design with three rank-one terms gives 0.36 (0.26 with a more aggressive multiplier).
     - The rigorous first-order float64 enclosures are too loose near |u| ≈ 3.15, where the boundary series meets
       the clean forms. This needs higher-precision clean forms or second-order enclosures.
@@ -216,11 +215,11 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   least that deep. Proven for every d: the bound holds asymptotically near the Trotter limit (strictly
   for non-commuting pairs), and at the exponential/generating-function scale ([ASYMPTOTICS.md](ASYMPTOTICS.md)).
 
-## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 9 (2026-11-30/12-01)
+## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 10 (2026-11-30 to 12-03)
 
-**Theorem.** Let 4 ≤ n ≤ 9. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
+**Theorem.** Let 4 ≤ n ≤ 10. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
 and L_{3,n} hold in every dimension.
-- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 9.
+- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 10.
 - In dimension d ≥ 4 none of these cases was known before this work.
 
 The proof is computer-assisted. Details are in [research_n3/README.md](research_n3/README.md). It extends the method
@@ -240,7 +239,8 @@ of §2d:
 4. **Weighted Schur bound** for the residual after the PSD comparison operator D(k∗)D + v⊗v (`partB_n.py`). The
    rank-one term absorbs one dominant positive eigenvalue, from the near-separable behaviour as b → a. The bound
    uses first-order interval automatic differentiation on 4641 × 6144 boxes, analytic tails, and an analytic far
-   field.
+   field. For n = 10 a second rank-one term absorbs the next positive eigenvalue (about 0.58), and the grid has
+   11 825 × 29 056 boxes.
 
 | n | M_n | κ_n′(0) | Fourier margin | weighted Schur bound (must be < 1) |
 |---|---|---|---|---|
@@ -250,6 +250,7 @@ of §2d:
 | 7 | 468 038 | −2.35569 | 3.04·10⁻² | 0.8843 |
 | 8 | 3 436 612 | −4.92714 | 5.30·10⁻² | 0.6184 (optimized multiplier d = d₀·m, refined grid) |
 | 9 | 22 918 824 | −9.15480 | 7.09·10⁻² | 0.7280 (multiplier, refined grid, \|u\| ≤ 50) |
+| 10 | 142 158 305 | −15.62390 | 1.86·10⁻² | 0.9416 (two rank-one terms, multiplier, refined grid, \|u\| ≤ 50) |
 
 Every floating-point step is rigorous:
 - outward-rounded intervals;

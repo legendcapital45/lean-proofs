@@ -75,12 +75,13 @@ It has not been peer reviewed.
   - the edges y = z and y = x, exactly, for all complex B.
 
   Open: the rank-one corner, y < 0.0025x for real B and y < 0.01x for complex B.
-- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 9** (Theorem 17 in the paper)
+- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 10** (Theorem 17 in the paper)
   ([`research_n3/`](bmv-refined-lower-bound/research_n3/), computer-assisted; RESULTS.md §2e).
-  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 9.
-  - The proof uses an exact boundary power series, a rank-one PSD term in the comparison operator (and, for
-    n = 8, 9, an optimized multiplier), and a weighted Schur test with bounds 0.517, 0.460, 0.633, 0.884,
-    0.618, 0.728 < 1.
+  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 10.
+  - The proof uses an exact boundary power series, a rank-one PSD term in the comparison operator (two for
+    n = 10; and, for n = 8, 9, 10, an optimized multiplier), and a weighted Schur test with bounds 0.517, 0.460,
+    0.633, 0.884, 0.618, 0.728, 0.942 < 1.
+  - n = 11: Parts A and C are proved; the Schur-bound run (three rank-one terms) is in progress.
 - **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper;
   [`research33all/`](bmv-refined-lower-bound/research33all/), computer-assisted in Arb ball arithmetic).
   - For PSD matrices of any size, A_{3,3}(A,B) ≥ Tr(AB)³, hence Tr e^{3α+3β} ≤ A_{3,3}(e^α,e^β).

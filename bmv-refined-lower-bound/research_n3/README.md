@@ -254,7 +254,7 @@ The same three parts, with three additions that the larger n require:
      `BMV_GRID=fine2` uses u-boxes of 1/1024 for |u| ≤ 4 and 1/256 on [4, 20], and s-boxes of 1/512 on
      [−6, 10]. Otherwise first-order box terms, multiplied by weight ratios up to about 10, dominate.
 
-**Status** (2026-12-02; Part A rerun for every n with the second-order Taylor form, old logs in
+**Status** (2026-12-03; Part A rerun for every n with the second-order Taylor form, old logs in
 `earlier_runs/partA_n*_firstorderI3.log`).
 
 | n | Part C (M) | Part A (min margin) | Part B: sup B_h | verdict |
@@ -265,8 +265,8 @@ The same three parts, with three additions that the larger n require:
 | 7 | ✓ (468038) | ✓ (3.04·10⁻², XI = 10.5) | ✓ **0.8843** (with v⊗v) | **E_{7,3} proved in every dimension** |
 | 8 | ✓ (3436612) | ✓ (5.30·10⁻², XI = 16) | ✓ **0.6184** (v⊗v, multiplier m, grid fine2) | **E_{8,3} proved in every dimension** |
 | 9 | ✓ (22918824) | ✓ (7.09·10⁻², XI = 17.5, UA = 36) | ✓ **0.7280** (v⊗v, m, grid fine2, U = 50, SMAX = 50) | **E_{9,3} proved in every dimension** |
-| 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | two rank-one terms, grid fine5: run in progress (one-term fine2/fine4 runs failed or were stopped) | Parts A and C done; B running |
-| 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | three rank-one terms, grid fine7: queued after n = 10 (sampled rows ≤ 0.69) | Parts A and C done; B queued |
+| 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | ✓ **0.9416** (two rank-one terms, m, grid fine5, U = 50, SMAX = 50) | **E_{10,3} proved in every dimension** |
+| 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | three rank-one terms, grid fine7: running since 2026-12-03 11:00 UTC (sampled rows ≤ 0.69) | Parts A and C done; B running |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -279,16 +279,16 @@ Provenance of the logs:
 - n = 8 uses `BMV_GRID=fine`: u-boxes of width 1/1024 for |u| ≤ 4, and s-boxes of width 1/512 for |s| ≤ 6. At
   n = 7 the first-order box terms added 0.115 to the float value; the fine grid cuts this by about 4×.
 - Part A uses adaptive ξ-steps (|f′|h + M₂h²/2 ≤ f/2). Its cells use both series.
-- **n = 10 (in progress).**
+- **n = 10 (done 2026-12-03; the final design is in "Several rank-one terms" below).**
   - The first Part B run on `fine2` failed (`earlier_runs/partB_n10_fine2_overflow.log`), for two reasons:
     - three boxes at s ≥ 49.6 overflowed float64 in ρ₁ρ₁. For n ≥ 10 the code now uses √ρ₁·√ρ₂; n ≤ 9 keeps
       the original form, so its logs reproduce exactly;
     - the row at s ≈ 16 reached 1.84 on 1/8-wide s-boxes. On 1/128-wide boxes the same row is 0.011.
   - Grid `fine3` adds fine s-boxes on [10, 24]. With it the core rows reach 0.93–0.97, against a float design of
     0.878, which is too tight.
-  - The current run uses `fine4`: s-boxes of 1/1024 on [−6, 10] and u-boxes of 1/2048 on [0, 4], with 20017 ×
-    26496 boxes. It was stopped on 2026-12-01 (disk and memory pressure) and restarted on 2026-12-02
-    (`BMV_GRID=fine4 BMV_U=50 BMV_SMAX=50`, 4 processes).
+  - A one-term run on `fine4` (s-boxes of 1/1024 on [−6, 10], u-boxes of 1/2048 on [0, 4], 20017 × 26496 boxes)
+    was stopped on 2026-12-01 (disk and memory pressure) and restarted on 2026-12-02. It was stopped for good on
+    2026-12-03, when single-row checks showed that the one-term design fails (see below).
   - **Part A for n = 10 is VERIFIED (2026-12-02, `partA_n10.log`).**
     - With the second-order Taylor form, ∫|κ‴| ≤ 980.4 and XI = 39.5, against 311 with the first-order form.
     - The grid has 2528 adaptive points on [0, 39.5], minimum margin 1.86·10⁻² at ξ ≈ 39.5. The run took 592 s.
@@ -335,7 +335,12 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
     (`earlier_runs/partB_n10_fine4_oneterm_stopped2.log`).
   - New grid **`fine5`**: as fine3, but with u-boxes of 1/2048 on [4, 7] (11 825 × 29 056 boxes). With the two-term
     design, sampled rows over s ∈ [−40, 45] are all ≤ 0.89, worst near s = −4.5.
-  - The full fine5 run is in progress.
+  - **The full fine5 run passed (2026-12-03, `partB_n10.log`):** sup_s B_h(s) ≤ **0.94164** < 1, in 16 444 s on 6
+    processes (`BMV_GRID=fine5 BMV_U=50 BMV_SMAX=50`).
+    - The box part (B1) is 0.93069, worst on the s-box [−4.75, −4.748]. The tails |u| > 50 (B2) add 0.0109, and
+      the far field w′ ≥ e^50 (B3) gives 0.0062.
+    - With Parts A and C this proves **E_{10,3} in every dimension**.
+    - The gap to the float value 0.670 is the first-order box error.
 - **n = 11 (2026-12-03).**
   - Part C is VERIFIED (`partC_n11.log`): M₁₁ = 834 298 725, c_min = 5.742, in 70 s.
   - Part A is **VERIFIED** (`partA_n11.log`): ∫|κ‴| ≤ 2473, XI = 66.5, 5403 adaptive points, margin 1.31·10⁻².
@@ -352,4 +357,4 @@ P = D(k∗)D + Σᵢ vᵢ⊗vᵢ. Before this, only the top positive eigenfuncti
     switch), 1/2048 on [4, 12] and 1/1024 on [0, 2.5], with s-boxes of 1/1024 on [−6, 10]. It brings the failing
     rows (s = −6, −5.25, 0.5, 4.5, 5.5) down to 0.31–0.54.
   - **`fine7`** uses the same u-boxes with 1/512 s-boxes: sampled rows ≤ 0.69. The full fine7 run (11 825 × 56 192
-    boxes, about 7 h on 6 processes) is queued after n = 10 (`scratchpad/queue_n11.sh`).
+    boxes, about 7 h on 6 processes) started on 2026-12-03 at 11:00 UTC, right after n = 10 finished.
