@@ -18,7 +18,12 @@ of formalized problems. They are submitted as pull requests to
   legendcapital45/open-math-agents. It changes only `proofs/oeis-a331957.lean`.
   - The fork had not been synced since 2026-11-29, while upstream merges several hundred pull requests an hour. GitHub
     now times out on everything that compares the fork with upstream: its pages, "Sync fork", and pull requests.
-  - The fork will be re-created from the current upstream, and the pull request link added here once it is open.
+  - On 2026-12-04 the stale fork was deleted and re-created from the current upstream (main at `ec0ea12`); the proof
+    went in as commit `0578182` on `oma/oeis-a331957`.
+  - **Pull request: [lefttosolve2/open-math-agents#188659](https://github.com/lefttosolve2/open-math-agents/pull/188659)**
+    ("oeis-a331957", opened 2026-12-04 00:45 UTC). It replaces the 9975-character proof with one of 2932 characters
+    (comments and whitespace not counted, as in the site's `tools/prooflen.py`). The site's CI check on Lean v4.33.1
+    is its first run there.
 
 ## The argument
 
