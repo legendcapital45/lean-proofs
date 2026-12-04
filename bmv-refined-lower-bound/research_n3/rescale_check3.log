@@ -1,0 +1,4 @@
+n = 14: U = 60, SMAX = 60, SMIN = -80, ORDER = 2, FARF = 16
+s-box [0.3828125, 0.390625]: rescale=0: row 0.75934, d-bound 0.3331 (9s, refined 153) | rescale=1: row 0.71967, d-bound 0.3331 (8s, refined 81)
+s-box [-4.0, -3.9921875]: rescale=0: row 0.67928, d-bound 0.9949 (16s, refined 18) | rescale=1: row 0.66185, d-bound 0.9949 (26s, refined 16)
+s-box [None, -80]: rescale=0: row 0.01834, d-bound 1 (114s, refined 16) | rescale=1: row 0.01582, d-bound 1 (44s, refined 16)

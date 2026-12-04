@@ -1,0 +1,14 @@
+n = 13: U = 60, SMAX = 60, SMIN = -80, ORDER = 2, FARF = 16
+s-box [0.3828125, 0.390625]: rescale=0: row 0.64886, d-bound 0.322 (7s, refined 75) | rescale=1: row 0.61393, d-bound 0.322 (6s, refined 14)
+s-box [-5.25, -5.2421875]: rescale=0: row 0.59805, d-bound 0.9979 (9s, refined 19) | rescale=1: row 0.58869, d-bound 0.9979 (9s, refined 16)
+n = 15: U = 70, SMAX = 70, SMIN = -80, ORDER = 2, FARF = 16
+s-box [0.3828125, 0.390625]: rescale=1: row 0.89738, d-bound 0.3469 (8s, refined 111)
+s-box [0.5, 0.5078125]: rescale=1: row 0.87232, d-bound 0.3297 (8s, refined 107)
+s-box [1.5, 1.5078125]: rescale=1: row 0.84504, d-bound 0.2449 (7s, refined 65)
+s-box [3.0, 3.0078125]: rescale=1: row 0.84413, d-bound 0.1501 (8s, refined 39)
+s-box [-5.25, -5.2421875]: rescale=1: row 0.61668, d-bound 1.001 (10s, refined 24)
+s-box [-1.0, -0.9921875]: rescale=1: row 0.85156, d-bound 0.6797 (8s, refined 16)
+s-box [8.0, 8.125]: rescale=1: row 12.04464, d-bound 0.01286 (10s, refined 651)
+s-box [20.0, 20.125]: rescale=1: row 0.04933, d-bound 2.184e-05 (7s, refined 68)
+s-box [-20.0, -19.875]: rescale=1: row 0.39700, d-bound 1 (10s, refined 152)
+s-box [None, -80]: rescale=1: row 0.02263, d-bound 1 (58s, refined 152)

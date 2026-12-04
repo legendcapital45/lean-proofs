@@ -1,0 +1,7 @@
+(C1) Q1(1,T)*binom(n+2,2) = [17, 34, 51, 84, 117, 150, 198, 246, 294, 356, 418, 480, 555, 630, 705, 792, 726, 660, 605, 550, 495, 450, 405, 360, 324, 288, 252, 224, 196, 168, 147, 126, 105, 90, 75, 60, 50, 40, 30, 24, 18, 12, 9, 6, 3, 2, 1] (high->low): all coefficients > 0: True
+(C1) numeric checks (40 digits): max|P(a;a,c)| = 6.31e-30, max|F1(a;a,c)| = 2.54e-28, max|rho0 - sigma_b(a)(2/(3B^2))sqrt(Q1(B,B))| = 1.97e-31
+(C2) rho1hat >= 12.599240 on [0,1] (4096 cells): c_min = 2846961774037/225963000000  > 0: True
+(C3) P(A,B,1): all monomials of total degree < 32 vanish (exact): True  
+(C3) r = 1/2, beta0 = 1/4: Re(C Delta_n) >= 0.6939 > 0: True; M_r <= 0.01707; M_small <= 3.502e+12
+(C4) |F2hat| <= 14814879687491.46094 beta^26 for beta in [1/4,1] (dyadic cells 1/256): M_box = 237038074999863391/16000
+RESULT (n=16): M = 14814879687492, c_min = 2846961774037/225963000000 => PART (C) VERIFIED (111s)

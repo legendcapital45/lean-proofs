@@ -269,8 +269,9 @@ The same three parts, with three additions that the larger n require:
 | 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | ✓ **0.8507** (three rank-one terms, m, grid fine7 plus a second-order patch of 70 s-boxes, U = 50, SMAX = 50) | **E_{11,3} proved in every dimension** |
 | 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | ✓ **0.5082** (three rank-one terms, m, second-order bounds on every box, third series, U = SMAX = 60, SMIN = −80, far box 16-fold) | **E_{12,3} proved in every dimension** |
 | 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | ✓ **0.6560** (same settings as n = 12) | **E_{13,3} proved in every dimension** |
-| 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | same settings: running since 2026-12-04 02:27 UTC (sampled rows ≤ 0.79) | Parts A and C done; B running |
-| 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | not yet run: w′^{n−3} overflows double precision at w′ = e^60 (sample rows `rows_n15.log` all inf), so it needs rescaled arithmetic; float design 0.774 | Parts A and C done |
+| 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | ✓ **0.8171** (same settings as n = 12) | **E_{14,3} proved in every dimension** |
+| 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | running since 2026-12-04 04:07 UTC with `BMV_RESCALE=1` (overflow-free scale factor), U = SMAX = 70; sampled rows ≤ 0.897 (`rescale_check.log`, `rescale_check2.log`; the earlier samples `rows_n15.log` were all inf from the overflow); float design 0.774 | Parts A and C done; B running |
+| 16 | ✓ (14814879687492) | ✓ (8.98·10⁻¹, XI = 12, UA = 36; `--cellref=16 --tail4`) | after n = 15: standard pass, then stronger refinement on the boxes ≥ 0.95 (`patch_n.py`); sampled rows 1.03–1.31 on the standard grid, 0.87–0.93 refined (`rows_n16.log`, `rescale_check3.log`); float design 0.847 | Parts A and C done |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -530,6 +531,27 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
     (B1) 0.64886 on the s-box [0.3828125, 0.390625], (B2) 0.0071669, (B3) 0.0037131; 4738 s on seven cores, no
     s-box marked uncertified. With Parts A and C, **E_{13,3} holds in every dimension.** The sampled rigorous
     rows (≤ 0.64) had predicted this. n = 14 started at 02:27 UTC with the same settings.
+  - **Result (2026-12-04 04:06 UTC, `partB_n14.log`): n = 14 Part B is VERIFIED, sup_s B_h(s) ≤ 0.81707 < 1.**
+    (B1) 0.78515 on the s-box [−5.25, −5.2421875], (B2) 0.031923, (B3) 0.016088; 5938 s on seven cores (with
+    some test jobs on the eighth), no s-box marked uncertified. With Parts A and C, **E_{14,3} holds in every
+    dimension.** The tails are now visible (0.048 together, against 0.011 for n = 13): M₁₄ is 5.3 times M₁₃.
+- **Overflow-free scale factor for n ≥ 15 (`BMV_RESCALE=1`, 2026-12-04).**
+  - R contains c^{n−4} / (x₁x₂)^{(n−3)/2} with x₁ = w′+1, x₂ = w′+e^u. At n = 15 the powers x^{n−3} overflow double
+    precision at w′ or e^u ≈ e^60, and U = 60 is too small for the tails (B2 ≈ 0.19). Since c = x₂ for sign > 0
+    and c = x₁ for sign < 0, the factor equals x_c^{(n−5)/2} / x_o^{(n−3)/2} (even n: x_c^{(n−6)/2} / x_o^{(n−4)/2}
+    · √(x_c/x_o)). `scale_factor` in `partB_n.py` evaluates this form; it stays below e^420 for n = 15 at e^70.
+  - Off by default, so all earlier runs reproduce exactly (checked: the n = 13 box [0.3828125, 0.390625] gives
+    0.64886 again without the flag). With it each of x₁, x₂ occurs once, and the bounds are tighter: 0.614
+    instead of 0.649 there, and 0.720 instead of 0.759 for n = 14 (`rescale_check.log`, `rescale_check3.log`).
+  - n = 15 previews at U = SMAX = 70: tails (B2) 0.00095 and (B3) 0.00047 (placeholder rows); 32 sampled rows
+    over −20 ≤ s ≤ 20, the s-box width changes at ±16 and the far box: all ≤ 0.897.
+- **n = 16 preparation (2026-12-04).** Part C VERIFIED (`partC_n16.log`, M₁₆ = 14 814 879 687 492, 111 s); Part A
+  VERIFIED (`partA_n16.log`, margin 0.898, XI = 12, κ′(0) = −145.33017). Float design 0.847 with three rank-one
+  terms (`weight_n16_design.log`); a fourth term (eigenvalue 0.068) and weight nodes of step 1/8 give no gain
+  (0.8469, 0.8476). Tails at U = SMAX = 76: (B2) 0.00088, (B3) 0.00042. On the standard grid the sampled rows
+  reach 1.03–1.31 (s = 1, 0, −4, 0.38, −4.75; `rows_n16.log`); with REFTOL = 1e-4, REFRATIO = 0.1, REFDEPTH = 2
+  they drop to 0.929, 0.872, 0.875 (s = −4.75, 0.38, −4), at about 50 s per s-box. Hence the plan: a standard
+  pass, then `patch_n.py` (the n = 11 patch, generalised) on the boxes ≥ 0.95, and the final step on the merged list.
   - Robustness: an s-box whose enclosure cannot be evaluated now gets the bound ∞ and a line in the log
     (`sbox_safe`). Such a box can only make the run fail, and the other rows are kept.
   - The chain n = 12 → 13 → 14 → n = 11 cross-check restarted at 22:38 UTC (`BMV_SMIN=-80 BMV_FARF=16`, otherwise

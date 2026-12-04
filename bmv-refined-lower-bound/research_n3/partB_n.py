@@ -53,6 +53,8 @@ SF = int(os.environ.get("BMV_SF", 128))   # s-boxes of width 1/SF on [-16,16] (1
 
 
 GRID = os.environ.get("BMV_GRID", "standard")
+RESCALE = os.environ.get("BMV_RESCALE", "0") == "1"   # 1: overflow-free form of the scale factor in Rfun, Rfun2 (odd n;
+                                                     # needed for n >= 15, where x^{n-3} overflows double precision)
 TAG = os.environ.get("BMV_TAG", "")             # suffix for the per-box results file partB_n{n}{TAG}_B1.json (cross-check runs)
 ORDER = int(os.environ.get("BMV_ORDER", 1))   # 2: second-order Taylor bounds on regular boxes (B1'), min with first order
 FAR_F = int(os.environ.get("BMV_FARF", 1))    # the box w' < e^SMIN uses the u-boxes split FAR_F-fold (a power of 2: dyadic,
@@ -173,6 +175,19 @@ def dfun(M, v, v3):
     return q.sqrt()
 
 
+def scale_factor(n, sign, x1, x2):
+    """c^{n-4} / (x1 x2)^{(n-3)/2} without large intermediate powers.  c = x2 for sign > 0 and c = x1 for sign < 0
+    (in Rfun and Rfun2), so the factor is  x2^{(n-5)/2} / x1^{(n-3)/2}  resp.  x1^{(n-5)/2} / x2^{(n-3)/2}:  integer
+    powers for odd n, at most (2 e^{max(U,SMAX)})^{(n-3)/2} in size (e^{420} for n = 15 at e^70), and x1, x2 each
+    occur once (no interval dependency).
+    Even n: half-integer powers, written as  x_c^{(n-6)/2} / x_o^{(n-4)/2} * sqrt(x_c / x_o)."""
+    assert n >= 5, "BMV_RESCALE needs n >= 5"
+    num, den = (x2, x1) if sign > 0 else (x1, x2)
+    if n % 2 == 1:
+        return num ** ((n - 5) // 2) / den ** ((n - 3) // 2) if n > 5 else 1 / den ** ((n - 3) // 2)
+    return num ** ((n - 6) // 2) / den ** ((n - 4) // 2) * (num / den).sqrt() if n > 6 else (num / den).sqrt() / den
+
+
 def Rfun(M, n, sd, w, w3, dw, E, Ei, Eh, E3i, k, sign):
     """R on one side; w, w3 = w^{1/3}: IV or Dual; dw = d(w); E = e^u, Ei = e^{-u}, Eh = e^{u/2}, E3i = e^{-u/3}"""
     from dualiv import cbrt
@@ -181,12 +196,17 @@ def Rfun(M, n, sd, w, w3, dw, E, Ei, Eh, E3i, k, sign):
     c3 = cbrt(c)
     al = w3 / c3; be = cbrt(b) / c3
     F2 = rig.F2hat_auto(M, al, be)
-    if n != 4: F2 = F2 * c ** (n - 4)
-    x1, x2 = w + 1, w + E
-    r1 = M.rho1hat(w3 / cbrt(x1)); r2 = M.rho1hat(w3 / cbrt(x2))
-    if n != 3:
-        r1 = r1 * x1 ** (n - 3); r2 = r2 * x2 ** (n - 3)
-    Phi = F2 * Eh / (r1 * r2).sqrt()
+    if RESCALE:
+        x1, x2 = w + 1, w + E
+        r1 = M.rho1hat(w3 / cbrt(x1)); r2 = M.rho1hat(w3 / cbrt(x2))
+        Phi = F2 * Eh * scale_factor(n, sign, x1, x2) / (r1 * r2).sqrt()
+    else:
+        if n != 4: F2 = F2 * c ** (n - 4)
+        x1, x2 = w + 1, w + E
+        r1 = M.rho1hat(w3 / cbrt(x1)); r2 = M.rho1hat(w3 / cbrt(x2))
+        if n != 3:
+            r1 = r1 * x1 ** (n - 3); r2 = r2 * x2 ** (n - 3)
+        Phi = F2 * Eh / (r1 * r2).sqrt()
     v = w * Ei; v3 = w3 * E3i
     return Phi - dw * dfun(M, v, v3) * k
 
@@ -214,14 +234,19 @@ def Rfun2(M, n, P, Wv, E, Eh, dw, k, sign, regime="P", mt=None):
         a3, c = iP, Wv + 1
         b3 = (1 + T) * iP if regime == "P" else (Wv + E) / (Wv + 1)
     F2 = rig.F2hat_auto(M, cbrt(a3), cbrt(b3))
-    if n != 4: F2 = F2 * c ** (n - 4)
-    x1, x2 = Wv + 1, Wv + E
-    r1 = M.rho1hat(cbrt(iP)); r2 = M.rho1hat(cbrt(iT))
-    if n != 3:
-        r1 = r1 * x1 ** (n - 3); r2 = r2 * x2 ** (n - 3)
-    # n >= 10: sqrt(r1) sqrt(r2) avoids float64 overflow of r1 r2 at the largest scales (w', e^u ~ e^50);
-    # n <= 9 keeps the original form so that the published logs reproduce exactly
-    Phi = F2 * Eh / ((r1 * r2).sqrt() if n <= 9 else r1.sqrt() * r2.sqrt())
+    if RESCALE:
+        x1, x2 = Wv + 1, Wv + E
+        r1 = M.rho1hat(cbrt(iP)); r2 = M.rho1hat(cbrt(iT))
+        Phi = F2 * Eh * scale_factor(n, sign, x1, x2) / (r1 * r2).sqrt()
+    else:
+        if n != 4: F2 = F2 * c ** (n - 4)
+        x1, x2 = Wv + 1, Wv + E
+        r1 = M.rho1hat(cbrt(iP)); r2 = M.rho1hat(cbrt(iT))
+        if n != 3:
+            r1 = r1 * x1 ** (n - 3); r2 = r2 * x2 ** (n - 3)
+        # n >= 10: sqrt(r1) sqrt(r2) avoids float64 overflow of r1 r2 at the largest scales (w', e^u ~ e^50);
+        # n <= 9 keeps the original form so that the published logs reproduce exactly
+        Phi = F2 * Eh / ((r1 * r2).sqrt() if n <= 9 else r1.sqrt() * r2.sqrt())
     alv = cbrt(iT)
     dv = (M.F2hat_b1(alv) / ((1 + 1 / T) * M.rho1hat(alv)) * (M.cn / M.kap0)).sqrt()
     if mt is not None:
@@ -515,6 +540,9 @@ if __name__ == "__main__":
     if "m" in cfg:
         nz = np.nonzero(np.asarray(cfg["m"]["ys"], float))[0]
         assert len(nz) == 0 or cfg["m"]["x0"] + (nz[0] - 1) * cfg["m"]["dx"] >= SMIN + U, "multiplier support reaches s - u <= SMIN + U"
+    if RESCALE:
+        print("(B1) scale factor c^(n-4)/(x1 x2)^((n-3)/2) evaluated as x_c^((n-5)/2)/x_o^((n-3)/2) "
+              "(BMV_RESCALE=1: no double-precision overflow)", flush=True)
     smin_note = f" (regular from SMIN = {SMIN})" if SMIN != -60 else ""
     print(f"(B1) {len(boxes)} s-boxes on [-inf, {SMAX}]{smin_note}, {2 * (len(u_nodes()) - 1)} u-boxes on [-{U},{U}]"
           + (f" ({FAR_F}-fold on the box w' < e^SMIN)" if FAR_F > 1 else ""), flush=True)
