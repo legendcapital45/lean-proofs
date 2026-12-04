@@ -268,8 +268,8 @@ The same three parts, with three additions that the larger n require:
 | 10 | ✓ (142158305) | ✓ (1.86·10⁻², XI = 39.5, UA = 30) | ✓ **0.9416** (two rank-one terms, m, grid fine5, U = 50, SMAX = 50) | **E_{10,3} proved in every dimension** |
 | 11 | ✓ (834298725) | ✓ (1.31·10⁻², XI = 66.5, UA = 36) | ✓ **0.8507** (three rank-one terms, m, grid fine7 plus a second-order patch of 70 s-boxes, U = 50, SMAX = 50) | **E_{11,3} proved in every dimension** |
 | 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | ✓ **0.5082** (three rank-one terms, m, second-order bounds on every box, third series, U = SMAX = 60, SMIN = −80, far box 16-fold) | **E_{12,3} proved in every dimension** |
-| 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | same settings: queued after n = 12 (sampled rows ≤ 0.64) | Parts A and C done; B queued |
-| 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | same settings: queued after n = 13 (sampled rows ≤ 0.79) | Parts A and C done; B queued |
+| 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | ✓ **0.6560** (same settings as n = 12) | **E_{13,3} proved in every dimension** |
+| 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | same settings: running since 2026-12-04 02:27 UTC (sampled rows ≤ 0.79) | Parts A and C done; B running |
 | 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | not yet run: w′^{n−3} overflows double precision at w′ = e^60 (sample rows `rows_n15.log` all inf), so it needs rescaled arithmetic; float design 0.774 | Parts A and C done |
 
 Provenance of the logs:
@@ -526,6 +526,10 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
     (B1) 0.50657 on the s-box [0.359375, 0.3671875], (B2) 0.0015896, (B3) 0.00084803; 9046 s on seven cores, no
     s-box marked uncertified. With Parts A and C, **E_{12,3} holds in every dimension.** The bound sits just above
     the float row values (0.42–0.44 at s = 0.5 and −5.25).
+  - **Result (2026-12-04 02:27 UTC, `partB_n13.log`): n = 13 Part B is VERIFIED, sup_s B_h(s) ≤ 0.65603 < 1.**
+    (B1) 0.64886 on the s-box [0.3828125, 0.390625], (B2) 0.0071669, (B3) 0.0037131; 4738 s on seven cores, no
+    s-box marked uncertified. With Parts A and C, **E_{13,3} holds in every dimension.** The sampled rigorous
+    rows (≤ 0.64) had predicted this. n = 14 started at 02:27 UTC with the same settings.
   - Robustness: an s-box whose enclosure cannot be evaluated now gets the bound ∞ and a line in the log
     (`sbox_safe`). Such a box can only make the run fail, and the other rows are kept.
   - The chain n = 12 → 13 → 14 → n = 11 cross-check restarted at 22:38 UTC (`BMV_SMIN=-80 BMV_FARF=16`, otherwise
