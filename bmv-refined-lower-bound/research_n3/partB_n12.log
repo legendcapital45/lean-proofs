@@ -1,0 +1,15 @@
+PART (B_12): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one terms: 3, multiplier m: yes, grid standard (u-box 1/256, s-box 1/128), second-order box bounds (BMV_ORDER=2; refinement u x2, s x4, tol 0.001, ratio 1.0, depth 1), third series (beta <= 1/2, r0 = 3/4, N1 = 2n+80)
+(B1) 4961 s-boxes on [-inf, 60] (regular from SMIN = -80), 7424 u-boxes on [-60,60] (16-fold on the box w' < e^SMIN)
+(B1) max weighted row bound over s-boxes: 0.50657 (s-box [0.359375,0.3671875])   (9027s)
+     s ~ -20: 0.1105
+     s ~ -5: 0.4621
+     s ~ -2: 0.4549
+     s ~ -1: 0.4564
+     s ~ +0: 0.4979
+     s ~ +1: 0.4948
+     s ~ +2: 0.4865
+     s ~ +5: 0.4364
+     s ~ +20: 0.0335
+(B2) tails |u|>60: <= [0.0015896295142500036627483 +/- 4.80e-26]   (M = 4689130967, c_min = 146566953761/21239000000, Dmax^2 <= [1.0002971726852912826952 +/- 1.25e-23], int k <= [35.627989249605762812475 +/- 9.23e-23])
+(B3) w' >= e^60: B_h <= [0.00084803346714455188621925 +/- 1.26e-27]
+RESULT (n=12): sup_s B_h(s) <= 0.50816 < 1  =>  PART (B) VERIFIED (9046s)

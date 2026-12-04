@@ -1,0 +1,10 @@
+  multiplier optimisation (coarse grid): Perron 2.0077 -> 0.9408
+  multiplier m = 1 + PLin on [-15.0,15.0], range [0.6602, 2.8487]
+n=15 eta=0.5 lam=30.0: unweighted Schur sup of R = 12.9026
+  rank-one term 1: eigenvalue of R = 8.5619; max |v| = 2.1306; v(-20+) = 0.00e+00, v(20-) = 4.00e-05
+  rank-one term 2: eigenvalue of R = 2.3543; max |v| = 0.9728; v(-20+) = 0.00e+00, v(20-) = -6.01e-05
+  rank-one term 3: eigenvalue of R = 0.4272; max |v| = 0.3710; v(-20+) = -0.00e+00, v(20-) = -8.61e-05
+  unweighted Schur sup of R' = 0.9936;  lambda_min(R') = -0.5246
+  Perron eigenvalue of |R'| = 0.7423
+  weighted Schur sup with piecewise-linear h (nodes -20.0:0.25:15.0, floor 0.1) = 0.7744 at w' = 0.00874
+  -> weight_n15.json

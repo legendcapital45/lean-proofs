@@ -75,16 +75,17 @@ It has not been peer reviewed.
   - the edges y = z and y = x, exactly, for all complex B.
 
   Open: the rank-one corner, y < 0.0025x for real B and y < 0.01x for complex B.
-- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 11** (Theorem 17 in the paper)
+- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 12** (Theorem 17 in the paper)
   ([`research_n3/`](bmv-refined-lower-bound/research_n3/), computer-assisted; RESULTS.md §2e).
-  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 11.
+  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 12.
   - The proof uses an exact boundary power series, a rank-one PSD term in the comparison operator (two for
-    n = 10, three for n = 11; and, for n = 8–11, an optimized multiplier), and a weighted Schur test with bounds
-    0.517, 0.460, 0.633, 0.884, 0.618, 0.728, 0.942, 0.851 < 1.
+    n = 10, three for n ≥ 11; and, for n ≥ 8, an optimized multiplier), and a weighted Schur test with bounds
+    0.517, 0.460, 0.633, 0.884, 0.618, 0.728, 0.942, 0.851, 0.508 < 1.
   - n = 11 (2026-12-03) also uses second-order Taylor enclosures and a third boundary series, with a certified
     radius 3/4, on 70 s-boxes near s = −6, where first-order enclosures reached 1.42.
-  - n = 12, 13, 14: the second-order Part B runs are in progress (Part C proved for all three, Part A for n = 12;
-    sampled rigorous rows ≤ 0.50, 0.64, 0.79).
+  - n = 12 (2026-12-04) uses the second-order enclosures on every box (Part B 0.5082, 2.5 h on seven cores).
+  - n = 13, 14: Parts A and C are proved; Part B is running (sampled rigorous rows ≤ 0.64, 0.79). n = 15: Parts A
+    and C are proved; Part B first needs rescaled arithmetic (double-precision overflow at w′ = e^60).
 - **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper;
   [`research33all/`](bmv-refined-lower-bound/research33all/), computer-assisted in Arb ball arithmetic).
   - For PSD matrices of any size, A_{3,3}(A,B) ≥ Tr(AB)³, hence Tr e^{3α+3β} ≤ A_{3,3}(e^α,e^β).

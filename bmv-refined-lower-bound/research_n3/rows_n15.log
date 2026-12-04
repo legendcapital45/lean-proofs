@@ -1,0 +1,17 @@
+bmv-refined-lower-bound/research_n3/ivec.py:55: RuntimeWarning: overflow encountered in multiply
+  p = np.stack([self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi])
+bmv-refined-lower-bound/research_n3/ivec.py:36: RuntimeWarning: overflow encountered in add
+  return IV(_dn(self.lo + o.lo), _up(self.hi + o.hi))
+bmv-refined-lower-bound/research_n3/ivec.py:65: RuntimeWarning: invalid value encountered in divide
+  p = np.stack([self.lo / o.lo, self.lo / o.hi, self.hi / o.lo, self.hi / o.hi])
+bmv-refined-lower-bound/research_n3/partB_n.py:405: RuntimeWarning: invalid value encountered in divide
+  lin = np.where(C >= g * hd, du * C, (C * C + g * g * hd * hd) / np.where(g > 0, g, 1.0))
+s-box [0.5, +0.007812]: row inf  (5.1s, refined None)
+s-box [-5.25, +0.007812]: row inf  (3.9s, refined None)
+s-box [1.5, +0.007812]: row inf  (5.2s, refined None)
+s-box [3.0, +0.007812]: row inf  (4.8s, refined None)
+s-box [-6.0, +0.007812]: row inf  (3.9s, refined None)
+s-box [5.5, +0.007812]: row inf  (4.4s, refined None)
+s-box [8.0, +0.007812]: row inf  (4.2s, refined None)
+s-box [20.0, +0.125000]: row inf  (4.6s, refined None)
+s-box [-20.0, +0.125000]: row inf  (3.5s, refined None)

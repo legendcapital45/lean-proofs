@@ -199,7 +199,7 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
   family.
 - **d ≥ 4.** The pairing step uses the fact that each edge lies in exactly one triangle, which fails for
   d ≥ 4.
-  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 11.
+  - A different, dimension-free certificate (§2d, §2e) proves E_{n,3} in every dimension for 3 ≤ n ≤ 12.
   - n = 10 was finished on 2026-12-03. Its Part B needed two rank-one terms in the comparison operator,
     P = D(k∗)D + v₁⊗v₁ + v₂⊗v₂, which lower the float Schur bound from 0.88 to 0.67. The rigorous bound on grid fine5
     is 0.9416.
@@ -210,8 +210,11 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
       enclosures below recompute them at 0.15–0.27, just above the actual row values (0.13–0.25).
   - With K = 2 terms the float bounds are 0.40 (n = 10), 0.47 (n = 11) and 0.57 (n = 12). The per-n method now looks
     limited by rigorous arithmetic, not by the design.
-  - n = 12, 13 and 14 (2026-12-03). Parts C and A are proved for n = 12 (M₁₂ = 4 689 130 967, Fourier margin
-    1.68·10⁻²), n = 13 and n = 14; Part B is running.
+  - **n = 12 is proved (2026-12-04): Part B gives 0.50816 < 1, so E_{12,3} holds in every dimension.** The run
+    uses second-order enclosures on all 4961 × 7424 boxes, U = SMAX = 60, and took 2.5 h on seven cores.
+  - n = 12, 13, 14 and 15 (2026-12-03/04). Parts C and A are proved for all four (M₁₂ = 4 689 130 967, Fourier
+    margin 1.68·10⁻²; M₁₅ = 692 811 325 190). Part B is running for n = 13 and 14. For n = 15 it first needs
+    rescaled arithmetic, because w′^{n−3} overflows double precision at w′ = e^60.
     - First-order Part B fails for n = 12 even on the finest grid (rows up to 1.21, against a float value of 0.44).
       The cause is the band 7/20 < β ≲ 1/2, where the closed form cancels by a factor of about 10⁵.
     - Two new tools fix this (research_n3/README.md):
@@ -236,9 +239,9 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
 
 ## 2e. New result: (n,3) in EVERY dimension for n = 4, …, 11 (2026-11-30 to 12-03)
 
-**Theorem.** Let 4 ≤ n ≤ 11. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
+**Theorem.** Let 4 ≤ n ≤ 12. For PSD matrices A, B of any size, A_{n,3}(A,B) ≥ Tr(A^{n/3}B)³. Hence L_{n,3}
 and L_{3,n} hold in every dimension.
-- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 11.
+- Together with §2d, the family (n,3), (3,n) now holds in every dimension for 3 ≤ n ≤ 12.
 - In dimension d ≥ 4 none of these cases was known before this work.
 
 The proof is computer-assisted. Details are in [research_n3/README.md](research_n3/README.md). It extends the method
