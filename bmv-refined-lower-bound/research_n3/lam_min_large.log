@@ -1,0 +1,9 @@
+n= 8 h=0.04 s in [-40,25]: smallest -5.648e-16 -5.648e-16 -5.648e-16 (peak s = 23.28); largest 18.3873; non-finite entries 0
+n=16 h=0.04 s in [-40,25]: smallest -4.137e-16 -4.137e-16 -4.137e-16 (peak s = 19.36); largest 30.2254; non-finite entries 0
+n=24 h=0.04 s in [-40,25]: smallest -1.205e-14 -3.204e-15 +1.218e-15 (peak s = 15.04); largest 35.7597; non-finite entries 0
+n=28 h=0.04 s in [-40,25]: smallest -1.267e-04 -5.051e-05 -1.279e-05 (peak s = 3.24); largest 37.5391; non-finite entries 0
+n=32 h=0.04 s in [-40,25]: smallest -1.685e+01 -1.629e+01 -1.438e+01 (peak s = -28.28); largest 45.9431; non-finite entries 0
+n=40 h=0.04 s in [-40,25]: smallest -2.817e+06 -2.781e+06 -2.646e+06 (peak s = -7.36); largest 2816680.3793; non-finite entries 6688
+n=28 h=0.02 s in [-40,25]: smallest -1.362e-02 -1.138e-02 -9.390e-03 (peak s = -12.44); largest 37.5330; non-finite entries 0
+n=32 h=0.02 s in [-40,25]: smallest -1.291e+01 -1.254e+01 -1.243e+01 (peak s = -6.08); largest 45.6602; non-finite entries 0
+n=40 h=0.02 s in [-40,25]: smallest -2.310e+06 -2.197e+06 -2.153e+06 (peak s = -32.00); largest 2310417.9951; non-finite entries 25838

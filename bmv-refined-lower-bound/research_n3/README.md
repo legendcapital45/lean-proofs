@@ -579,3 +579,35 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
   - Results: **Part A is VERIFIED for n = 13 and n = 14** (`partA_n13.log`, `partA_n14.log`). The grid (A2) runs to
     9.5 and 10, with 608 and 640 adaptive points; the smallest margin f − |f′|h − M₂h²/2 is 0.467 (ξ ≈ 7.38) and
     0.595 (ξ ≈ 7.83). The runs took 593 s and 690 s.
+
+## Toward all n: the kernel inequality itself (float experiments, 2026-12-05)
+
+The certificate needs I + T ⪰ 0 for T = ρ₁^{−1/2} F₂ ρ₁^{−1/2} (a = 0 and a = 1). These experiments measure how much
+of that inequality is actually used. They are double-precision Nyström discretisations, **not proofs**.
+
+- `lam_min_T1.py` / `lam_min_T1b.py` (`lam_min_T1.log`, `lam_min_T1b.log`): smallest eigenvalues of T (a = 1) on
+  s = log w′ ∈ [−45, 25] (and [−45, 35]), steps 0.04 and 0.02.
+
+  | n | λ_min(T) | where |
+  |---|---|---|
+  | 3 | −0.02436 (paper: −0.0245) | s ≈ −23, the convolution end |
+  | 4 | −0.03037 | s ≈ −24 |
+  | 5 | −0.02194 | s ≈ −24 |
+  | 6 | −0.00964 | s ≈ −24 |
+  | 7, 8 | −3·10⁻¹⁶, −5·10⁻¹⁶ (machine zero) | the decay end s ≈ 22 |
+  | 10–24 (even) | 0 to five decimals | the decay end |
+
+  The values do not change with the step or the range. For n ≤ 6 the negative part comes from κ̂ₙ < 0 somewhere
+  (the convolution end); for n ≥ 7 the kernel F₂ itself appears **positive semidefinite**, so I + T ⪰ 0 has a
+  margin close to 1. The per-n certificates (weighted Schur bounds 0.52–0.96 for n = 12–15) use only part of it.
+- `lam_min_large.py` (`lam_min_large.log`): the same with the scale factor evaluated in logarithms (no overflow).
+  It agrees for n = 8, 16, 24 (|λ_min| < 2·10⁻¹⁴). For n ≥ 28 the results change completely with the grid (−1.3·10⁻⁴
+  and −1.4·10⁻² at n = 28, about −15 at n = 32, ±10⁶ at n = 40): the double-precision values of F̂₂ lose all accuracy
+  there. Larger n need high-precision arithmetic.
+- `polya_kappa.py` (`polya_kappa.log`): Pólya's criterion (even, convex on (0, ∞), → 0 ⇒ positive definite) does
+  **not** apply to κₙ: κₙ″ < 0 near 0 (u ≲ 0.9) for every n = 3–24. For n ≥ 16 the probe also shows float noise at
+  u ≈ 3.149, where β = e^{−u/3} = 0.35 switches from the boundary series to the clean form; for n = 20, 24 it is
+  large (κ′ > 0 there), so the float evidence is firm for n ≤ 16 and only consistent for n = 20, 24.
+- Consequence: Conjecture 16 for n ≥ 7 would follow from **F₂ ⪰ 0**, a cleaner statement with a large margin in
+  the inequality actually needed. No proof for all n is known; a uniform argument needs a new idea (the obvious
+  one-variable criterion fails already for the convolution part).
