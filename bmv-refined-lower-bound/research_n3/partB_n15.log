@@ -1,0 +1,16 @@
+PART (B_15): ETA = 1/2, LAM = 30, weight floor 0.1, nodes -20.0:0.25:15.0, rank-one terms: 3, multiplier m: yes, grid standard (u-box 1/256, s-box 1/128), second-order box bounds (BMV_ORDER=2; refinement u x2, s x4, tol 0.001, ratio 1.0, depth 1), third series (beta <= 1/2, r0 = 3/4, N1 = 2n+80)
+(B1) scale factor c^(n-4)/(x1 x2)^((n-3)/2) evaluated as x_c^((n-5)/2)/x_o^((n-3)/2) (BMV_RESCALE=1: no double-precision overflow)
+(B1) 5041 s-boxes on [-inf, 70] (regular from SMIN = -80), 8064 u-boxes on [-70,70] (16-fold on the box w' < e^SMIN)
+(B1) max weighted row bound over s-boxes: 0.95657 (s-box [-4.75,-4.7421875])   (85028s)
+     s ~ -20: 0.3970
+     s ~ -5: 0.8113
+     s ~ -2: 0.8649
+     s ~ -1: 0.8516
+     s ~ +0: 0.8915
+     s ~ +1: 0.8590
+     s ~ +2: 0.8437
+     s ~ +5: 0.8401
+     s ~ +20: 0.0493
+(B2) tails |u|>70: <= [0.00095080002380623357181121 +/- 4.84e-28]   (M = 692811325190, c_min = 1234934387889/112111000000, Dmax^2 <= [1.0024613030079248126628 +/- 8.04e-24], int k <= [132.18038186130602141374 +/- 3.42e-22])
+(B3) w' >= e^70: B_h <= [0.00046677029610765794729495 +/- 2.52e-27]
+RESULT (n=15): sup_s B_h(s) <= 0.95752 < 1  =>  PART (B) VERIFIED (85068s)

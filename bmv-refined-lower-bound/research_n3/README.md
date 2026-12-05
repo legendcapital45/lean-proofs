@@ -270,7 +270,7 @@ The same three parts, with three additions that the larger n require:
 | 12 | ✓ (4689130967) | ✓ (1.68·10⁻², XI = 68, UA = 36) | ✓ **0.5082** (three rank-one terms, m, second-order bounds on every box, third series, U = SMAX = 60, SMIN = −80, far box 16-fold) | **E_{12,3} proved in every dimension** |
 | 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | ✓ **0.6560** (same settings as n = 12) | **E_{13,3} proved in every dimension** |
 | 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | ✓ **0.8171** (same settings as n = 12) | **E_{14,3} proved in every dimension** |
-| 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | running since 2026-12-04 04:07 UTC with `BMV_RESCALE=1` (overflow-free scale factor), U = SMAX = 70; sampled rows ≤ 0.897 (`rescale_check.log`, `rescale_check2.log`; the earlier samples `rows_n15.log` were all inf from the overflow); float design 0.774 | Parts A and C done; B running |
+| 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | ✓ **0.9575** (as n = 12, with `BMV_RESCALE=1` (overflow-free scale factor), U = SMAX = 70; the earlier samples `rows_n15.log` were all inf from the overflow) | **E_{15,3} proved in every dimension** |
 | 16 | ✓ (14814879687492) | ✓ (8.98·10⁻¹, XI = 12, UA = 36; `--cellref=16 --tail4`) | after n = 15: standard pass, then stronger refinement on the boxes ≥ 0.95 (`patch_n.py`); sampled rows 1.03–1.31 on the standard grid, 0.87–0.93 refined (`rows_n16.log`, `rescale_check3.log`); float design 0.847 | Parts A and C done |
 
 Provenance of the logs:
@@ -535,6 +535,12 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
     (B1) 0.78515 on the s-box [−5.25, −5.2421875], (B2) 0.031923, (B3) 0.016088; 5938 s on seven cores (with
     some test jobs on the eighth), no s-box marked uncertified. With Parts A and C, **E_{14,3} holds in every
     dimension.** The tails are now visible (0.048 together, against 0.011 for n = 13): M₁₄ is 5.3 times M₁₃.
+  - **Result (2026-12-05 03:44 UTC, `partB_n15.log`): n = 15 Part B is VERIFIED, sup_s B_h(s) ≤ 0.95752 < 1.**
+    `BMV_RESCALE=1`, U = SMAX = 70, SMIN = −80, 5041 s-boxes × 8064 u-boxes. (B1) 0.95657 on the s-box
+    [−4.75, −4.7421875], (B2) 0.00095080, (B3) 0.00046677; no s-box marked uncertified. With Parts A and C,
+    **E_{15,3} holds in every dimension.** About 2.5 h of computation on seven cores; the logged 85 068 s include a
+    system sleep from 05:41 UTC on 12-04 to 02:49 UTC on 12-05 (`pmset -g log`). The largest row sits at
+    s ≈ −4.75, where the float design also peaks (w′ = 0.00874); the sampled rows had missed it (≤ 0.897).
 - **Overflow-free scale factor for n ≥ 15 (`BMV_RESCALE=1`, 2026-12-04).**
   - R contains c^{n−4} / (x₁x₂)^{(n−3)/2} with x₁ = w′+1, x₂ = w′+e^u. At n = 15 the powers x^{n−3} overflow double
     precision at w′ or e^u ≈ e^60, and U = 60 is too small for the tails (B2 ≈ 0.19). Since c = x₂ for sign > 0
