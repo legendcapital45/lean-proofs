@@ -1,7 +1,7 @@
 """Exact Bernstein sign check for the three boxes in cert.py, using integer polynomials.
 
-The scaled power transform has coefficient i equal to the Bernstein coefficient
-times binom(d,i) and the positive grid denominator to the power d. Preserve the
+For a degree-D polynomial on an interval with denominator d, coefficient i
+of the transformed polynomial is d**D * binom(D,i) times Bernstein coefficient i. Preserve the
 full declared degree, including zero leading terms, in both reversals.
 """
 import argparse
@@ -53,9 +53,37 @@ def check_chart(poly, ubox, vbox, cross_check=False):
     return (du+1)*(dv+1)
 
 
+def integer_charts(R):
+    """Construct Chart I by translating each variable before substituting s and t."""
+    poly = {(int(i), int(j)): int(v) for (i, j), v in R.to_dict().items()}
+    du = max(i for i, j in poly)
+    dv = max(j for i, j in poly)
+    reflect = fmpz_poly([1, -1])
+    # Expand R(1-x,1-y). In Chart I, x=s and y=s*(1-t).
+    columns = [fmpz_poly([poly.get((i,j), 0) for i in range(du+1)])(reflect)
+               for j in range(dv+1)]
+    diagonals = {}
+    for i in range(du+1):
+        row = fmpz_poly([col[i] for col in columns])(reflect)
+        for j, c in enumerate(row):
+            if c:
+                diagonals.setdefault(i+j, {})[j] = c
+    w1 = min(diagonals)
+    chart1 = {}
+    for degree, coeffs in diagonals.items():
+        row = fmpz_poly([coeffs.get(j, 0) for j in range(max(coeffs)+1)])(reflect)
+        chart1.update({(degree-w1, j): int(c) for j, c in enumerate(row) if c})
+    w0 = min(i+j for i, j in poly)
+    chart2 = {(i, i+j-w0): c for (i,j), c in poly.items()}
+    return chart1, chart2, poly, w0, w1
+
+
 def certify(n, cross_check):
     R, P, ctx, k, _ = build_R(n)
-    chart1, chart2, chart3, w0, w1 = charts(R, ctx)
+    result = integer_charts(R)
+    if cross_check and result != charts(R, ctx):
+        raise ValueError("chart polynomials differ from cert.py")
+    chart1, chart2, chart3, w0, w1 = result
     counts = [check_chart(poly, ubox, vbox, cross_check)
               for poly, ubox, vbox in ((chart1, LOWER, UNIT), (chart2, UNIT, LOWER),
                                        (chart3, LOWER, UPPER))]

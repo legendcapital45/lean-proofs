@@ -2,16 +2,14 @@
 
 **Summary.** For 3×3 matrices, I prove the lower bound of the refined Bessis–Moussa–Villani (BMV)
 conjecture in new families of cases:
-- every case with three letters of one kind and up to 21 of the other, i.e. the pairs (n,3) and (3,n)
-  for all n ≤ 21;
+- every case with three letters of one kind and up to 36 of the other, i.e. the pairs (n,3) and (3,n)
+  for all n ≤ 36;
 - **every case with four letters of one kind and up to 8 of the other**, i.e. (n,4) and (4,n) for
   n ≤ 8 (section 2b, [certificates/c44/](certificates/c44/README.md) and
   [certificates/c4n/](certificates/c4n/README.md)).
 
 The problem's proposer named (4,4), (5,3) and (3,5) as the first open cases on Oct 29 2026. All three are
-now settled. For 3×3 matrices the bound therefore holds **for every n + m ≤ 10 except (5,5)**. Each case has
-an exact certificate that is checked twice: by a Python implementation, and by an independent Lean 4
-re-implementation (the (n,3) family for n ≤ 15, and every (n,4) case).
+now settled. For 3×3 matrices the bound therefore holds **for every n + m ≤ 10 except (5,5)**. The Python certificates cover all cases listed here. An independent Lean 4 implementation checks the (n,3) family for n ≤ 15 and every listed (n,4) case.
 
 This is real but **partial** progress. The full conjecture, all matrix sizes and all exponent pairs, remains
 open. See "What is still open" below.
@@ -47,11 +45,11 @@ By the Araki–Lieb–Thirring inequality, E_{n,m} implies L_{n,m}.
 
 ## 2. New result
 
-**Theorem.** Let A, B be positive semidefinite 3×3 complex matrices and let 1 ≤ n ≤ 21. Then
+**Theorem.** Let A, B be positive semidefinite 3×3 complex matrices and let 1 ≤ n ≤ 36. Then
 
   (1 / C(n+3, 3)) · Σ_{W has n A's, 3 B's} Tr W(A,B)  ≥  Tr (A^{n/3} B)^3.        (E_{n,3})
 
-Consequently, for all Hermitian 3×3 α, β and 1 ≤ n ≤ 21, both L_{n,3} and L_{3,n} hold:
+Consequently, for all Hermitian 3×3 α, β and 1 ≤ n ≤ 36, both L_{n,3} and L_{3,n} hold:
 
   A_{n,3}(e^α, e^β) ≥ Tr e^{nα+3β}   and   A_{3,n}(e^α, e^β) ≥ Tr e^{3α+nβ}.
 
@@ -62,8 +60,8 @@ Here is the smallest previously open case, written out. For all PSD 3×3 matrice
 and so Tr e^{5α+3β} ≤ A_{5,3}(e^α, e^β). By the symmetry A_{n,m}(A,B) = A_{m,n}(B,A), this also gives
 the (3,5) case.
 
-**What is new.** E_{n,3} for d = 3 was proven only for n ∈ {3, 4}. This work covers 1 ≤ n ≤ 21. As a
-result, L_{n,m} for 3×3 matrices now holds whenever min(n,m) ≤ 2, or min(n,m) = 3 and max(n,m) ≤ 21.
+**What is new.** E_{n,3} for d = 3 was proven only for n ∈ {3, 4}. This work covers 1 ≤ n ≤ 36. As a
+result, L_{n,m} for 3×3 matrices now holds whenever min(n,m) ≤ 2, or min(n,m) = 3 and max(n,m) ≤ 36.
 
 ## 2b. New result: the (4,4) case
 
@@ -133,14 +131,23 @@ step 2 is also confirmed numerically (`numerics/`). Step 5 is the new part.
      X ≤ ½ ≤ Y directly. Chart I covers X ≥ ½ in polar-type coordinates, after dividing out the zero of
      order ω₁ = 8 at (1,1).
    - On each chart, every Bernstein coefficient is a strictly positive exact rational. No subdivision was
-     needed for any n ≤ 21.
+     needed for any n ≤ 36.
+
+### Integer certificates for 22 through 36
+
+Codex extended the team's three-chart computation using the same polynomial and Hägele reduction as above. The new verifier expands the corner substitution by collecting powers of the radial variable. On each chart it then checks the signs of all Bernstein coefficients using only integer polynomials.
+
+For an interval $[a/d,b/d]$ and a degree bound $D$, form $q(t)=d^D p((a+(b-a)t)/d)$. The coefficient of $z^i$ in $(1+z)^D q(z/(1+z))$ is $d^D {D \choose i}$ times the Bernstein coefficient of $p$ on that interval. The multiplier is positive, including at either endpoint. Applying the transform to both variables produces an integer grid with the same signs. Every entry in all 45 grids for the 15 added exponents is strictly positive. The argument in section 3 therefore gives the claimed finite extension.
+
+Run `python certificates/cert_integer.py 22 23 24` with python-flint and gmpy2 installed, or pass the full range of exponents. With `--cross-check`, the verifier also compares the three chart polynomials and every scaled coefficient to the original rational implementation. These Python checks extend the dimension-three result. The separate every-dimension certificate and Lean results retain their stated ranges.
 
 ## 4. Verification
 
 | Check | Result |
 |---|---|
 | Python certifier `certificates/cert.py` | Independent implementation: FLINT integer polynomials, exact rational Bernstein coefficients via gmpy2. Reproduces Hägele's published certificate data for n = 3, 4 exactly: deg R = 14 / 68, number of terms = 116 / 2283, ω₀ = 1 / 10, ω₁ = 8 / 8. The chart-II minima 3645/16 and 480 equal his 729/3200000 and 32/759375 after the N⁶ scaling. |
-| Python, new cases | **CERTIFIED for every n = 1, …, 21** (logs in `certificates/`). A run for n = 22 had certified chart I when it was stopped to free the CPU, so n = 22 is not claimed. |
+| Python, new cases | **CERTIFIED for every n = 1, …, 21** (logs in `certificates/`). The original run for n = 22 completed chart I. |
+| Integer coefficient check | All three charts passed for every n = 22, …, 36. The complete grids for n = 3, 4 and 24 also matched the original rational verifier coefficient by coefficient. [Output](certificates/cert_22_36_integer.log). |
 | Lean 4 checker `lean/BMVCert.lean` | A second, independent implementation in integer arithmetic only. It rebuilds R_n from the definition of Δ, checks the identity fac·R = P exactly, applies the chart substitutions, and tests the sign of d!/k!·b_k (the Bernstein coefficients) in integers. `certify n = true` is proved for **n = 3, …, 15**: n = 3–8 in `lean/BMVCert.lean` (about 30 s) and
 n = 9–15 in `lean/BMVCert9to15.lean` (about 5 min). Both files compile with no errors. A false
 `native_decide` claim would be a hard error. Its structural output matches Hägele's (14, 116, 1, 8) and (68, 2283, 10, 8). |
@@ -193,7 +200,7 @@ The full per-n output is in `certificates/cert_1_2.log`, `certificates/cert_3_8.
     - the edges y = z and y = x, exactly, for all complex B.
     - Open: the rank-one corner y < 0.0025x (real) and y < 0.01x (complex); the margins decay like y.
 - **(n,4) for n ≥ 9.** Fits fail at the rank-one corner. Extra circuits are needed there.
-- **(n,3) for n ≥ 22.** No certificate yet; an asymptotic argument would settle the rest of the family.
+- **(n,3) for n ≥ 37 in dimension three.** The present checks stop at 36; an asymptotic argument would settle the rest of the family.
 - **All n for m = 3.** The margin of P_n, relative to its scale, grows with n numerically (0.003 at n = 3,
   0.12 at n = 20). That suggests an asymptotic proof plus finitely many certificates would settle the whole
   family.

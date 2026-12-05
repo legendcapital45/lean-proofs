@@ -2,7 +2,7 @@
 
 This repository proves the lower bound of the refined Bessis–Moussa–Villani conjecture for 3×3 matrices in
 these cases:
-- (n,3) and (3,n) for every **1 ≤ n ≤ 21**;
+- (n,3) and (3,n) for every **1 ≤ n ≤ 36**;
 - (n,4) and (4,n) for every **n ≤ 8**.
 
 D. Hägele named (4,4), (5,3) and (3,5) as the first open cases on Oct 29 2026 (arXiv:2611.00129); all three
@@ -27,11 +27,11 @@ Reproduce:
 
 ```
 pip install python-flint gmpy2
+python certificates/cert_integer.py 22 36  # exact integer certificates for the two endpoints
 python certificates/cert.py 5      # prints CERTIFIED for (n,m) = (5,3)
 lean lean/BMVCert.lean             # Lean 4.36.0; checks n = 3..8
 cd certificates/c44 && python cert44b.py alloc44.json   # the (4,4) case
 lean lean/BMVCert44.lean           # the (4,4) case in Lean
 ```
 
-This is partial progress, not a full solution of Open Quantum Problem #40. It is AI-assisted work (Claude,
-Anthropic) and has not been peer reviewed. See RESULTS.md §5–6.
+This is partial progress, not a full solution of Open Quantum Problem #40. It is AI-assisted work (Claude and Codex) and has not been peer reviewed. See RESULTS.md §5–6.
