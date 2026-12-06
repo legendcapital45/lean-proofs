@@ -88,7 +88,8 @@ It has not been peer reviewed.
   - n = 15 (2026-12-05) uses an overflow-free form of the scale factor and |u|, log w′ ≤ 70 (Part B 0.9575).
   - n = 16 (2026-12-06) needs two passes: the standard grid, then stronger refinement on the 1266 boxes with
     bound ≥ 0.95 (Part B 0.9490). A second-order cross-check re-proves n = 11 with 0.458.
-- **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper;
+- **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper; an independent proof: Ma and Zhang posted
+  the same case two days earlier by a different method, doi:10.5281/zenodo.24578015;
   [`research33all/`](bmv-refined-lower-bound/research33all/), computer-assisted in Arb ball arithmetic).
   - For PSD matrices of any size, A_{3,3}(A,B) ≥ Tr(AB)³, hence Tr e^{3α+3β} ≤ A_{3,3}(e^α,e^β).
   - The proof shows that an explicit Schur-product kernel is positive semidefinite on all point sets. Two

@@ -60,7 +60,9 @@ Put $A=e^{\alpha}$, $B=e^{\beta}$. By the Araki--Lieb--Thirring inequality~\cite
 \end{proof}
 
 \subsection{Known results}
-Hägele~\cite{Hagele} proved $E_{n,m}$, hence $L_{n,m}$, when $\min(n,m)\le 2$ (all $d$), when $d\le 2$ (all $n,m$), and when $d=3$ and $n+m\le 7$. He named $(4,4)$, $(5,3)$ and $(3,5)$ as the first open cases for $d=3$. Dinh, Le and Vuong~\cite{DLV} proved Dinh's pinching inequality $\A_{n,m}(A,B)\ge\Tr(A^n\mathcal{E}_A(B)^m)$, and Păunescu, Rădulescu and Thom~\cite{PRT} proved BMV in finite von Neumann algebras with a positive representing measure. Neither implies $L_{n,m}$ (see Section~\ref{sec:routes}).
+Hägele~\cite{Hagele} proved $E_{n,m}$, hence $L_{n,m}$, when $\min(n,m)\le 2$ (all $d$), when $d\le 2$ (all $n,m$), and when $d=3$ and $n+m\le 7$. He named $(4,4)$, $(5,3)$ and $(3,5)$ as the first open cases for $d=3$. Dinh, Le and Vuong~\cite{DLV} proved Dinh's pinching inequality $\A_{n,m}(A,B)\ge\Tr(A^n\mathcal{E}_A(B)^m)$, and Păunescu, Rădulescu and Thom~\cite{PRT} proved BMV in finite von Neumann algebras with a positive representing measure. Neither implies $L_{n,m}$ (see Section~\ref{sec:routes}). Cha and Lee~\cite{ChaLee} and Dinh~\cite{Dinh} show that the upper half of the refined conjecture fails; the lower bound $L_{n,m}$ studied here is not affected.
+
+\paragraph{Concurrent work.} While this work was in progress, Ma and Zhang posted proofs of $E_{3,3}$ in every dimension, by a rank-one and Cauchy-kernel decomposition (27 November 2026,~\cite{MZ33}), and of $E_{8,4}$ and $E_{4,8}$ in every dimension, by three rational Gram matrices (29 November 2026,~\cite{MZ84}). A public repository~\cite{Asakitan} posted the cases $(n,3)$ with $5\le n\le9$ for $d=3$ (26 November 2026). Our Theorem~\ref{thm:alld33} (first posted 29 November 2026) is an independent proof of the $(3,3)$ case by a different method. We have not checked these works.
 
 \subsection{Main results}
 \begin{theorem}[$3\times 3$ matrices]\label{thm:main}
@@ -699,6 +701,7 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 
 \begin{thebibliography}{99}
 \bibitem{Araki} H.~Araki, On an inequality of Lieb and Thirring, \emph{Lett.\ Math.\ Phys.} 19 (1990) 167--170.
+\bibitem{Asakitan} Asakitan, The refined BMV trace lower bound in dimension three for five through nine A letters and three B letters, GitHub repository \texttt{Asakitan/refined-bmv-three-by-three} (2026).
 \bibitem{BMV} D.~Bessis, P.~Moussa, M.~Villani, Monotonic converging variational approximations to the functional integrals in quantum statistical mechanics, \emph{J.\ Math.\ Phys.} 16 (1975) 2318--2325.
 \bibitem{BW} J.~M.~Borwein, H.~Wolkowicz, Facial reduction for a cone-convex programming problem, \emph{J.\ Austral.\ Math.\ Soc.} 30 (1981) 369--380.
 \bibitem{ChaLee} Cha and Lee, preprint, arXiv:2603.19927 (2026).
@@ -709,6 +712,8 @@ Everything is reproducible from the repository; \texttt{verify\_all.sh} re-runs 
 \bibitem{Lean} L.~de Moura, S.~Ullrich, The Lean~4 theorem prover and programming language, \emph{CADE-28} (2021).
 \bibitem{LS} E.~H.~Lieb, R.~Seiringer, Equivalent forms of the Bessis--Moussa--Villani conjecture, \emph{J.\ Stat.\ Phys.} 115 (2004) 185--190.
 \bibitem{LT} E.~H.~Lieb, W.~Thirring, Inequalities for the moments of the eigenvalues of the Schrödinger Hamiltonian and their relation to Sobolev inequalities, in \emph{Studies in Mathematical Physics}, Princeton (1976).
+\bibitem{MZ33} H.~Ma, W.~Zhang, H\"agele's $(3,3)$ refined BMV lower bound in all dimensions, Zenodo, doi:10.5281/zenodo.24578015 (2026).
+\bibitem{MZ84} H.~Ma, W.~Zhang, The $(8,4)$ case of H\"agele's refined BMV lower bound, Zenodo, doi:10.5281/zenodo.24657210 (2026).
 \bibitem{MCW} R.~Murray, V.~Chandrasekaran, A.~Wierman, Signomial and polynomial optimization via relative entropy and partial dualization, \emph{Math.\ Program.\ Comput.} 13 (2021) 257--295.
 \bibitem{PRT} Păunescu, Rădulescu and Thom, preprint, arXiv:2611.23122 (2026).
 \bibitem{PP} H.~Peyrl, P.~A.~Parrilo, Computing sum of squares decompositions with rational coefficients, \emph{Theoret.\ Comput.\ Sci.} 409 (2008) 269--281.

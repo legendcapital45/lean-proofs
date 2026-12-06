@@ -9,7 +9,8 @@ conjecture in new families of cases:
   [certificates/c4n/](certificates/c4n/README.md)).
 
 The problem's proposer named (4,4), (5,3) and (3,5) as the first open cases on Oct 29 2026. All three are
-now settled. For 3×3 matrices the bound therefore holds **for every n + m ≤ 10 except (5,5)**. Each case has
+now settled (for (5,3) see also the concurrent repository Asakitan/refined-bmv-three-by-three, 2026-11-26, which
+posts (n,3) for 5 ≤ n ≤ 9 in dimension three). For 3×3 matrices the bound therefore holds **for every n + m ≤ 10 except (5,5)**. Each case has
 an exact certificate that is checked twice: by a Python implementation, and by an independent Lean 4
 re-implementation (the (n,3) family for n ≤ 15, and every (n,4) case).
 
@@ -297,6 +298,12 @@ Every floating-point step is rigorous:
 Not formalized in Lean.
 
 ## 2d. New result: (3,3) in EVERY dimension (2026-11-30)
+
+Concurrent work: Ma and Zhang posted a proof of the (3,3) case in every dimension on 2026-11-27, two days before
+this result was first posted (commit c5f61ac, 2026-11-29), by a different method (rank-one and Cauchy-kernel
+decomposition; Zenodo doi:10.5281/zenodo.24578015). They also posted (8,4) and (4,8) in every dimension on
+2026-11-29 (doi:10.5281/zenodo.24657210). We have not checked either. The (n,3) cases with n ≥ 4 in every
+dimension (§2e) are not claimed elsewhere as far as we know (literature check 2026-12-06).
 
 **Theorem.** For PSD matrices A, B of any size, A_{3,3}(A,B) ≥ Tr(AB)³. Hence L_{3,3} holds in every
 dimension: Tr e^{3α+3β} ≤ A_{3,3}(e^α, e^β).
