@@ -271,7 +271,7 @@ The same three parts, with three additions that the larger n require:
 | 13 | ✓ (25459080677) | ✓ (4.67·10⁻¹, XI = 9.5, UA = 36; `--cellref=16 --tail4`, 593 s) | ✓ **0.6560** (same settings as n = 12) | **E_{13,3} proved in every dimension** |
 | 14 | ✓ (134377701779) | ✓ (5.95·10⁻¹, XI = 10, UA = 36; `--cellref=16 --tail4`, 690 s) | ✓ **0.8171** (same settings as n = 12) | **E_{14,3} proved in every dimension** |
 | 15 | ✓ (692811325190) | ✓ (7.38·10⁻¹, XI = 10.5, UA = 36; `--cellref=16 --tail4`) | ✓ **0.9575** (as n = 12, with `BMV_RESCALE=1` (overflow-free scale factor), U = SMAX = 70; the earlier samples `rows_n15.log` were all inf from the overflow) | **E_{15,3} proved in every dimension** |
-| 16 | ✓ (14814879687492) | ✓ (8.98·10⁻¹, XI = 12, UA = 36; `--cellref=16 --tail4`) | after n = 15: standard pass, then stronger refinement on the boxes ≥ 0.95 (`patch_n.py`); sampled rows 1.03–1.31 on the standard grid, 0.87–0.93 refined (`rows_n16.log`, `rescale_check3.log`); float design 0.847 | Parts A and C done |
+| 16 | ✓ (14814879687492) | ✓ (8.98·10⁻¹, XI = 12, UA = 36; `--cellref=16 --tail4`) | ✓ **0.9490** (two passes: the standard grid (`partB_n16_pass1.log`), then `patch_n.py` with REFTOL = 1e-4, REFRATIO = 0.1, REFDEPTH = 2 on the 1266 s-boxes ≥ 0.95 (`partB_n16_patch.log`); U = SMAX = 76, SMIN = −90, `BMV_RESCALE=1`) | **E_{16,3} proved in every dimension** |
 
 Provenance of the logs:
 - Every log in this folder (`partA_n*.log`, `partB_n*.log`, `partC_n*.log`) comes from the final scripts here.
@@ -541,6 +541,17 @@ from the sufficient condition 1 − Σ_{k≥1}(k+1)r₀^{3k} − C r₀^{2n} > 0
     **E_{15,3} holds in every dimension.** About 2.5 h of computation on seven cores; the logged 85 068 s include a
     system sleep from 05:41 UTC on 12-04 to 02:49 UTC on 12-05 (`pmset -g log`). The largest row sits at
     s ≈ −4.75, where the float design also peaks (w′ = 0.00874); the sampled rows had missed it (≤ 0.897).
+  - **Result (2026-12-06 00:38 UTC, `partB_n16.log`): n = 16 Part B is VERIFIED, sup_s B_h(s) ≤ 0.94904 < 1.**
+    Pass 1 (`partB_n16_pass1.log`, standard settings, 5169 s-boxes × 8448 u-boxes, U = SMAX = 76, SMIN = −90):
+    max 2.38624 (s-box [−16.125, −16.0]), so it fails on its own. Pass 2 (`patch_n.py`, `partB_n16_patch.log`,
+    `partB_n16_patch.json`): the 1266 s-boxes with bound ≥ 0.95 recomputed with REFTOL = 1e-4, REFRATIO = 0.1,
+    REFDEPTH = 2 (largest 1.31116 → 0.92937 at s = −4.75); none stays ≥ 0.95, so round 2 (≥ 0.985) had nothing to
+    do. Final step on the merged list: (B1) 0.94816 on the s-box [7.5703125, 7.578125] (a first-pass box),
+    (B2) 0.00087578, (B3) 0.00041936. With Parts A and C, **E_{16,3} holds in every dimension.** Computation about
+    1.7 h (pass 1) + 2.4 h (pass 2) on seven cores; the wall time of pass 1 (66 465 s) includes system sleeps.
+  - **n = 11 cross-check (`partB_n11_o2.log`, 2026-12-06): VERIFIED, 0.45796 < 1** with the second-order method on
+    the standard grid (U = SMAX = 50): (B1) 0.40659, (B2) 0.051365, (B3) 0.028272; 4344 s. An independent second
+    certificate for n = 11, much stronger than the first-order one (0.8507).
 - **Overflow-free scale factor for n ≥ 15 (`BMV_RESCALE=1`, 2026-12-04).**
   - R contains c^{n−4} / (x₁x₂)^{(n−3)/2} with x₁ = w′+1, x₂ = w′+e^u. At n = 15 the powers x^{n−3} overflow double
     precision at w′ or e^u ≈ e^60, and U = 60 is too small for the tails (B2 ≈ 0.19). Since c = x₂ for sign > 0

@@ -1,0 +1,11 @@
+patch round1: settings BMV_ORDER=2 BMV_SERIES3=1 BMV_SERIES3_K=80 BMV_GRID=standard BMV_UF=256 BMV_SF=128 BMV_U=76 BMV_SMAX=76 BMV_SMIN=-90 BMV_FARF=16 BMV_RESCALE=1 BMV_REFTOL=1e-4 BMV_REFRATIO=0.1 BMV_REFDEPTH=2 BMV_REFU=2 BMV_REFS=4
+partB_n16_B1.json: 5169 s-boxes, max 2.38624; 1266 boxes with bound >= 0.95
+recomputed 1266 boxes: max new bound 0.92937; 0 still >= 0.95
+  s-box [-4.75, -4.7421875]: 1.31116 -> 0.92937  (47s, refined 419)
+  s-box [-4.7421875, -4.734375]: 1.29880 -> 0.92699  (53s, refined 417)
+  s-box [-4.734375, -4.7265625]: 1.28687 -> 0.92457  (56s, refined 416)
+  s-box [-4.7265625, -4.71875]: 1.27556 -> 0.92241  (49s, refined 414)
+  s-box [-4.7578125, -4.75]: 1.30984 -> 0.92189  (52s, refined 419)
+merged (B1) max weighted row bound over all 5169 s-boxes: 0.94816 (s-box [7.5703125,7.578125])   (8685s)
+patch round2: settings BMV_ORDER=2 BMV_SERIES3=1 BMV_SERIES3_K=80 BMV_GRID=standard BMV_UF=256 BMV_SF=128 BMV_U=76 BMV_SMAX=76 BMV_SMIN=-90 BMV_FARF=16 BMV_RESCALE=1 BMV_REFTOL=1e-5 BMV_REFRATIO=0.05 BMV_REFDEPTH=3 BMV_REFU=2 BMV_REFS=4
+partB_n16_B1.json: 5169 s-boxes, max 0.94816; 0 boxes with bound >= 0.985

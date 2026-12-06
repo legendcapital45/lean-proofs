@@ -75,19 +75,19 @@ It has not been peer reviewed.
   - the edges y = z and y = x, exactly, for all complex B.
 
   Open: the rank-one corner, y < 0.0025x for real B and y < 0.01x for complex B.
-- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 15** (Theorem 17 in the paper)
+- **NEW THEOREM: L_{n,3} and L_{3,n} in EVERY dimension for 4 ≤ n ≤ 16** (Theorem 17 in the paper)
   ([`research_n3/`](bmv-refined-lower-bound/research_n3/), computer-assisted; RESULTS.md §2e).
-  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 15.
+  - The kernel of Conjecture 16 is positive semidefinite for 4 ≤ n ≤ 16.
   - The proof uses an exact boundary power series, a rank-one PSD term in the comparison operator (two for
     n = 10, three for n ≥ 11; and, for n ≥ 8, an optimized multiplier), and a weighted Schur test with bounds
-    0.517, 0.460, 0.633, 0.884, 0.618, 0.728, 0.942, 0.851, 0.508, 0.656, 0.817, 0.958 < 1.
+    0.517, 0.460, 0.633, 0.884, 0.618, 0.728, 0.942, 0.851, 0.508, 0.656, 0.817, 0.958, 0.949 < 1.
   - n = 11 (2026-12-03) also uses second-order Taylor enclosures and a third boundary series, with a certified
     radius 3/4, on 70 s-boxes near s = −6, where first-order enclosures reached 1.42.
   - n = 12 (2026-12-04) uses the second-order enclosures on every box (Part B 0.5082, 2.5 h on seven cores).
   - n = 13 and 14 (2026-12-04) use the same method (Part B 0.6560 and 0.8171, 1.3 h and 1.6 h on seven cores).
   - n = 15 (2026-12-05) uses an overflow-free form of the scale factor and |u|, log w′ ≤ 70 (Part B 0.9575).
-  - n = 16: Parts A and C are proved; Part B is running in two passes (the standard grid, then stronger
-    refinement on the boxes with bound ≥ 0.95; sampled rows 1.03–1.31 standard, 0.87–0.93 refined).
+  - n = 16 (2026-12-06) needs two passes: the standard grid, then stronger refinement on the 1266 boxes with
+    bound ≥ 0.95 (Part B 0.9490). A second-order cross-check re-proves n = 11 with 0.458.
 - **NEW THEOREM: L_{3,3} in EVERY dimension** (Theorem 15 in the paper;
   [`research33all/`](bmv-refined-lower-bound/research33all/), computer-assisted in Arb ball arithmetic).
   - For PSD matrices of any size, A_{3,3}(A,B) ≥ Tr(AB)³, hence Tr e^{3α+3β} ≤ A_{3,3}(e^α,e^β).
